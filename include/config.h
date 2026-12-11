@@ -1,0 +1,32 @@
+#pragma once
+#include <stdint.h>
+
+// ---- Wiring (tile IN header, through a 3.3 V -> 5 V level shifter) ----
+// DIN and CLK use hardware SPI: GPIO13 (MOSI) and GPIO14 (SCK). These are fixed.
+// LOAD is a plain GPIO used as chip-select.
+// Was GPIO15 (D8), but that is a boot-strap pin held low by the board's
+// pull-down, and LOAD never went high. GPIO16 is not a strap pin.
+constexpr uint8_t PIN_LOAD = 16;  // D0 on D1 mini / NodeMCU
+
+// ---- Display geometry ----
+constexpr uint8_t NUM_CHIPS = 3;               // IC1 (left) .. IC3 (right)
+constexpr uint8_t NUM_COLS  = NUM_CHIPS * 8;   // 24
+
+// ---- SPI ----
+constexpr uint32_t SPI_HZ = 100000;  // 100 kHz; MAX7221 handles up to 10 MHz
+
+// ---- Defaults (changeable at runtime over serial, stored in flash) ----
+// Brightness 0..15. Keep it low when powered from USB: the full tile can draw about 1 A.
+constexpr uint8_t DEFAULT_INTENSITY = 1;
+// POSIX TZ string. Central Europe with daylight saving time.
+constexpr const char* DEFAULT_TZ = "CET-1CEST,M3.5.0,M10.5.0/3";
+
+constexpr const char* NTP_SERVER_1 = "pool.ntp.org";
+constexpr const char* NTP_SERVER_2 = "time.google.com";
+constexpr const char* HOSTNAME = "marvin2";
+
+constexpr uint16_t SCROLL_STEP_MS = 60;
+
+// ---- Orientation fixes ----
+constexpr bool FLIP_X = false;
+constexpr bool FLIP_Y = false;

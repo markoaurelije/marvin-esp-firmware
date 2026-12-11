@@ -1,0 +1,82 @@
+# MarVin2 ESP8266 clock firmware: plan
+
+## Goal
+An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX7221 chips.
+- Wi-Fi is configured from a serial terminal over USB.
+- After connecting, the device syncs time over NTP and shows the current time.
+- Design context (wiring, LED mapping, power): `../LED_module/HANDOVER.md`.
+
+## Hardware
+| Tile IN pin | Signal | ESP8266 | Notes |
+|---|---|---|---|
+| 1 | VCC 5 V | 5 V rail | Shared with the ESP board's 5 V input |
+| 2 | LOAD | GPIO16 (D0) | Software chip-select. Moved off GPIO15 (D8): that boot-strap pin's pull-down kept LOAD from ever going high |
+| 3 | DIN | GPIO13 (D7) | Hardware SPI MOSI |
+| 5 | CLK | GPIO14 (D5) | Hardware SPI SCK |
+| 6 | GND | GND | |
+
+- If your board uses other pins, change them in `include/config.h`.
+- **Logic level:** the ESP drives 3.3 V, and the MAX7221 wants 3.5 V minimum for a high. This usually works. If the display shows garbage, add a 74AHCT125 powered from 5 V.
+- **Power:** with all LEDs on, the tile can draw about 1 A. Over USB, keep `DEFAULT_INTENSITY` low (it defaults to 1 of 15).
+
+## Toolchain
+- **Builds run in Docker.** The image is `marvin-pio`, defined in `Dockerfile`: native arm64 Linux with PlatformIO 6.1.18.
+  - Why: the macOS xtensa toolchain is x86_64-only and would need Rosetta.
+  - The PlatformIO packages are cached in the Docker volume `marvin-pio-cache`.
+- **Flashing and the serial monitor run on macOS** with the pyenv virtualenv `marvin2-esp` (esptool, pyserial). Docker on macOS can't reach USB serial devices.
+- Commands:
+  - `./build.sh` builds.
+  - `./build.sh flash` builds and flashes.
+  - `./build.sh monitor` opens the serial monitor.
+  - `./build.sh all` does all three.
+- The port is auto-detected (`/dev/cu.usbserial-*`). Override it with `PORT=...`.
+- `backup/original-flash.bin` is a full 4 MB dump of the firmware the board had before. Restore it with `esptool write-flash 0x0 backup/original-flash.bin`.
+
+## Firmware layout
+| File | Purpose |
+|---|---|
+| `include/config.h` | Pins, chip count, SPI speed, intensity, orientation flips |
+| `src/Max7221Chain.*` | Low-level driver: init, register writes, 24-column framebuffer, flush |
+| `src/font5x7.h` | ASCII 5×7 font, column-major, bit 0 = top row |
+| `src/TextRenderer.*` | Draws static and scrolling text into the framebuffer |
+| `src/main.cpp` | Startup and the main loop |
+
+### Display mapping (from HANDOVER.md)
+- Framebuffer column `c` (0–23, left to right) maps to chip `c / 8` and digit register `1 + c % 8`. Bit `r` is row `r`, with 0 at the top.
+- One flush is 8 LOAD pulses, one per digit. Each pulse shifts 48 bits, and the first 16 bits land in IC3 (the right third).
+
+## Stages
+
+### Stage 1: "Hello" (done 2026-12-11)
+- Init the chips, then all LEDs on for 1 s at low intensity (power and short check).
+- Sweep a single lit column left to right, then a single row top to bottom. This verifies orientation.
+  - If the sweep runs the wrong way, set `FLIP_X` / `FLIP_Y` in `config.h`.
+- Scroll "Hello" forever.
+- Log each step on serial at 115200 baud.
+- **Done when:** you confirm the sweeps run left→right and top→bottom, and "Hello" reads correctly.
+
+### Stage 2: serial console + Wi-Fi (done 2026-12-11)
+- Line-based commands over USB serial (115200 baud, newline-terminated):
+  - `help`
+  - `wifi scan`
+  - `wifi set <ssid> <password>` (quotes allowed for spaces)
+  - `wifi status`
+  - `wifi forget`
+  - `bright <0-15>`
+  - `tz <POSIX TZ string>`
+  - `reboot`
+- Credentials are persisted with the ESP8266 SDK's own storage (`WiFi.persistent(true)`). Brightness and TZ are stored in the emulated EEPROM (`src/Settings.cpp`).
+- Debug commands from stage 1 remain: `test on|off`, `fill`, `clear`, `sweep`, `pin load|din|clk|off`, `run`.
+- On boot, the device auto-connects if credentials are stored. Otherwise it scrolls "WiFi?" and waits for commands.
+- The display shows the state: connecting animation, "OK" plus the IP scrolled once, or an error.
+
+### Stage 3: NTP + clock (done 2026-12-11)
+- `configTime(TZ, "pool.ntp.org", "time.google.com")`. The default TZ is `CET-1CEST,M3.5.0,M10.5.0/3` (Croatia); change it with `tz`.
+- Until the first sync, show `--:--`.
+- Then show `HH:MM`, using a compact 4×7 digit font so it fits in 24 columns. The colon blinks once a second.
+  - Possible extras: date scrolled every minute, `time` command on serial.
+- Re-sync uses the SDK default (hourly). Wi-Fi reconnects automatically.
+
+### Later (optional)
+- Use the on-board PCF8563 RTC for time without Wi-Fi. This needs J_RTC set to SDA plus 4.7 kΩ pull-ups (see HANDOVER.md).
+- OTA updates, an auto-brightness schedule, a web config page.

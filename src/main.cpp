@@ -1,0 +1,394 @@
+// MarVin2 LED tile clock (ESP8266 + 3x MAX7221).
+// - Wi-Fi is configured over the USB serial console (115200 baud, type "help").
+// - Time comes from NTP; the display shows HH:MM with a blinking colon.
+#include <Arduino.h>
+#include <ESP8266WiFi.h>
+#include <coredecls.h>  // settimeofday_cb
+#include <sys/time.h>
+#include <time.h>
+#include "config.h"
+#include "Console.h"
+#include "Max7221Chain.h"
+#include "Settings.h"
+#include "TextRenderer.h"
+
+static void onCommand(int argc, char* argv[]);
+
+Max7221Chain display;
+TextRenderer text(display);
+Settings settings;
+Console console(onCommand);
+
+// ---- Network / time state ----
+enum class Net { NoCreds, Connecting, Online };
+static Net net = Net::NoCreds;
+static bool timeValid = false;
+
+// ---- What the display shows ----
+// Auto: driven by the state above. Debug: frozen by a debug command.
+// PinToggle: SPI released, one tile signal toggled slowly for measuring.
+enum class View { Auto, Debug, PinToggle };
+static View view = View::Auto;
+enum class Face { None, Message, NoCreds, Connecting, WaitTime, Clock };
+static Face face = Face::None;
+
+static int togglePin = -1;
+static uint32_t lastToggle = 0, lastReinit = 0, lastNetPoll = 0;
+
+// ------------------------------------------------------------------ helpers
+
+static const char* wifiStatusName(wl_status_t s) {
+  switch (s) {
+    case WL_IDLE_STATUS: return "idle";
+    case WL_NO_SSID_AVAIL: return "network not found";
+    case WL_CONNECTED: return "connected";
+    case WL_CONNECT_FAILED: return "connect failed";
+    case WL_WRONG_PASSWORD: return "wrong password";
+    case WL_DISCONNECTED: return "disconnected";
+    default: return "?";
+  }
+}
+
+static void printTime() {
+  if (!timeValid) {
+    Serial.println(F("time: not synced yet"));
+    return;
+  }
+  time_t now = time(nullptr);
+  char buf[40];
+  strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S %Z", localtime(&now));
+  Serial.printf("time: %s\n", buf);
+}
+
+static void applyTimezone() {
+  configTime(settings.tz, NTP_SERVER_1, NTP_SERVER_2);
+}
+
+// Scroll a message once, then return to the automatic face.
+static void showOnce(const String& msg) {
+  if (view != View::Auto) return;
+  text.startScroll(msg.c_str(), SCROLL_STEP_MS);
+  face = Face::Message;
+}
+
+// ------------------------------------------------------------------ display
+
+static void renderAuto(uint32_t now) {
+  if (face == Face::Message) {
+    if (text.tick()) {
+      text.stop();
+      face = Face::None;
+    }
+    return;
+  }
+
+  Face want = timeValid               ? Face::Clock
+              : net == Net::NoCreds    ? Face::NoCreds
+              : net == Net::Connecting ? Face::Connecting
+                                       : Face::WaitTime;
+  bool entered = want != face;
+  face = want;
+
+  switch (want) {
+    case Face::NoCreds:
+      if (entered) text.startScroll("WiFi? Connect USB, type help", SCROLL_STEP_MS);
+      text.tick();
+      break;
+
+    case Face::Connecting: {
+      static uint32_t last = 0;
+      static int dots = 0;
+      if (entered || now - last >= 400) {
+        last = now;
+        dots = entered ? 1 : dots % 3 + 1;
+        char buf[4] = "...";
+        buf[dots] = 0;
+        text.drawText(buf, (NUM_COLS - TextRenderer::textWidth("...")) / 2);
+        display.flush();
+      }
+      break;
+    }
+
+    case Face::WaitTime:
+      if (entered) {
+        text.drawClock(-1, 0, true);
+        display.flush();
+      }
+      break;
+
+    case Face::Clock: {
+      static int lastKey = -1;
+      timeval tv;
+      gettimeofday(&tv, nullptr);
+      tm* t = localtime(&tv.tv_sec);
+      bool colon = tv.tv_usec < 500000;  // on for the first half of each second
+      int key = (t->tm_hour * 60 + t->tm_min) * 2 + colon;
+      if (entered || key != lastKey) {
+        lastKey = key;
+        text.drawClock(t->tm_hour, t->tm_min, colon);
+        display.flush();
+      }
+      break;
+    }
+
+    default:
+      break;
+  }
+}
+
+// ------------------------------------------------------------------ network
+
+static void pollNet() {
+  static wl_status_t lastStatus = WL_NO_SHIELD;
+  wl_status_t st = WiFi.status();
+  if (st != lastStatus) {
+    lastStatus = st;
+    Serial.printf("\n[wifi] %s\n", wifiStatusName(st));
+  }
+
+  Net n = WiFi.SSID().isEmpty() ? Net::NoCreds
+          : st == WL_CONNECTED  ? Net::Online
+                                : Net::Connecting;
+  if (n == net) return;
+  net = n;
+  if (n == Net::Online) {
+    String ip = WiFi.localIP().toString();
+    Serial.printf("[wifi] connected to \"%s\", IP %s\n", WiFi.SSID().c_str(), ip.c_str());
+    showOnce("IP " + ip);
+  }
+}
+
+// ------------------------------------------------------------------ debug
+
+static void orientationTest() {
+  display.fill();
+  display.flush();
+  delay(1000);
+  for (int c = 0; c < NUM_COLS; c++) {
+    display.clear();
+    display.setColumn(c, 0xFF);
+    display.flush();
+    delay(60);
+  }
+  for (int r = 0; r < 8; r++) {
+    display.clear();
+    for (int c = 0; c < NUM_COLS; c++) display.setPixel(c, r, true);
+    display.flush();
+    delay(150);
+  }
+}
+
+static void stopPinToggle() {
+  if (view != View::PinToggle) return;
+  display.reclaimPins();
+  display.reinit();
+  togglePin = -1;
+}
+
+static void resumeAuto() {
+  stopPinToggle();
+  display.setDisplayTest(false);
+  text.stop();
+  view = View::Auto;
+  face = Face::None;
+}
+
+// ------------------------------------------------------------------ commands
+
+static void help() {
+  Serial.println(F(
+      "commands:\n"
+      "  wifi scan                 list networks\n"
+      "  wifi set <ssid> [pass]    connect and remember (use \"quotes\" for spaces)\n"
+      "  wifi status               connection info\n"
+      "  wifi forget               erase stored credentials\n"
+      "  time                      show current time\n"
+      "  tz [<POSIX TZ>]           show/set time zone, e.g. CET-1CEST,M3.5.0,M10.5.0/3\n"
+      "  bright [<0-15>]           show/set brightness\n"
+      "  reboot\n"
+      "debug:\n"
+      "  test on|off | fill | clear | sweep | pin load|din|clk|off\n"
+      "  run                       leave debug, back to the clock"));
+}
+
+static void wifiStatus() {
+  String ssid = WiFi.SSID();
+  Serial.printf("ssid:   %s\n", ssid.isEmpty() ? "(none stored)" : ssid.c_str());
+  Serial.printf("status: %s\n", wifiStatusName(WiFi.status()));
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.printf("ip:     %s\n", WiFi.localIP().toString().c_str());
+    Serial.printf("rssi:   %d dBm\n", WiFi.RSSI());
+  }
+  printTime();
+}
+
+static void wifiScan() {
+  Serial.println(F("scanning..."));
+  int n = WiFi.scanNetworks();
+  if (n <= 0) {
+    Serial.println(F("no networks found"));
+    return;
+  }
+  for (int i = 0; i < n; i++)
+    Serial.printf("  %4d dBm  %-4s  %s\n", WiFi.RSSI(i),
+                  WiFi.encryptionType(i) == ENC_TYPE_NONE ? "open" : "", WiFi.SSID(i).c_str());
+  WiFi.scanDelete();
+}
+
+static void onCommand(int argc, char* argv[]) {
+  String cmd = argv[0];
+  cmd.toLowerCase();
+  String sub = argc > 1 ? String(argv[1]) : String();
+  sub.toLowerCase();
+
+  if (cmd == "help" || cmd == "?") {
+    help();
+  } else if (cmd == "wifi" && sub == "scan") {
+    wifiScan();
+  } else if (cmd == "wifi" && sub == "set" && argc >= 3) {
+    const char* pass = argc >= 4 ? argv[3] : "";
+    Serial.printf("connecting to \"%s\"...\n", argv[2]);
+    WiFi.persistent(true);
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(argv[2], pass);
+  } else if (cmd == "wifi" && sub == "status") {
+    wifiStatus();
+  } else if (cmd == "wifi" && sub == "forget") {
+    WiFi.persistent(true);
+    WiFi.disconnect(false);
+    // disconnect() only clears the in-RAM config; write an empty one to flash too.
+    station_config conf = {};
+    wifi_station_set_config(&conf);
+    Serial.println(F("credentials erased"));
+  } else if (cmd == "time") {
+    printTime();
+  } else if (cmd == "tz") {
+    if (argc >= 2) {
+      strncpy(settings.tz, argv[1], sizeof(settings.tz) - 1);
+      settings.tz[sizeof(settings.tz) - 1] = 0;
+      settings.save();
+      applyTimezone();
+      face = Face::None;  // force redraw
+    }
+    Serial.printf("tz: %s\n", settings.tz);
+    printTime();
+  } else if (cmd == "bright") {
+    if (argc >= 2) {
+      settings.intensity = constrain(atoi(argv[1]), 0, 15);
+      settings.save();
+      display.setIntensity(settings.intensity);
+    }
+    Serial.printf("brightness: %u\n", settings.intensity);
+  } else if (cmd == "reboot") {
+    Serial.println(F("rebooting"));
+    delay(100);
+    ESP.restart();
+  } else if (cmd == "test" && (sub == "on" || sub == "off")) {
+    stopPinToggle();
+    display.setDisplayTest(sub == "on");
+    view = View::Debug;
+  } else if (cmd == "fill" || cmd == "clear") {
+    stopPinToggle();
+    cmd == "fill" ? display.fill() : display.clear();
+    display.flush();
+    view = View::Debug;
+  } else if (cmd == "sweep") {
+    stopPinToggle();
+    display.setDisplayTest(false);
+    orientationTest();
+    resumeAuto();
+  } else if (cmd == "pin" && argc >= 2) {
+    if (sub == "off") {
+      stopPinToggle();
+      view = View::Debug;
+    } else {
+      int p = sub == "load" ? PIN_LOAD : sub == "din" ? 13 : sub == "clk" ? 14 : -1;
+      if (p < 0) {
+        Serial.println(F("usage: pin load|din|clk|off"));
+        return;
+      }
+      stopPinToggle();
+      display.releasePins();
+      digitalWrite(PIN_LOAD, LOW);
+      togglePin = p;
+      lastToggle = millis();
+      digitalWrite(togglePin, HIGH);
+      view = View::PinToggle;
+      Serial.printf("toggling GPIO%d (%s) every 2 s; 'pin off' to stop\n", p, sub.c_str());
+    }
+  } else if (cmd == "run" || cmd == "hello") {
+    resumeAuto();
+  } else {
+    Serial.println(F("unknown command, type help"));
+  }
+}
+
+// ------------------------------------------------------------------ main
+
+void setup() {
+  settings.load();
+  // Initialise the display first so any boot-time garbage is cleared quickly.
+  display.begin(settings.intensity);
+  text.drawCentered("Hi!");
+  display.flush();
+
+  Serial.begin(115200);
+  delay(50);
+  Serial.printf("\n\nMarVin2 LED clock  (LOAD=GPIO%u, SPI %lu Hz)\n", PIN_LOAD,
+                (unsigned long)SPI_HZ);
+  Serial.printf("brightness %u, tz %s\n", settings.intensity, settings.tz);
+
+  settimeofday_cb([](bool fromSntp) {
+    if (!fromSntp) return;
+    bool first = !timeValid;
+    timeValid = true;
+    Serial.print(first ? F("\n[ntp] synced, ") : F("\n[ntp] resynced, "));
+    printTime();
+  });
+  applyTimezone();
+
+  WiFi.persistent(true);
+  WiFi.hostname(HOSTNAME);
+  WiFi.mode(WIFI_STA);
+  if (WiFi.SSID().isEmpty()) {
+    Serial.println(F("no Wi-Fi stored: use  wifi set <ssid> <password>"));
+  } else {
+    Serial.printf("connecting to \"%s\"...\n", WiFi.SSID().c_str());
+    WiFi.begin();
+  }
+  Serial.println(F("type help for commands"));
+  delay(1000);  // leave "Hi!" up for a moment
+  console.prompt();
+}
+
+void loop() {
+  console.poll();
+  uint32_t now = millis();
+
+  if (now - lastNetPoll >= 250) {
+    lastNetPoll = now;
+    pollNet();
+  }
+
+  switch (view) {
+    case View::Auto:
+      renderAuto(now);
+      break;
+    case View::Debug:
+      break;
+    case View::PinToggle:
+      if (now - lastToggle >= 2000) {
+        lastToggle = now;
+        bool high = !digitalRead(togglePin);
+        digitalWrite(togglePin, high);
+        Serial.printf("GPIO%d %s\n", togglePin, high ? "HIGH" : "LOW");
+      }
+      return;  // don't touch SPI while toggling
+  }
+
+  // Re-send control registers so a tile powered after boot recovers.
+  if (now - lastReinit >= 1000) {
+    lastReinit = now;
+    display.reinit();
+  }
+}
