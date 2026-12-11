@@ -2,7 +2,11 @@
 
 void Console::poll() {
   while (Serial.available()) {
-    char c = Serial.read();
+    uint8_t c = Serial.read();
+    char prev = prev_;
+    prev_ = c;
+    if (c == '\n' && prev == '\r') continue;  // CRLF counts as one newline
+
     if (c == '\r' || c == '\n') {
       Serial.println();
       line_[len_] = 0;
@@ -11,17 +15,31 @@ void Console::poll() {
       prompt();
     } else if (c == 0x08 || c == 0x7F) {  // backspace / delete
       if (len_ > 0) {
-        len_--;
+        // Remove a whole UTF-8 character: continuation bytes are 10xxxxxx.
+        do len_--;
+        while (len_ > 0 && (static_cast<uint8_t>(line_[len_]) & 0xC0) == 0x80);
         Serial.print(F("\b \b"));
       }
-    } else if (c >= 0x20 && len_ < sizeof(line_) - 1) {
+    } else if (c >= 0x20 && len_ < LINE_MAX - 1) {
       line_[len_++] = c;
       Serial.write(c);
     }
   }
 }
 
+const char* Console::rest(int skip) const {
+  const char* p = raw_;
+  for (int i = 0; i <= skip; i++) {
+    while (*p == ' ') p++;
+    if (i == skip || !*p) break;
+    while (*p && *p != ' ') p++;
+  }
+  return p;
+}
+
 void Console::dispatch() {
+  memcpy(raw_, line_, len_ + 1);
+
   char* argv[MAX_ARGS];
   int argc = 0;
   char* p = line_;

@@ -87,9 +87,36 @@ void TextRenderer::drawClock(int hours, int minutes, bool colon) {
   if (colon) disp_.setColumn(11, COLON_COLUMN);
 }
 
+// Base letters for U+00C0..U+017F (Latin-1 Supplement + Latin Extended-A).
+static const char LATIN_FOLD[] PROGMEM =
+    "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy"  // C0-FF
+    "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIiIiJjKkkLlLlLlLl"  // 100-140
+    "LlNnNnNnnNnOoOoOoOoRrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs";  // 141-17F
+
+// Copy UTF-8 text as single-byte chars the font can draw.
+static void foldUtf8(const char* in, char* out, size_t outSize) {
+  size_t n = 0;
+  const uint8_t* p = reinterpret_cast<const uint8_t*>(in);
+  while (*p && n < outSize - 1) {
+    uint32_t cp;
+    int extra;
+    if (*p < 0x80) cp = *p, extra = 0;
+    else if ((*p & 0xE0) == 0xC0) cp = *p & 0x1F, extra = 1;
+    else if ((*p & 0xF0) == 0xE0) cp = *p & 0x0F, extra = 2;
+    else if ((*p & 0xF8) == 0xF0) cp = *p & 0x07, extra = 3;
+    else cp = '?', extra = 0;  // stray continuation byte
+    p++;
+    for (; extra > 0 && (*p & 0xC0) == 0x80; extra--) cp = (cp << 6) | (*p++ & 0x3F);
+    if (extra > 0) cp = '?';  // truncated sequence
+
+    if (cp >= 0xC0 && cp <= 0x17F) out[n++] = pgm_read_byte(&LATIN_FOLD[cp - 0xC0]);
+    else out[n++] = cp < 0x80 ? static_cast<char>(cp) : '?';
+  }
+  out[n] = 0;
+}
+
 void TextRenderer::startScroll(const char* s, uint16_t stepMs) {
-  strncpy(buf_, s, sizeof(buf_) - 1);
-  buf_[sizeof(buf_) - 1] = 0;
+  foldUtf8(s, buf_, sizeof(buf_));
   stepMs_ = stepMs;
   scrollX_ = NUM_COLS;              // start just off the right edge
   scrollEnd_ = -textWidth(buf_);    // finish when fully off the left edge

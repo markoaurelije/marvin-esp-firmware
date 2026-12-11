@@ -31,6 +31,7 @@ enum class View { Auto, Debug, PinToggle };
 static View view = View::Auto;
 enum class Face { None, Message, NoCreds, Connecting, WaitTime, Clock };
 static Face face = Face::None;
+static bool messageLoop = false;  // repeat the current message until "msg stop"
 
 static int togglePin = -1;
 static uint32_t lastToggle = 0, lastReinit = 0, lastNetPoll = 0;
@@ -64,21 +65,26 @@ static void applyTimezone() {
   configTime(settings.tz, NTP_SERVER_1, NTP_SERVER_2);
 }
 
-// Scroll a message once, then return to the automatic face.
-static void showOnce(const String& msg) {
+// Scroll a message (once, or until stopped), then return to the automatic face.
+static void showMessage(const char* msg, bool loop) {
   if (view != View::Auto) return;
-  text.startScroll(msg.c_str(), SCROLL_STEP_MS);
+  text.startScroll(msg, SCROLL_STEP_MS);
   face = Face::Message;
+  messageLoop = loop;
+}
+
+static void stopMessage() {
+  if (face != Face::Message) return;
+  text.stop();
+  face = Face::None;
+  messageLoop = false;
 }
 
 // ------------------------------------------------------------------ display
 
 static void renderAuto(uint32_t now) {
   if (face == Face::Message) {
-    if (text.tick()) {
-      text.stop();
-      face = Face::None;
-    }
+    if (text.tick() && !messageLoop) stopMessage();
     return;
   }
 
@@ -154,7 +160,7 @@ static void pollNet() {
   if (n == Net::Online) {
     String ip = WiFi.localIP().toString();
     Serial.printf("[wifi] connected to \"%s\", IP %s\n", WiFi.SSID().c_str(), ip.c_str());
-    showOnce("IP " + ip);
+    if (face != Face::Message) showMessage(("IP " + ip).c_str(), false);  // don't cut off a user message
   }
 }
 
@@ -191,6 +197,7 @@ static void resumeAuto() {
   text.stop();
   view = View::Auto;
   face = Face::None;
+  messageLoop = false;
 }
 
 // ------------------------------------------------------------------ commands
@@ -202,6 +209,9 @@ static void help() {
       "  wifi set <ssid> [pass]    connect and remember (use \"quotes\" for spaces)\n"
       "  wifi status               connection info\n"
       "  wifi forget               erase stored credentials\n"
+      "  msg <text>                scroll a message once, then back to the clock\n"
+      "  msg loop <text>           scroll a message repeatedly\n"
+      "  msg stop                  stop the message\n"
       "  time                      show current time\n"
       "  tz [<POSIX TZ>]           show/set time zone, e.g. CET-1CEST,M3.5.0,M10.5.0/3\n"
       "  bright [<0-15>]           show/set brightness\n"
@@ -260,6 +270,16 @@ static void onCommand(int argc, char* argv[]) {
     station_config conf = {};
     wifi_station_set_config(&conf);
     Serial.println(F("credentials erased"));
+  } else if (cmd == "msg") {
+    if (argc < 2) {
+      Serial.println(F("usage: msg <text> | msg loop <text> | msg stop"));
+    } else if (sub == "stop" && argc == 2) {
+      stopMessage();
+    } else {
+      bool loop = sub == "loop" && argc >= 3;
+      if (view != View::Auto) resumeAuto();
+      showMessage(console.rest(loop ? 2 : 1), loop);
+    }
   } else if (cmd == "time") {
     printTime();
   } else if (cmd == "tz") {

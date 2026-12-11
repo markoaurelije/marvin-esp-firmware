@@ -21,7 +21,8 @@ class TextRenderer {
   // Draw "HH:MM". hours < 0 draws "--:--". Clears first, does not flush.
   void drawClock(int hours, int minutes, bool colon);
 
-  // Non-blocking scroller (the text is copied). Call tick() often; it
+  // Non-blocking scroller. The text is copied; UTF-8 accented Latin letters
+  // are folded to their base letter (e.g. Č -> C), other non-ASCII to '?'. Call tick() often; it
   // advances one column every stepMs and returns true each time a full pass
   // completes. The scroll repeats until stop().
   void startScroll(const char* s, uint16_t stepMs);
@@ -31,7 +32,7 @@ class TextRenderer {
 
  private:
   Max7221Chain& disp_;
-  char buf_[96] = {};
+  char buf_[160] = {};
   bool scrolling_ = false;
   int scrollX_ = 0;
   int scrollEnd_ = 0;
