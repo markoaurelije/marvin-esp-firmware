@@ -2,9 +2,8 @@
 #include <Arduino.h>
 #include "Max7221Chain.h"
 
-// Renders text into the display framebuffer.
-// - 5x7 ASCII font (1 blank column between glyphs) for messages.
-// - Compact 4x7 digits for the HH:MM clock, which fits in 24 columns.
+// Renders text into the display framebuffer using the 4x8 full-height font
+// (font4x8.h): proportional for messages, fixed-width digits for HH:MM.
 class TextRenderer {
  public:
   explicit TextRenderer(Max7221Chain& disp) : disp_(disp) {}
@@ -31,9 +30,6 @@ class TextRenderer {
   bool tick();
 
  private:
-  static uint8_t glyphColumn(char c, int i);
-  static uint8_t digitColumn(int digit, int i);  // digit -1 = dash
-
   Max7221Chain& disp_;
   char buf_[96] = {};
   bool scrolling_ = false;

@@ -1,49 +1,70 @@
 #include "TextRenderer.h"
-#include "font5x7.h"
+#include "font4x8.h"
 
-constexpr int GLYPH_ADVANCE = FONT_WIDTH + 1;
+constexpr int GLYPH_GAP = 1;    // blank columns between glyphs
+constexpr int SPACE_WIDTH = 2;  // width of ' '
 
-// 4x7 clock digits, one 4-bit value per row (top to bottom), MSB = left column.
-static const uint8_t DIGITS4X7[10][7] PROGMEM = {
-    {0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6},  // 0
-    {0x2, 0x6, 0x2, 0x2, 0x2, 0x2, 0x7},  // 1
-    {0x6, 0x9, 0x1, 0x2, 0x4, 0x8, 0xF},  // 2
-    {0xE, 0x1, 0x1, 0x6, 0x1, 0x1, 0xE},  // 3
-    {0x1, 0x3, 0x5, 0x9, 0xF, 0x1, 0x1},  // 4
-    {0xF, 0x8, 0xE, 0x1, 0x1, 0x9, 0x6},  // 5
-    {0x6, 0x8, 0x8, 0xE, 0x9, 0x9, 0x6},  // 6
-    {0xF, 0x1, 0x1, 0x2, 0x4, 0x4, 0x4},  // 7
-    {0x6, 0x9, 0x9, 0x6, 0x9, 0x9, 0x6},  // 8
-    {0x6, 0x9, 0x9, 0x7, 0x1, 0x1, 0x6},  // 9
-};
-constexpr uint8_t DASH_COLUMN = 1 << 3;                // middle row
-constexpr uint8_t COLON_COLUMN = (1 << 2) | (1 << 4);  // two dots
+constexpr uint8_t DASH_COLUMN = (1 << 3) | (1 << 4);   // clock "--", centered, 2 rows thick
+constexpr uint8_t COLON_COLUMN = (1 << 2) | (1 << 5);  // clock colon, symmetric
 
-uint8_t TextRenderer::glyphColumn(char c, int i) {
+// Map any char to a glyph in the 0x20..0x5F table.
+static uint8_t glyphIndex(char c) {
   uint8_t code = static_cast<uint8_t>(c);
-  if (code < FONT_FIRST || code > FONT_LAST) code = '?';
-  return pgm_read_byte(&FONT5X7[code - FONT_FIRST][i]);
+  if (code >= 'a' && code <= 'z') code -= 'a' - 'A';
+  else if (code == '{') code = '(';
+  else if (code == '}') code = ')';
+  else if (code == '`') code = '\'';
+  else if (code == '|') code = '!';
+  else if (code == '~') code = '-';
+  if (code < FONT4X8_FIRST || code > FONT4X8_LAST) code = '?';
+  return code - FONT4X8_FIRST;
 }
 
-uint8_t TextRenderer::digitColumn(int digit, int i) {
-  if (digit < 0 || digit > 9) return DASH_COLUMN;
+// Column i (0 = left .. 3 = right) of a glyph as a display column byte (bit 0 = top).
+static uint8_t glyphColumn(uint8_t idx, int i) {
   uint8_t col = 0;
-  for (int r = 0; r < 7; r++)
-    if (pgm_read_byte(&DIGITS4X7[digit][r]) & (0x8 >> i)) col |= 1 << r;
+  for (int r = 0; r < FONT4X8_ROWS; r++)
+    if (pgm_read_byte(&FONT4X8[idx][r]) & (0x8 >> i)) col |= 1 << r;
   return col;
 }
 
+// Leftmost used column and width of a glyph (proportional spacing).
+static void glyphSpan(char c, int& first, int& width) {
+  uint8_t idx = glyphIndex(c);
+  uint8_t mask = 0;
+  for (int r = 0; r < FONT4X8_ROWS; r++) mask |= pgm_read_byte(&FONT4X8[idx][r]);
+  if (mask == 0) {
+    first = 0;
+    width = SPACE_WIDTH;
+    return;
+  }
+  first = 0;
+  while (!(mask & (0x8 >> first))) first++;
+  int last = 3;
+  while (!(mask & (0x8 >> last))) last--;
+  width = last - first + 1;
+}
+
 int TextRenderer::textWidth(const char* s) {
-  int n = strlen(s);
-  return n == 0 ? 0 : n * GLYPH_ADVANCE - 1;  // no trailing gap
+  int w = 0;
+  for (const char* p = s; *p; p++) {
+    int first, width;
+    glyphSpan(*p, first, width);
+    w += width + (p == s ? 0 : GLYPH_GAP);
+  }
+  return w;
 }
 
 void TextRenderer::drawText(const char* s, int x) {
   disp_.clear();
-  for (const char* p = s; *p; p++, x += GLYPH_ADVANCE) {
-    if (x >= NUM_COLS) break;
-    if (x + FONT_WIDTH <= 0) continue;
-    for (int i = 0; i < FONT_WIDTH; i++) disp_.setColumn(x + i, glyphColumn(*p, i));
+  for (const char* p = s; *p && x < NUM_COLS; p++) {
+    int first, width;
+    glyphSpan(*p, first, width);
+    if (x + width > 0) {
+      uint8_t idx = glyphIndex(*p);
+      for (int i = 0; i < width; i++) disp_.setColumn(x + i, glyphColumn(idx, first + i));
+    }
+    x += width + GLYPH_GAP;
   }
 }
 
@@ -53,14 +74,16 @@ void TextRenderer::drawCentered(const char* s) {
 }
 
 void TextRenderer::drawClock(int hours, int minutes, bool colon) {
-  // Layout: D D : D D -> 4+1+4 +1+1+1 + 4+1+4 = 21 columns, start at column 1.
+  // Fixed-width layout so digits don't shift:
+  // D D : D D -> 4+1+4 +1+1+1 + 4+1+4 = 21 columns, starting at column 1.
   int d[4] = {-1, -1, -1, -1};
   if (hours >= 0) d[0] = hours / 10, d[1] = hours % 10, d[2] = minutes / 10, d[3] = minutes % 10;
   static const int xs[4] = {1, 6, 13, 18};
 
   disp_.clear();
   for (int k = 0; k < 4; k++)
-    for (int i = 0; i < 4; i++) disp_.setColumn(xs[k] + i, digitColumn(d[k], i));
+    for (int i = 0; i < 4; i++)
+      disp_.setColumn(xs[k] + i, d[k] < 0 ? DASH_COLUMN : glyphColumn(glyphIndex('0' + d[k]), i));
   if (colon) disp_.setColumn(11, COLON_COLUMN);
 }
 
