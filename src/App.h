@@ -12,4 +12,7 @@ void setTimezone(const char* posixTz);          // persisted
 // Current state as a JSON object, for the web UI.
 String statusJson();
 
+// Escape a string for use inside a JSON string literal.
+String jsonEscape(const String& in);
+
 }  // namespace app

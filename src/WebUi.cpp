@@ -2,6 +2,7 @@
 #include <ESP8266WebServer.h>
 #include <ESP8266mDNS.h>
 #include "App.h"
+#include "WifiSetup.h"
 #include "config.h"
 
 namespace {
@@ -27,10 +28,16 @@ input[type=range]{width:100%;padding:0}
 button{cursor:pointer;background:var(--a);color:#fff;border:0}
 button.alt{background:#8883;color:inherit}
 #toast{min-height:1.2em;font-size:.85rem}
+#banner{display:none;background:var(--a);color:#fff;border-radius:.6rem;padding:.7rem;margin:1rem 0}
+#nets{margin:.5rem 0;max-height:14rem;overflow:auto}
+.net{display:flex;justify-content:space-between;padding:.45rem .5rem;border-radius:.4rem;cursor:pointer}
+.net:hover,.net.sel{background:#8883}
+input[type=password]{width:100%;box-sizing:border-box;margin-top:.5rem}
 </style></head><body>
 <h1>MarVin2</h1>
 <div id="clock">--:--</div>
 <div class="muted" id="info">connecting...</div>
+<div id="banner"><b>Setup mode.</b> Pick your Wi-Fi network below and enter its password.</div>
 
 <fieldset><legend>Message</legend>
 <input type="text" id="text" maxlength="150" placeholder="Text to scroll">
@@ -60,6 +67,15 @@ button.alt{background:#8883;color:inherit}
 <div class="row"><input type="text" id="tz" style="flex:1">
 <button onclick="post('/api/tz',{tz:tz.value})">Save</button></div>
 </fieldset>
+<fieldset id="wifi"><legend>Wi-Fi</legend>
+<div class="muted" id="wstate"></div>
+<div id="nets"></div>
+<div class="row"><button class="alt" onclick="scan(1)">Scan networks</button></div>
+<input type="text" id="ssid" placeholder="Network name" style="margin-top:.5rem">
+<input type="password" id="pass" placeholder="Password (empty for open networks)">
+<div class="row"><button onclick="join()">Connect</button></div>
+<div class="muted" id="joinmsg"></div>
+</fieldset>
 <div id="toast"></div>
 
 <script>
@@ -74,13 +90,44 @@ function msg(loop){const t=$('text').value.trim();if(t)post('/api/msg',{text:t,l
 async function refresh(){
  try{const s=await (await fetch('/api/status')).json();
   $('clock').textContent=s.synced?s.time:'--:--';
-  $('info').textContent=`${s.ssid} · ${s.ip} · ${s.rssi} dBm · up ${Math.floor(s.uptime/60)} min`;
+  $('info').textContent=s.wifi==='connected'?`${s.ssid} · ${s.ip} · ${s.rssi} dBm · up ${Math.floor(s.uptime/60)} min`
+   :`Not connected to Wi-Fi · up ${Math.floor(s.uptime/60)} min`;
+  showSetup(s);
   $('cur').textContent=s.message?(s.loop?'Looping: ':'Showing: ')+s.message:'';
   if(document.activeElement!==$('bright')){$('bright').value=s.brightness;$('bv').textContent=s.brightness}
   if(document.activeElement!==$('tz'))$('tz').value=s.tz;
  }catch(e){$('info').textContent='device unreachable'}
 }
+async function scan(refresh){
+ $('nets').textContent='Scanning...';
+ try{const r=await (await fetch('/api/scan'+(refresh?'?refresh=1':''))).json();
+  if(r.scanning){setTimeout(()=>scan(0),1500);return}
+  $('nets').textContent=r.networks.length?'':'No networks found';
+  for(const n of r.networks){
+   const d=document.createElement('div');d.className='net';
+   const a=document.createElement('span');a.textContent=n.ssid;
+   const b=document.createElement('span');b.className='muted';b.textContent=n.rssi+' dBm'+(n.open?'':' \u{1F512}');
+   d.append(a,b);
+   d.onclick=()=>{$('ssid').value=n.ssid;document.querySelectorAll('.net').forEach(x=>x.classList.remove('sel'));
+    d.classList.add('sel');$('pass').focus()};
+   $('nets').append(d)}
+ }catch(e){$('nets').textContent='Scan failed'}
+}
+async function join(){
+ const ssid=$('ssid').value;if(!ssid){toast('Pick a network first');return}
+ await post('/api/wifi',{ssid,pass:$('pass').value});
+ $('joinmsg').textContent='Connecting to '+ssid+'... If this page stops responding, the device has '+
+  'probably joined the network: switch back to your normal Wi-Fi and open http://marvin2.local/';
+}
+let setupShown=false;
+function showSetup(s){
+ $('banner').style.display=s.ap?'block':'none';
+ if(s.ap&&!setupShown){setupShown=true;$('banner').after($('wifi'));scan(0)}
+ $('wstate').textContent=(s.wifi==='connected'?'Connected to '+s.ssid+' ('+s.ip+')':
+  (s.ssid?s.ssid+': '+s.wifi:'No network stored'))+(s.ap?' · setup network '+s.apSsid+' is on':'');
+}
 $('text').addEventListener('keydown',e=>{if(e.key==='Enter')msg(0)});
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
 refresh();setInterval(refresh,2000);
 </script></body></html>)HTML";
 
@@ -126,7 +173,61 @@ void begin() {
     ok();
   });
 
-  server.onNotFound([] { server.send(404, "text/plain", "not found"); });
+  // Network list for the setup page. The scan runs in the background:
+  // the first call (or ?refresh=1) starts it and returns {"scanning":true}.
+  server.on("/api/scan", HTTP_GET, [] {
+    int n = WiFi.scanComplete();
+    if (n == WIFI_SCAN_RUNNING) return server.send(200, "application/json", "{\"scanning\":true}");
+    if (n < 0 || server.arg("refresh") == "1") {
+      WiFi.scanDelete();
+      WiFi.scanNetworks(true);
+      return server.send(200, "application/json", "{\"scanning\":true}");
+    }
+    // Strongest entry per SSID, strongest first.
+    int order[n];
+    int count = 0;
+    for (int i = 0; i < n; i++) {
+      if (WiFi.SSID(i).isEmpty()) continue;  // hidden network
+      int dup = -1;
+      for (int k = 0; k < count; k++)
+        if (WiFi.SSID(order[k]) == WiFi.SSID(i)) dup = k;
+      if (dup < 0) order[count++] = i;
+      else if (WiFi.RSSI(i) > WiFi.RSSI(order[dup])) order[dup] = i;
+    }
+    for (int a = 1; a < count; a++)
+      for (int b = a; b > 0 && WiFi.RSSI(order[b]) > WiFi.RSSI(order[b - 1]); b--)
+        std::swap(order[b], order[b - 1]);
+
+    String j = "{\"scanning\":false,\"networks\":[";
+    for (int k = 0; k < count; k++) {
+      int i = order[k];
+      if (k) j += ',';
+      j += "{\"ssid\":\"" + app::jsonEscape(WiFi.SSID(i)) + "\",\"rssi\":" + String(WiFi.RSSI(i)) +
+           ",\"open\":" + (WiFi.encryptionType(i) == ENC_TYPE_NONE ? "true" : "false") + "}";
+    }
+    j += "]}";
+    server.send(200, "application/json", j);
+  });
+
+  server.on("/api/wifi", HTTP_POST, [] {
+    String ssid = server.arg("ssid");
+    String pass = server.arg("pass");
+    if (ssid.isEmpty() || ssid.length() > 32) return bad("ssid must be 1..32 chars");
+    if (pass.length() > 64 || (pass.length() > 0 && pass.length() < 8))
+      return bad("password must be empty or 8..64 chars");
+    ok();  // reply first: the connection may drop when the radio changes channel
+    wifisetup::connect(ssid.c_str(), pass.c_str());
+  });
+
+  server.onNotFound([] {
+    // Captive portal: in setup mode, send any other host/path to the setup page
+    // so phones pop it up automatically after joining the network.
+    if (wifisetup::apActive() && server.hostHeader() != wifisetup::apIp()) {
+      server.sendHeader("Location", "http://" + wifisetup::apIp() + "/", true);
+      return server.send(302, "text/plain", "");
+    }
+    server.send(404, "text/plain", "not found");
+  });
   server.begin();
 
   if (MDNS.begin(HOSTNAME)) MDNS.addService("http", "tcp", 80);

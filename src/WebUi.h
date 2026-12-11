@@ -7,6 +7,9 @@
 //   POST /api/stop
 //   POST /api/bright   value=0..15
 //   POST /api/tz       tz=<POSIX TZ>
+//   GET  /api/scan     Wi-Fi networks (?refresh=1 rescans)
+//   POST /api/wifi     ssid=...&pass=...  store and connect
+// In setup (AP) mode, unknown URLs redirect to the page (captive portal).
 // No authentication: anyone on the local network can use it.
 namespace webui {
 

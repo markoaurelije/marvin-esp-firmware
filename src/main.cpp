@@ -14,6 +14,7 @@
 #include "Settings.h"
 #include "TextRenderer.h"
 #include "WebUi.h"
+#include "WifiSetup.h"
 
 static void onCommand(int argc, char* argv[]);
 
@@ -32,7 +33,7 @@ static bool timeValid = false;
 // PinToggle: SPI released, one tile signal toggled slowly for measuring.
 enum class View { Auto, Debug, PinToggle };
 static View view = View::Auto;
-enum class Face { None, Message, NoCreds, Connecting, WaitTime, Clock };
+enum class Face { None, Message, ApSetup, NoCreds, Connecting, WaitTime, Clock };
 static Face face = Face::None;
 static bool messageLoop = false;  // repeat the current message until "msg stop"
 static String messageText;        // what is scrolling now (for the status API)
@@ -94,7 +95,8 @@ static void renderAuto(uint32_t now) {
     return;
   }
 
-  Face want = timeValid               ? Face::Clock
+  Face want = wifisetup::apActive() && net != Net::Online ? Face::ApSetup
+              : timeValid              ? Face::Clock
               : net == Net::NoCreds    ? Face::NoCreds
               : net == Net::Connecting ? Face::Connecting
                                        : Face::WaitTime;
@@ -102,6 +104,14 @@ static void renderAuto(uint32_t now) {
   face = want;
 
   switch (want) {
+    case Face::ApSetup:
+      if (entered) {
+        String m = "WiFi setup: join " + wifisetup::apSsid() + ", open " + wifisetup::apIp();
+        text.startScroll(m.c_str(), SCROLL_STEP_MS);
+      }
+      text.tick();
+      break;
+
     case Face::NoCreds:
       if (entered) text.startScroll("WiFi? Connect USB, type help", SCROLL_STEP_MS);
       text.tick();
@@ -210,7 +220,7 @@ static void resumeAuto() {
 
 // ------------------------------------------------------------------ shared actions
 
-static String jsonEscape(const String& in) {
+String app::jsonEscape(const String& in) {
   String out;
   out.reserve(in.length() + 8);
   for (char c : in) {
@@ -260,6 +270,9 @@ String statusJson() {
   j += ",\"tz\":\"" + jsonEscape(settings.tz) + "\"";
   j += ",\"message\":\"" + jsonEscape(messageText) + "\"";
   j += ",\"loop\":" + String(messageLoop ? "true" : "false");
+  j += ",\"wifi\":\"" + String(wifiStatusName(WiFi.status())) + "\"";
+  j += ",\"ap\":" + String(wifisetup::apActive() ? "true" : "false");
+  j += ",\"apSsid\":\"" + jsonEscape(wifisetup::apSsid()) + "\"";
   j += ",\"uptime\":" + String(millis() / 1000);
   j += "}";
   return j;
@@ -275,7 +288,8 @@ static void help() {
       "  wifi scan                 list networks\n"
       "  wifi set <ssid> [pass]    connect and remember (use \"quotes\" for spaces)\n"
       "  wifi status               connection info\n"
-      "  wifi forget               erase stored credentials\n"
+      "  wifi forget               erase stored credentials (opens setup network)\n"
+      "  wifi ap on|off            open/close the setup network manually\n"
       "  msg <text>                scroll a message once, then back to the clock\n"
       "  msg loop <text>           scroll a message repeatedly\n"
       "  msg stop                  stop the message\n"
@@ -298,6 +312,9 @@ static void wifiStatus() {
     Serial.printf("web:    http://%s/  or  http://%s.local/\n",
                   WiFi.localIP().toString().c_str(), HOSTNAME);
   }
+  if (wifisetup::apActive())
+    Serial.printf("setup:  network \"%s\", http://%s/\n", wifisetup::apSsid().c_str(),
+                  wifisetup::apIp().c_str());
   printTime();
 }
 
@@ -325,20 +342,14 @@ static void onCommand(int argc, char* argv[]) {
   } else if (cmd == "wifi" && sub == "scan") {
     wifiScan();
   } else if (cmd == "wifi" && sub == "set" && argc >= 3) {
-    const char* pass = argc >= 4 ? argv[3] : "";
-    Serial.printf("connecting to \"%s\"...\n", argv[2]);
-    WiFi.persistent(true);
-    WiFi.mode(WIFI_STA);
-    WiFi.begin(argv[2], pass);
+    wifisetup::connect(argv[2], argc >= 4 ? argv[3] : "");
   } else if (cmd == "wifi" && sub == "status") {
     wifiStatus();
   } else if (cmd == "wifi" && sub == "forget") {
-    WiFi.persistent(true);
-    WiFi.disconnect(false);
-    // disconnect() only clears the in-RAM config; write an empty one to flash too.
-    station_config conf = {};
-    wifi_station_set_config(&conf);
-    Serial.println(F("credentials erased"));
+    wifisetup::forget();
+  } else if (cmd == "wifi" && sub == "ap" && argc >= 3) {
+    String onoff = argv[2];
+    onoff == "on" ? wifisetup::startAp() : wifisetup::stopAp();
   } else if (cmd == "msg") {
     if (argc < 2) {
       Serial.println(F("usage: msg <text> | msg loop <text> | msg stop"));
@@ -425,15 +436,7 @@ void setup() {
   });
   applyTimezone();
 
-  WiFi.persistent(true);
-  WiFi.hostname(HOSTNAME);
-  WiFi.mode(WIFI_STA);
-  if (WiFi.SSID().isEmpty()) {
-    Serial.println(F("no Wi-Fi stored: use  wifi set <ssid> <password>"));
-  } else {
-    Serial.printf("connecting to \"%s\"...\n", WiFi.SSID().c_str());
-    WiFi.begin();
-  }
+  wifisetup::begin();
   webui::begin();
   Serial.println(F("type help for commands"));
   delay(1000);  // leave "Hi!" up for a moment
@@ -442,6 +445,7 @@ void setup() {
 
 void loop() {
   console.poll();
+  wifisetup::loop();
   webui::loop();
   uint32_t now = millis();
 

@@ -25,6 +25,15 @@ constexpr const char* NTP_SERVER_1 = "pool.ntp.org";
 constexpr const char* NTP_SERVER_2 = "time.google.com";
 constexpr const char* HOSTNAME = "marvin2";
 
+// ---- Wi-Fi setup fallback (access point + captive portal) ----
+// Opened if no Wi-Fi is stored, or no connection is made this long after boot.
+constexpr uint32_t AP_FALLBACK_MS = 60000;
+// After joining a network from the setup page, keep the AP up this long.
+constexpr uint32_t AP_LINGER_MS = 30000;
+constexpr const char* AP_SSID_PREFIX = "MarVin2";  // + last 4 hex digits of the MAC
+// Empty = open network. Set 8+ characters to require a password.
+constexpr const char* AP_PASSWORD = "";
+
 constexpr uint16_t SCROLL_STEP_MS = 60;
 
 // ---- Orientation fixes ----

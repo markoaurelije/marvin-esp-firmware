@@ -84,6 +84,21 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
 - Code: `src/WebUi.cpp` (page in PROGMEM). Serial and web both call the actions in `src/App.h`.
 - No authentication; anyone on the LAN can use it.
 
+### Stage 5: Wi-Fi setup fallback (done 2026-12-11)
+- **When the setup network opens:**
+  - right away if no Wi-Fi is stored;
+  - 60 s after boot if no connection was made (`AP_FALLBACK_MS`);
+  - after `wifi forget`, or manually with `wifi ap on`.
+- **The setup network:** open network `MarVin2-XXXX` (last MAC digits) at 192.168.4.1.
+  - It works as a captive portal: DNS answers every name, and unknown URLs redirect to the page, so phones pop it up.
+  - Set `AP_PASSWORD` in `config.h` (8+ chars) to require a password.
+- **The page:** a setup banner and a Wi-Fi section with a scan list (strongest first, lock icon = secured), a password field and Connect.
+  - The Wi-Fi section is always available, also in normal mode.
+- **Retrying the stored network:** while the AP is up, the device retries the stored network only when no client is connected to the AP, so the router coming back after a power cut still recovers the clock.
+  - In all modes, the station retries explicitly every 15 s while disconnected.
+- **After connecting:** the AP stays up 30 s (`AP_LINGER_MS`), then closes.
+- Code: `src/WifiSetup.cpp`.
+
 ### Later (optional)
 - Use the on-board PCF8563 RTC for time without Wi-Fi. This needs J_RTC set to SDA plus 4.7 kΩ pull-ups (see HANDOVER.md).
 - OTA updates, an auto-brightness schedule.
