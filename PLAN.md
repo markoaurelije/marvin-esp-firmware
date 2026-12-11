@@ -77,6 +77,13 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
   - Possible extras: date scrolled every minute, `time` command on serial.
 - Re-sync uses the SDK default (hourly). Wi-Fi reconnects automatically.
 
+### Stage 4: web control page (done 2026-12-11)
+- `http://marvin2.local/` (mDNS) or the IP shown on serial and on the display at connect.
+- Page: live clock and Wi-Fi info, message (once / loop / stop), brightness slider, time zone with presets.
+- JSON API: `GET /api/status`; `POST /api/msg` (`text`, `loop=0|1`), `/api/stop`, `/api/bright` (`value`), `/api/tz` (`tz`).
+- Code: `src/WebUi.cpp` (page in PROGMEM). Serial and web both call the actions in `src/App.h`.
+- No authentication; anyone on the LAN can use it.
+
 ### Later (optional)
 - Use the on-board PCF8563 RTC for time without Wi-Fi. This needs J_RTC set to SDA plus 4.7 kΩ pull-ups (see HANDOVER.md).
-- OTA updates, an auto-brightness schedule, a web config page.
+- OTA updates, an auto-brightness schedule.

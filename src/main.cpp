@@ -1,16 +1,19 @@
 // MarVin2 LED tile clock (ESP8266 + 3x MAX7221).
 // - Wi-Fi is configured over the USB serial console (115200 baud, type "help").
 // - Time comes from NTP; the display shows HH:MM with a blinking colon.
+// - A web page (http://marvin2.local/) offers messages, brightness and time zone.
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
 #include <coredecls.h>  // settimeofday_cb
 #include <sys/time.h>
 #include <time.h>
 #include "config.h"
+#include "App.h"
 #include "Console.h"
 #include "Max7221Chain.h"
 #include "Settings.h"
 #include "TextRenderer.h"
+#include "WebUi.h"
 
 static void onCommand(int argc, char* argv[]);
 
@@ -32,6 +35,7 @@ static View view = View::Auto;
 enum class Face { None, Message, NoCreds, Connecting, WaitTime, Clock };
 static Face face = Face::None;
 static bool messageLoop = false;  // repeat the current message until "msg stop"
+static String messageText;        // what is scrolling now (for the status API)
 
 static int togglePin = -1;
 static uint32_t lastToggle = 0, lastReinit = 0, lastNetPoll = 0;
@@ -66,25 +70,27 @@ static void applyTimezone() {
 }
 
 // Scroll a message (once, or until stopped), then return to the automatic face.
-static void showMessage(const char* msg, bool loop) {
+static void scrollMessage(const char* msg, bool loop) {
   if (view != View::Auto) return;
   text.startScroll(msg, SCROLL_STEP_MS);
   face = Face::Message;
   messageLoop = loop;
+  messageText = msg;
 }
 
-static void stopMessage() {
+static void endMessage() {
   if (face != Face::Message) return;
   text.stop();
   face = Face::None;
   messageLoop = false;
+  messageText = "";
 }
 
 // ------------------------------------------------------------------ display
 
 static void renderAuto(uint32_t now) {
   if (face == Face::Message) {
-    if (text.tick() && !messageLoop) stopMessage();
+    if (text.tick() && !messageLoop) endMessage();
     return;
   }
 
@@ -160,7 +166,8 @@ static void pollNet() {
   if (n == Net::Online) {
     String ip = WiFi.localIP().toString();
     Serial.printf("[wifi] connected to \"%s\", IP %s\n", WiFi.SSID().c_str(), ip.c_str());
-    if (face != Face::Message) showMessage(("IP " + ip).c_str(), false);  // don't cut off a user message
+    Serial.printf("[web] http://%s/  or  http://%s.local/\n", ip.c_str(), HOSTNAME);
+    if (face != Face::Message) scrollMessage(("IP " + ip).c_str(), false);  // don't cut off a user message
   }
 }
 
@@ -198,7 +205,67 @@ static void resumeAuto() {
   view = View::Auto;
   face = Face::None;
   messageLoop = false;
+  messageText = "";
 }
+
+// ------------------------------------------------------------------ shared actions
+
+static String jsonEscape(const String& in) {
+  String out;
+  out.reserve(in.length() + 8);
+  for (char c : in) {
+    if (c == '"' || c == '\\') out += '\\', out += c;
+    else if (static_cast<uint8_t>(c) < 0x20) out += ' ';
+    else out += c;
+  }
+  return out;
+}
+
+namespace app {
+
+void showMessage(const char* msg, bool loop) {
+  if (view != View::Auto) resumeAuto();
+  scrollMessage(msg, loop);
+}
+
+void stopMessage() { endMessage(); }
+
+void setBrightness(int level) {
+  settings.intensity = constrain(level, 0, 15);
+  settings.save();
+  display.setIntensity(settings.intensity);
+}
+
+void setTimezone(const char* tz) {
+  strncpy(settings.tz, tz, sizeof(settings.tz) - 1);
+  settings.tz[sizeof(settings.tz) - 1] = 0;
+  settings.save();
+  applyTimezone();
+  if (face != Face::Message) face = Face::None;  // force clock redraw
+}
+
+String statusJson() {
+  char timeBuf[24] = "";
+  if (timeValid) {
+    time_t now = time(nullptr);
+    strftime(timeBuf, sizeof(timeBuf), "%H:%M:%S", localtime(&now));
+  }
+  String j = "{";
+  j += "\"synced\":" + String(timeValid ? "true" : "false");
+  j += ",\"time\":\"" + String(timeBuf) + "\"";
+  j += ",\"ssid\":\"" + jsonEscape(WiFi.SSID()) + "\"";
+  j += ",\"ip\":\"" + WiFi.localIP().toString() + "\"";
+  j += ",\"rssi\":" + String(WiFi.RSSI());
+  j += ",\"brightness\":" + String(settings.intensity);
+  j += ",\"tz\":\"" + jsonEscape(settings.tz) + "\"";
+  j += ",\"message\":\"" + jsonEscape(messageText) + "\"";
+  j += ",\"loop\":" + String(messageLoop ? "true" : "false");
+  j += ",\"uptime\":" + String(millis() / 1000);
+  j += "}";
+  return j;
+}
+
+}  // namespace app
 
 // ------------------------------------------------------------------ commands
 
@@ -228,6 +295,8 @@ static void wifiStatus() {
   if (WiFi.status() == WL_CONNECTED) {
     Serial.printf("ip:     %s\n", WiFi.localIP().toString().c_str());
     Serial.printf("rssi:   %d dBm\n", WiFi.RSSI());
+    Serial.printf("web:    http://%s/  or  http://%s.local/\n",
+                  WiFi.localIP().toString().c_str(), HOSTNAME);
   }
   printTime();
 }
@@ -274,30 +343,19 @@ static void onCommand(int argc, char* argv[]) {
     if (argc < 2) {
       Serial.println(F("usage: msg <text> | msg loop <text> | msg stop"));
     } else if (sub == "stop" && argc == 2) {
-      stopMessage();
+      app::stopMessage();
     } else {
       bool loop = sub == "loop" && argc >= 3;
-      if (view != View::Auto) resumeAuto();
-      showMessage(console.rest(loop ? 2 : 1), loop);
+      app::showMessage(console.rest(loop ? 2 : 1), loop);
     }
   } else if (cmd == "time") {
     printTime();
   } else if (cmd == "tz") {
-    if (argc >= 2) {
-      strncpy(settings.tz, argv[1], sizeof(settings.tz) - 1);
-      settings.tz[sizeof(settings.tz) - 1] = 0;
-      settings.save();
-      applyTimezone();
-      face = Face::None;  // force redraw
-    }
+    if (argc >= 2) app::setTimezone(argv[1]);
     Serial.printf("tz: %s\n", settings.tz);
     printTime();
   } else if (cmd == "bright") {
-    if (argc >= 2) {
-      settings.intensity = constrain(atoi(argv[1]), 0, 15);
-      settings.save();
-      display.setIntensity(settings.intensity);
-    }
+    if (argc >= 2) app::setBrightness(atoi(argv[1]));
     Serial.printf("brightness: %u\n", settings.intensity);
   } else if (cmd == "reboot") {
     Serial.println(F("rebooting"));
@@ -376,6 +434,7 @@ void setup() {
     Serial.printf("connecting to \"%s\"...\n", WiFi.SSID().c_str());
     WiFi.begin();
   }
+  webui::begin();
   Serial.println(F("type help for commands"));
   delay(1000);  // leave "Hi!" up for a moment
   console.prompt();
@@ -383,6 +442,7 @@ void setup() {
 
 void loop() {
   console.poll();
+  webui::loop();
   uint32_t now = millis();
 
   if (now - lastNetPoll >= 250) {
