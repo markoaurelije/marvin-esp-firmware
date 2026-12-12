@@ -1,8 +1,26 @@
-# MarVin2 ESP Carrier, rev 1.3 (KiCad 9)
+# MarVin2 ESP Carrier, rev 1.4 (KiCad 9)
 
 This is a 2-layer, 1.6 mm board (80 x 33.5 mm) that carries an ESP-12F.
 It plugs into the MarVin2 LED tile's IN and OUT 2x3 sockets, so the two boards form a sandwich.
 The whole board, every part included, stays at least 0.5 mm inside the tile's outline.
+
+## Changes from rev 1.3
+- **Temperature sensor:**
+  - U3 is a DS18B20Z (your own SO-8 parts) on the back side, near the top edge.
+  - It sits about 20 mm from the regulator and 15 mm from the ESP, so it reads room air rather than board heat.
+  - There is no ground pour around it, which keeps the board's heat from reaching it through the copper.
+- **1-Wire wiring:**
+  - DQ goes to GPIO2. GPIO12 isn't usable here because the firmware's hardware SPI claims it as MISO.
+  - R9 changes from 10k to 4.7k. It now serves as both the 1-Wire pull-up and the GPIO2 boot pull-up.
+  - C10 (100 nF) is next to it on the top side.
+- U3 pinout (SO-8): 3 VDD, 4 DQ, 5 GND; 1, 2, 6, 7 and 8 are not connected.
+- The ESP-12F's blue LED is also on GPIO2, so it blinks briefly during each reading. It faces the tile, so you won't see it.
+- The router setup now keeps tracks 0.3 mm from the board edge, and generator/route.ses saves the final routing.
+- **Back-side pin labels (silkscreen only):**
+  - The TILE IN and TILE OUT tables now have one row per header row, level with its pins, laid out as name, pin number, pin number, name (for example "+5V 1 2 LOAD").
+  - The J5 (light sensor) and J3 (USB-C module) labels sit in one line, each centred on its own pin.
+  - Two GND stitching vias under the light-sensor header were dropped, because stitching vias now stay out of back-side part courtyards too. Signal routing is unchanged.
+  - Before and after: renders/review/silk_before_after.png.
 
 ## Changes from rev 1.2 (fixes from the independent review, see REVIEW_rev1.2.md)
 - **D1 rotation in the CPL:** fixed from 270 to 90. The old file would probably have had JLC place the SS34 backwards.
@@ -61,6 +79,11 @@ The whole board, every part included, stays at least 0.5 mm inside the tile's ou
 - The module stands at a right angle to the carrier, with its USB-C pointing away from the display (see `renders/sandwich_*.png`). That needs about 35 mm of depth behind the display.
 - Set the module's I/O voltage to 3.3 V.
 
+## Temperature sensor (U3)
+- U3 is a 1-Wire DS18B20 on GPIO2, used with the OneWire and DallasTemperature libraries.
+- 12-bit conversions take 750 ms, so read it every few seconds rather than continuously.
+- Expect it to read a little above room temperature while the display is bright. If it does, add a fixed offset in the firmware.
+
 ## Light sensor (J5)
 - Connect any common LDR (for example GL5528) between J5 pin 1 (3V3) and pin 2 (LDR), on short wires so it can see the room.
 - `analogRead(A0)` reads about 1023 x V/1.0 V:
@@ -76,16 +99,16 @@ The whole board, every part included, stays at least 0.5 mm inside the tile's ou
 - The tallest part on the side facing the tile is the DIP-14, about 5 mm when soldered directly.
   - The tile's MAX7221s on that side are up to 2.65 mm tall.
   - **Do not use a socket.** It would add about 3–4 mm and hit IC1.
-- On the back side: J3, J4 (5V IN), J5 (LIGHT SENSOR / EXP), SW1 (RST), SW2 (FLASH), and the power LED D2 with R3.
+- On the back side: U3 (DS18B20Z), J3, J4 (5V IN), J5 (LIGHT SENSOR / EXP), SW1 (RST), SW2 (FLASH), and the power LED D2 with R3.
 
 ## Ordering at JLCPCB
 1. PCB: upload `fab/marvin2_esp_carrier_gerbers_JLCPCB.zip`. Use 2 layers, 1.6 mm.
 2. Assembly (top side): upload `fab/JLCPCB_BOM.csv` and `fab/JLCPCB_CPL.csv`. I checked every LCSC number on lcsc.com on 2026-12-12. The 1206 parts are C17902 10k, C4410 1k, C17936 4.7k, C17943 27k, C24497 100nF and C12891 22uF. Check part rotation in JLC's placement preview.
-   - JLC places 26 parts, all on the top side.
+   - JLC places 27 parts, all on the top side.
 3. Solder the parts in `fab/hand_solder_parts.csv` by hand:
    - U4, the LM339N, soldered directly with **no socket**
    - J1 and J2, 2x3 male headers
-   - on the back: J3 (1x7 female socket), SW1 and SW2 (TS-1187A, LCSC C318884), D2 (green 0603 LED, C72043) and R3 (1k 1206, C4410)
+   - on the back: U3 (DS18B20Z, pin 1 dot as on the silkscreen), J3 (1x7 female socket), SW1 and SW2 (TS-1187A, LCSC C318884), D2 (green 0603 LED, C72043) and R3 (1k 1206, C4410)
    - J4, and J5 for the LDR, if you want them
 
 ## Before ordering

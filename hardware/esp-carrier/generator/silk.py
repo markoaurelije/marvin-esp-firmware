@@ -1,12 +1,16 @@
 import pcbnew
 from pcbnew import VECTOR2I_MM as V, FromMM as MM, ToMM
-def text(b,s,x,y,size=1.0,th=0.15,layer=None,just='c',bold=False,angle=0):
+def text(b,s,x,y,size=1.0,th=0.15,layer=None,just='c',bold=False,angle=0,w=None):
     t=pcbnew.PCB_TEXT(b); t.SetText(s); t.SetLayer(layer if layer is not None else pcbnew.F_SilkS)
-    t.SetTextSize(V(size,size)); t.SetTextThickness(MM(th)); t.SetPosition(V(x,y))
+    t.SetTextSize(V(w or size,size)); t.SetTextThickness(MM(th)); t.SetPosition(V(x,y))
     if angle: t.SetTextAngleDegrees(angle)
     t.SetHorizJustify({'l':pcbnew.GR_TEXT_H_ALIGN_LEFT,'c':pcbnew.GR_TEXT_H_ALIGN_CENTER,'r':pcbnew.GR_TEXT_H_ALIGN_RIGHT}[just])
     if t.GetLayer()==pcbnew.B_SilkS: t.SetMirrored(True)
     b.Add(t); return t
+def text_w(b,s,size=1.0,th=0.15,w=None):
+    """Width in mm of a text, measured on an object that is never added to the board."""
+    t=pcbnew.PCB_TEXT(b); t.SetText(s); t.SetTextSize(V(w or size,size)); t.SetTextThickness(MM(th))
+    bb=t.GetBoundingBox(); return pcbnew.ToMM(bb.GetWidth())
 def line(b,x1,y1,x2,y2,w=0.15,layer=pcbnew.F_SilkS):
     s=pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(layer); s.SetWidth(MM(w)); s.SetStart(V(x1,y1)); s.SetEnd(V(x2,y2)); b.Add(s)
 def rect(b,x1,y1,x2,y2,w=0.15,layer=pcbnew.F_SilkS):
