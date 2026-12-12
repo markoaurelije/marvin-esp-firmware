@@ -18,7 +18,8 @@ class TextRenderer {
   // Draw text centered (or left-aligned if wider than the display).
   void drawCentered(const char* s);
 
-  // Draw "HH:MM". hours < 0 draws "--:--". Clears first, does not flush.
+  // Draw "HH:MM", or "H:MM" centered when hours < 10 (no leading zero).
+  // hours < 0 draws "--:--". Clears first, does not flush.
   void drawClock(int hours, int minutes, bool colon);
 
   // Non-blocking scroller. The text is copied; UTF-8 accented Latin letters
