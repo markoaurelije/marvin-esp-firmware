@@ -77,21 +77,23 @@ T('ESP-12F / LM339 / AMS1117',165.3,124.4,0.9,0.15,layer=B)
 poly(b,[(124.5,124.6),(123.1,127.0),(125.9,127.0)],layer=B); line(b,124.5,126.8,124.5,130.0,0.3,layer=B)
 T('DISPLAY',124.5,131.4,0.9,0.15,layer=B); T('TOP',124.5,132.8,0.9,0.15,layer=B)
 # J1 / J2 pin tables (read from the back). One row per header row, on that pin row's y.
-# Four columns, each left-aligned as seen from the back: odd no., odd name, even no., even name,
-# so the numbers and names line up even with the proportional font. Widths are measured.
-# Mirrored back text: just='l' anchors the back-view left edge and the text grows toward -X (real).
-def table(name,hdr,x_r,rows,size=0.9,th=0.16,g_in=0.55,g_pair=1.5,title_x=None):
+# Columns as seen from the back: odd name | odd no. | even no. | even name, then the pins.
+# Numbers are the inner columns, names the outer ones. Widths are measured (proportional font).
+# Mirrored back text: just='l' anchors the back-view left edge (text grows toward -X real),
+# just='r' the back-view right edge (text grows toward +X real).
+def table(name,hdr,x_r,rows,size=0.9,th=0.16,g_in=0.6,g_num=0.9,title_x=None):
     f=fpd[hdr]; y1=pcbnew.ToMM(f.GetPosition().y)
-    cols=list(zip(*[(str(2*i+1),o,str(2*i+2),e) for i,(o,e) in enumerate(rows)]))
-    W=[max(text_w(b,s,size,th) for s in c) for c in cols]
-    gaps=[g_in,g_pair,g_in,0]
-    xs=[]; x=x_r
-    for k in (3,2,1,0):            # from the pins outward (back view: right to left)
-        x+=gaps[k]+W[k]; xs.insert(0,x)   # gaps[k] = space between column k and k+1
-    for i in range(len(rows)):
-        for k in range(4): T(cols[k][i],xs[k],y1+i*2.54,size,th,layer=B,just='l')
-    T(name,title_x if title_x else xs[0],y1-2.1,size,th,layer=B,just='l')
-    print('table',name,'spans x %.2f..%.2f'%(x_r,xs[0]))
+    W_on=max(text_w(b,o,size,th) for o,e in rows); W_en=max(text_w(b,e,size,th) for o,e in rows)
+    W_n=max(text_w(b,str(n),size,th) for n in range(1,2*len(rows)+1))
+    x_en=x_r+W_en                      # even name, view-left edge
+    c_en=x_en+g_in+W_n/2               # even number, centre
+    c_on=c_en+W_n+g_num                # odd number, centre
+    x_on=c_on+W_n/2+g_in               # odd name, view-right edge
+    for i,(o,e) in enumerate(rows):
+        y=y1+i*2.54
+        T(o,x_on,y,size,th,layer=B,just='r'); T(str(2*i+1),c_on,y,size,th,layer=B)
+        T(str(2*i+2),c_en,y,size,th,layer=B); T(e,x_en,y,size,th,layer=B,just='l')
+    T(name,title_x if title_x else x_on+W_on,y1-2.1,size,th,layer=B,just='l')
 table('TILE IN','J1',108.6,[('+5V','LOAD'),('DIN','n.c.'),('CLK','GND')],title_x=119.0)
 table('TILE OUT','J2',171.6,[('+5V','-'),('SCL','SDA'),('-','GND')])
 for ref in ('J1','J2'):
