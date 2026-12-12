@@ -102,7 +102,10 @@ for d_ in b.GetDrawings():
     if d_.GetLayer() in (pcbnew.B_SilkS,pcbnew.F_SilkS) and d_.GetClass()=='PCB_TEXT':
         bb=d_.GetBoundingBox(); obs_pads.append((ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom())))
 for fp in b.GetFootprints():
-    bb=fp.GetCourtyard(pcbnew.F_CrtYd).BBox(); obs_crt.append((ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom())))
+    for crt in (pcbnew.F_CrtYd,pcbnew.B_CrtYd):   # back-side parts too: no stitching via under J5 etc.
+        cy=fp.GetCourtyard(crt)
+        if cy.OutlineCount()==0: continue
+        bb=cy.BBox(); obs_crt.append((ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom())))
     for p in fp.Pads():
         bb=p.GetBoundingBox(); obs_pads.append((ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom())))
 for t in b.GetTracks():

@@ -16,6 +16,11 @@ The whole board, every part included, stays at least 0.5 mm inside the tile's ou
 - U3 pinout (SO-8): 3 VDD, 4 DQ, 5 GND; 1, 2, 6, 7 and 8 are not connected.
 - The ESP-12F's blue LED is also on GPIO2, so it blinks briefly during each reading. It faces the tile, so you won't see it.
 - The router setup now keeps tracks 0.3 mm from the board edge, and generator/route.ses saves the final routing.
+- **Back-side pin labels (silkscreen only):**
+  - The TILE IN and TILE OUT tables now have one row per header row, level with its pins, and the pin numbers and names sit in fixed columns.
+  - The J5 (light sensor) and J3 (USB-C module) labels sit in one line, each centred on its own pin.
+  - Three GND vias were dropped: two stitching vias under the light-sensor header (stitching vias now stay out of back-side part courtyards too), and one fan-out via by the RST button that the new TILE IN labels cover. Signal routing is unchanged.
+  - Before and after: renders/review/silk_before_after.png.
 
 ## Changes from rev 1.2 (fixes from the independent review, see REVIEW_rev1.2.md)
 - **D1 rotation in the CPL:** fixed from 270 to 90. The old file would probably have had JLC place the SS34 backwards.
