@@ -1,8 +1,8 @@
 ** Drc report for marvin2_esp_carrier.kicad_pcb **
-** Created on 2026-12-12T12:02:33+0000 **
+** Created on 2026-12-12T13:35:12+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 3 DRC violations **
+** Found 2 DRC violations **
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
     @(127.5000 mm, 123.5000 mm): Segment on Edge.Cuts
@@ -11,9 +11,6 @@
     Rule: board setup constraints silk; warning
     @(127.5000 mm, 123.5000 mm): Segment on Edge.Cuts
     @(145.1200 mm, 116.3800 mm): Segment of U1 on F.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(109.0000 mm, 140.6000 mm): PCB text 'TILE IN' on B.Silkscreen
 
 ** Found 0 unconnected pads **
 

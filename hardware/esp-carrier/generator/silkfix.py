@@ -1,7 +1,9 @@
 import pcbnew,sys
+sys.path.insert(0,'/g')
 from pcbnew import VECTOR2I_MM as V
 b=pcbnew.LoadBoard(sys.argv[1])
-mv={'EXP':(119.9,121.3),'MarVin2 ESP Carrier':(165.3,127.6),'rev 1.1  2026-12':(165.3,130.2),'ESP-12F / LM339 / AMS1117':(165.3,132.0),
+import design as D
+mv={'MarVin2 ESP Carrier':(165.3,127.6),'rev %s  %s'%(D.REV,D.DATE[:7]):(165.3,130.2),'ESP-12F / LM339 / AMS1117':(165.3,132.0),
     'DISPLAY':(124.5,131.4),'TOP':(124.5,132.8)}
 for d in b.GetDrawings():
     if d.GetClass()=='PCB_TEXT' and d.GetText() in mv and d.GetLayer()==pcbnew.B_SilkS:

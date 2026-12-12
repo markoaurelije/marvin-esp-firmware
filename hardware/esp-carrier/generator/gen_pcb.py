@@ -66,10 +66,10 @@ poly(b,[(124.5,124.6),(123.1,127.0),(125.9,127.0)],layer=B); line(b,124.5,126.8,
 T('DISPLAY',124.5,131.4,0.9,0.15,layer=B); T('TOP',124.5,132.8,0.9,0.15,layer=B)
 # J1 / J2 pin tables (written so they read correctly from the back)
 def table(name,x,y,rows,j='r'):
-    T(name,x,y,1.2,0.2,layer=B,just=j)
-    for i,r in enumerate(rows): T(r,x,y+1.7+i*1.45,0.85,0.15,layer=B,just=j)
-table('TILE IN',109.0,140.6,['1 +5V   2 LOAD','3 DIN   4 n.c.','5 CLK   6 GND'])
-table('TILE OUT',172.2,140.6,['1 +5V   2 -','3 SCL   4 SDA','5 -     6 GND'])
+    T(name,x,y,1.0,0.18,layer=B,just=j)
+    for i,r in enumerate(rows): T(r,x,y+1.45+i*1.4,0.85,0.15,layer=B,just=j)
+table('TILE IN',109.0,142.1,['1 +5V   2 LOAD','3 DIN   4 n.c.','5 CLK   6 GND'])
+table('TILE OUT',172.2,142.1,['1 +5V   2 -','3 SCL   4 SDA','5 -     6 GND'])
 for ref in ('J1','J2'):
     f=fpd[ref]; p=f.GetPosition(); x0=pcbnew.ToMM(p.x); y0=pcbnew.ToMM(p.y)
     poly(b,[(x0-0.45,y0-2.05),(x0+0.45,y0-2.05),(x0,y0-1.5)],layer=B)
@@ -87,8 +87,8 @@ T('5V IN >=2A',178.5,122.4,0.85,0.15,layer=B)
 for pad in fpd['J4'].Pads():
     p=pad.GetPosition(); T({'1':'+','2':'-'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+2.15,0.9,0.15,layer=B)
 for pad in fpd['J5'].Pads():
-    p=pad.GetPosition(); k=int(pad.GetNumber()); T({'1':'3V3','2':'IO12','3':'A0','4':'GND'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.15 if k%2 else -2.15),0.8,0.15,layer=B)
-T('EXP',106.6+0.4,119.0,0.8,0.15,layer=B)
+    p=pad.GetPosition(); k=int(pad.GetNumber()); T({'1':'3V3','2':'LDR','3':'IO12','4':'GND'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.15 if k%2 else -2.15),0.8,0.15,layer=B)
+T('LIGHT SENSOR / EXP',155.7,122.6,0.8,0.15,layer=B)
 T('ESP antenna',137.0,124.9,0.8,0.15,layer=B)
 T('keep metal away',137.0,126.1,0.8,0.15,layer=B)
 place_refs(b,(106.2,116.2,183.8,149.8),[o for o in obst])
