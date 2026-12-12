@@ -84,7 +84,9 @@ def place(p):
         pa=(360-rot)%360 if rot in (90,270) else 0
         f=lambda k,v,x,y,h,j=None:[S('property'),k,v,[S('at'),r2(x),r2(y),pa if not h else 0],eff(just=j,hide=h)]
         props.append(f('Reference',p['ref'],rx,ry,False,just))
-        props.append(f('Value',val,vx,vy,False,just))
+        if p['lib'].startswith('Connector_Generic:Conn_02x'): vy=sy+max(bot,2.54)+3.2
+        hidev=isinstance(p['sch'],list) and unit!=placements[-1][3]
+        props.append(f('Value',val,vx,vy,hidev,just))
         props.append(f('Footprint',p['fp'],sx,sy,True))
         ds=find1(sym,'property')
         dsv=[q for q in find(sym,'property') if q[1]=='Datasheet']

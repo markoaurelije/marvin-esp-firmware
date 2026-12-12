@@ -28,7 +28,7 @@ P('U2','Regulator_Linear:AMS1117-3.3','AMS1117-3.3','Package_TO_SOT_SMD:SOT-223-
 P('C3','Device:C','22uF',FP_C8,'C12891',(223.52,50.8,0),(181.5,130.0,90),{'1':'+3V3','2':'GND'})
 P('C4','Device:C','100nF',FP_C,'C24497',(233.68,50.8,0),(181.5,126.5,90),{'1':'+3V3','2':'GND'})
 P('R3','Device:R','1k',FP_R,'C4410',(254.0,43.18,0),(169.0,131.5,0),{'1':'+5V','2':'LED_PWR'},note='Back side, hand solder')
-P('D2','Device:LED','green',  'LED_SMD:LED_0603_1608Metric','C72043',(254.0,63.5,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'},note='Back side, hand solder')
+P('D2','Device:LED','green',  'LED_SMD:LED_0603_1608Metric','C72043',(254.0,78.74,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'},note='Back side, hand solder')
 # ---------- USB-UART ----------
 # ---------- ESP ----------
 P('U1','RF_Module:ESP-12F','ESP-12F','RF_Module:ESP-12E','C82891',(205.74,142.24,0),(137.0,137.6,180),
@@ -53,9 +53,9 @@ P('U4','Comparator:LM339','LM339N','Package_DIP:DIP-14_W7.62mm','',
   [(302.26,78.74,0,1),(302.26,104.14,0,2),(302.26,154.94,0,3),(302.26,129.54,0,4),(309.88,198.12,0,5)],(112.69,125.0,0),
   {'5':'LOAD_3V3','4':'VREF','2':'TILE_LOAD','7':'DIN_3V3','6':'VREF','1':'TILE_DIN','9':'CLK_3V3','8':'VREF','14':'TILE_CLK',
    '11':'GND','10':'VREF','13':None,'3':'+5V','12':'GND'},note='DIP-14, user-supplied, hand solder directly: NO socket (a socket would hit the tile MAX7221)')
-P('R11','Device:R','1k',FP_R,'C4410',(325.12,71.12,0),(109.0,129.0,90),{'1':'+5V','2':'TILE_LOAD'})
-P('R12','Device:R','1k',FP_R,'C4410',(325.12,96.52,0),(109.0,132.5,90),{'1':'+5V','2':'TILE_DIN'})
-P('R13','Device:R','1k',FP_R,'C4410',(325.12,121.92,0),(109.0,136.0,90),{'1':'+5V','2':'TILE_CLK'})
+P('R11','Device:R','1k',FP_R,'C4410',(325.12,71.12,90),(109.0,129.0,90),{'1':'+5V','2':'TILE_LOAD'})
+P('R12','Device:R','1k',FP_R,'C4410',(325.12,96.52,90),(109.0,132.5,90),{'1':'+5V','2':'TILE_DIN'})
+P('R13','Device:R','1k',FP_R,'C4410',(325.12,121.92,90),(109.0,136.0,90),{'1':'+5V','2':'TILE_CLK'})
 P('R16','Device:R','10k',FP_R,'C17902',(266.7,175.26,0),(124.0,137.0,90),{'1':'+3V3','2':'VREF'})
 P('R17','Device:R','10k',FP_R,'C17902',(276.86,175.26,0),(124.0,140.5,90),{'1':'VREF','2':'GND'})
 
@@ -81,10 +81,10 @@ SCH_TEXT=[
  ('5 V bus and 3.3 V regulator (power LED fed from 5 V)',165.1,33.02,2.0,True),
  
  ('ESP-12F with boot straps',165.1,93.98,2.0,True),
- ('Level shifter 3.3 V -> 5 V: LM339 comparators, Vref 1.65 V, 1k pull-ups',280.0,60.96,2.0,True),
+ ('Level shifter 3.3 V -> 5 V (LM339, Vref 1.65 V, 1k pull-ups)',280.0,55.88,2.0,True),
  ('Tile headers',375.92,86.36,2.0,True),
  ('RTC I2C pull-ups (tile has none)',340.36,215.9,2.0,True),
- ('Light sensor: LDR on J5 pins 1-2, divider keeps A0 <= 0.9 V',340.36,177.8,2.0,True),
+ ('Light sensor (LDR on J5 pins 1-2)',340.36,177.8,2.0,True),
  ('Notes',20.32,203.2,2.0,True),
  ('1. Tile IN: 1 +5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 +5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
  ('2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5.',20.32,215.9,1.5,False),
