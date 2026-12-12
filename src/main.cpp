@@ -1,6 +1,8 @@
 // MarVin2 LED tile clock (ESP8266 + 3x MAX7221).
 // - Wi-Fi is configured over the USB serial console (115200 baud, type "help").
 // - Time comes from NTP; the display shows HH:MM with a blinking colon.
+// - If the tile's PCF8563 RTC answers at boot, its time is shown until NTP syncs,
+//   and each NTP sync is written back to it.
 // - A web page (http://marvin2.local/) offers messages, brightness and time zone.
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
@@ -11,6 +13,7 @@
 #include "App.h"
 #include "Console.h"
 #include "Max7221Chain.h"
+#include "Rtc.h"
 #include "Settings.h"
 #include "TextRenderer.h"
 #include "WebUi.h"
@@ -27,6 +30,9 @@ Console console(onCommand);
 enum class Net { NoCreds, Connecting, Online };
 static Net net = Net::NoCreds;
 static bool timeValid = false;
+enum class TimeSource { None, Rtc, Ntp };
+static TimeSource timeSource = TimeSource::None;
+static bool rtcWritePending = false;  // set after an NTP sync, done in loop()
 
 // ---- What the display shows ----
 // Auto: driven by the state above. Debug: frozen by a debug command.
@@ -63,7 +69,40 @@ static void printTime() {
   time_t now = time(nullptr);
   char buf[40];
   strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S %Z", localtime(&now));
-  Serial.printf("time: %s\n", buf);
+  Serial.printf("time: %s (from %s)\n", buf, timeSource == TimeSource::Ntp ? "NTP" : "RTC");
+}
+
+static const char* timeSourceName() {
+  return timeSource == TimeSource::Ntp ? "ntp" : timeSource == TimeSource::Rtc ? "rtc" : "none";
+}
+
+// Probe the RTC and, if it holds a valid time, use it until NTP syncs.
+// If the chip doesn't answer (not wired, J_RTC on DOUT, no pull-ups), nothing changes.
+static void loadTimeFromRtc() {
+  time_t utc = 0;
+  rtc::Status st = rtc::begin(utc);
+  Serial.printf("[rtc] PCF8563 on SDA=GPIO%u SCL=GPIO%u: %s\n", PIN_RTC_SDA, PIN_RTC_SCL,
+                rtc::statusName(st));
+  if (st != rtc::Status::Ok) return;
+  timeval tv = {utc, 0};
+  settimeofday(&tv, nullptr);
+  timeValid = true;
+  timeSource = TimeSource::Rtc;
+  Serial.print(F("[rtc] clock set, "));
+  printTime();
+}
+
+static void printRtc() {
+  time_t utc = 0;
+  rtc::Status st = rtc::read(utc);
+  Serial.printf("rtc: %s\n", rtc::statusName(st));
+  if (st != rtc::Status::Ok) return;
+  char buf[40];
+  strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S %Z", localtime(&utc));
+  long diff = (long)(utc - time(nullptr));
+  Serial.printf("rtc time: %s", buf);
+  if (timeValid) Serial.printf("  (%+ld s vs system clock)", diff);
+  Serial.println();
 }
 
 static void applyTimezone() {
@@ -95,7 +134,11 @@ static void renderAuto(uint32_t now) {
     return;
   }
 
-  Face want = wifisetup::apActive() && net != Net::Online ? Face::ApSetup
+  // With the RTC the clock can be valid while offline: keep showing it, unless no
+  // Wi-Fi is stored at all (then the setup instructions matter more).
+  bool showSetup = wifisetup::apActive() && net != Net::Online &&
+                   !(timeValid && net != Net::NoCreds);
+  Face want = showSetup                ? Face::ApSetup
               : timeValid              ? Face::Clock
               : net == Net::NoCreds    ? Face::NoCreds
               : net == Net::Connecting ? Face::Connecting
@@ -262,6 +305,8 @@ String statusJson() {
   }
   String j = "{";
   j += "\"synced\":" + String(timeValid ? "true" : "false");
+  j += ",\"timeSource\":\"" + String(timeSourceName()) + "\"";
+  j += ",\"rtc\":" + String(rtc::present() ? "true" : "false");
   j += ",\"time\":\"" + String(timeBuf) + "\"";
   j += ",\"ssid\":\"" + jsonEscape(WiFi.SSID()) + "\"";
   j += ",\"ip\":\"" + WiFi.localIP().toString() + "\"";
@@ -294,6 +339,8 @@ static void help() {
       "  msg loop <text>           scroll a message repeatedly\n"
       "  msg stop                  stop the message\n"
       "  time                      show current time\n"
+      "  rtc                       show RTC status and time\n"
+      "  rtc sync                  write the current time to the RTC\n"
       "  tz [<POSIX TZ>]           show/set time zone, e.g. CET-1CEST,M3.5.0,M10.5.0/3\n"
       "  bright [<0-15>]           show/set brightness\n"
       "  reboot\n"
@@ -361,6 +408,12 @@ static void onCommand(int argc, char* argv[]) {
     }
   } else if (cmd == "time") {
     printTime();
+  } else if (cmd == "rtc") {
+    if (argc >= 2 && String(argv[1]) == "sync") {
+      if (!timeValid) Serial.println(F("no valid time to write yet"));
+      else Serial.println(rtc::write(time(nullptr)) ? F("rtc: written") : F("rtc: write failed"));
+    }
+    printRtc();
   } else if (cmd == "tz") {
     if (argc >= 2) app::setTimezone(argv[1]);
     Serial.printf("tz: %s\n", settings.tz);
@@ -429,12 +482,15 @@ void setup() {
 
   settimeofday_cb([](bool fromSntp) {
     if (!fromSntp) return;
-    bool first = !timeValid;
+    bool first = timeSource != TimeSource::Ntp;
     timeValid = true;
+    timeSource = TimeSource::Ntp;
+    rtcWritePending = true;  // I2C isn't safe in this callback's context
     Serial.print(first ? F("\n[ntp] synced, ") : F("\n[ntp] resynced, "));
     printTime();
   });
   applyTimezone();
+  loadTimeFromRtc();
 
   wifisetup::begin();
   webui::begin();
@@ -448,6 +504,12 @@ void loop() {
   wifisetup::loop();
   webui::loop();
   uint32_t now = millis();
+
+  if (rtcWritePending) {
+    rtcWritePending = false;
+    // Re-probe on each sync, so an RTC connected later is picked up too.
+    if (rtc::write(time(nullptr))) Serial.println(F("[rtc] updated from NTP"));
+  }
 
   if (now - lastNetPoll >= 250) {
     lastNetPoll = now;

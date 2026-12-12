@@ -8,6 +8,14 @@
 // pull-down, and LOAD never went high. GPIO16 is not a strap pin.
 constexpr uint8_t PIN_LOAD = 16;  // D0 on D1 mini / NodeMCU
 
+// ---- RTC (PCF8563 on the tile, via the OUT header) ----
+// OUT.3 = SCL, OUT.4 = SDA (J_RTC bridged to SDA). Needs 4.7 k pull-ups to 3.3 V.
+// GPIO4/5 are the ESP8266's default I2C pins (D2/D1 on D1 mini / NodeMCU).
+constexpr uint8_t PIN_RTC_SDA = 4;  // D2
+constexpr uint8_t PIN_RTC_SCL = 5;  // D1
+// An RTC time before this year is treated as unset.
+constexpr int RTC_MIN_YEAR = 2025;
+
 // ---- Display geometry ----
 constexpr uint8_t NUM_CHIPS = 3;               // IC1 (left) .. IC3 (right)
 constexpr uint8_t NUM_COLS  = NUM_CHIPS * 8;   // 24

@@ -99,6 +99,13 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
 - **After connecting:** the AP stays up 30 s (`AP_LINGER_MS`), then closes.
 - Code: `src/WifiSetup.cpp`.
 
+### Stage 6: PCF8563 RTC (built 2026-12-12, not yet tested on hardware)
+- **Wiring:** bridge J_RTC to SDA, then OUT.3 (SCL) → D1/GPIO5 and OUT.4 (SDA) → D2/GPIO4, with 4.7 kΩ pull-ups to 3.3 V on both lines (the tile has none). IN.4 is not connected, so the RTC is only reachable on OUT. With J_RTC on SDA, tiles can't be chained.
+- **At boot:** probe address 0x51. The RTC time is used only if the chip ACKs, the read succeeds, the oscillator isn't stopped, the VL (low-voltage) flag is clear and the date is sane (year ≥ `RTC_MIN_YEAR`). Otherwise boot continues exactly as before (`--:--` until NTP).
+- **After every NTP sync** (hourly, the ESP8266 core's SNTP default), the time is written to the RTC as UTC. The write happens in `loop()`, not in the SNTP callback. The time zone stays in firmware.
+- While offline with a valid time and stored Wi-Fi credentials, the clock is shown instead of the setup-network scroll.
+- Serial: `rtc` (status, time, offset from the system clock), `rtc sync` (write now). `/api/status` adds `timeSource` (`rtc`/`ntp`/`none`) and `rtc` (chip answered).
+- Code: `src/Rtc.cpp`, pins in `include/config.h`.
+
 ### Later (optional)
-- Use the on-board PCF8563 RTC for time without Wi-Fi. This needs J_RTC set to SDA plus 4.7 kΩ pull-ups (see HANDOVER.md).
 - OTA updates, an auto-brightness schedule.
