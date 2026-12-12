@@ -118,7 +118,12 @@ def place(p):
             wire(ax,ay,ex,ey)
             if net in D.POWER_NETS:
                 if p['lib'].startswith('Connector_Generic') and dvec[2] in ('left','right'):
-                    vd='down' if net=='GND' else 'up'
+                    allys=[sy+xf(qq['x'],qq['y'],rot)[1] for qq in upins]
+                    if ay<=min(allys)+0.01: vd='up'
+                    elif ay>=max(allys)-0.01: vd='down'
+                    else: vd=None
+                    if vd is None:
+                        power_sym(net,ex,ey,dvec[2]); continue
                     ny=ey+(2.54 if vd=='down' else -2.54)
                     wire(ex,ey,ex,ny); power_sym(net,ex,ny,vd)
                 else: power_sym(net,ex,ey,dvec[2])
@@ -126,7 +131,7 @@ def place(p):
 for p in D.parts: place(p)
 # PWR_FLAGs
 add_lib('power:PWR_FLAG')
-for i,(net,x,y) in enumerate([('+5V',20.32,180.34),('GND',35.56,180.34),('VBUS',50.8,180.34),('VBUS_F',66.04,180.34)]):
+for i,(net,x,y) in enumerate([('+5V',20.32,180.34),('GND',35.56,180.34),('EXT_5V',50.8,180.34),('VBUS_F',66.04,180.34)]):
     ref='#FLG%02d'%(i+1)
     out_items.append([S('symbol'),[S('lib_id'),'power:PWR_FLAG'],[S('at'),x,y,0],[S('unit'),1],[S('exclude_from_sim'),S('no')],[S('in_bom'),S('yes')],[S('on_board'),S('yes')],[S('dnp'),S('no')],[S('uuid'),U()],
       [S('property'),'Reference',ref,[S('at'),x,y-5,0],eff(hide=True)],[S('property'),'Value','PWR_FLAG',[S('at'),x,y-5.08,0],eff()],

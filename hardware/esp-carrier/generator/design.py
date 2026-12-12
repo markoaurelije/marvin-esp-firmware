@@ -3,7 +3,7 @@
 #   which is the same viewing direction as the tile's front view (no mirror).
 #   X = 100 + eagle_x, Y = 100 + (100 - eagle_y)  (tile bottom edge eagle_y=50 -> Y=150)
 PROJECT='marvin2_esp_carrier'
-REV='1.0'
+REV='1.1'
 DATE='2026-12-12'
 
 FP_R='Resistor_SMD:R_0603_1608Metric'
@@ -15,15 +15,7 @@ def P(ref,lib,val,fp,lcsc,sch,pcb,pins,units=None,note=''):
     parts.append(dict(ref=ref,lib=lib,val=val,fp=fp,lcsc=lcsc,sch=sch,pcb=pcb,pins=pins,units=units,note=note))
 
 # ---------- USB input ----------
-P('J3','Connector:USB_C_Receptacle_USB2.0_16P','USB-C','Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12','C165948',
-  (40.64,63.5,0),(157.5,146.3,0),
-  {'A4':'VBUS','A9':'VBUS','B4':'VBUS','B9':'VBUS','A1':'GND','A12':'GND','B1':'GND','B12':'GND','S1':'GND',
-   'A5':'CC1','B5':'CC2','A6':'USB_DP','B6':'USB_DP','A7':'USB_DM','B7':'USB_DM','A8':None,'B8':None})
-P('R1','Device:R','5.1k',FP_R,'C23186',(66.04,93.98,0),(152.0,140.6,90),{'1':'CC1','2':'GND'})
-P('R2','Device:R','5.1k',FP_R,'C23186',(76.2,93.98,0),(163.0,140.6,90),{'1':'CC2','2':'GND'})
-P('U5','Power_Protection:USBLC6-2SC6','USBLC6-2SC6','Package_TO_SOT_SMD:SOT-23-6','C7519',
-  (91.44,58.42,0),(157.5,137.6,0),{'1':'USB_DP','6':'USB_DP','3':'USB_DM','4':'USB_DM','5':'VBUS','2':'GND'})
-P('F1','Device:Polyfuse','2A hold','Fuse:Fuse_1812_4532Metric','C20812',(132.08,45.72,90),(170.5,121.0,0),{'1':'VBUS','2':'VBUS_F'})
+P('F1','Device:Polyfuse','2A hold','Fuse:Fuse_1812_4532Metric','C20812',(132.08,45.72,90),(170.5,121.0,0),{'1':'EXT_5V','2':'VBUS_F'})
 P('D1','Device:D_Schottky','SS34','Diode_SMD:D_SMA','C8678',(162.56,45.72,180),(170.5,126.5,180),{'2':'VBUS_F','1':'+5V'})
 P('J4','Connector_Generic:Conn_01x02','5V IN','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','',
   (132.08,66.04,0),(181.0,119.5,0),{'1':'+5V','2':'GND'},note='Optional external 5 V / >=2 A input, hand solder')
@@ -37,15 +29,6 @@ P('C4','Device:C','100nF',FP_C,'C14663',(233.68,50.8,0),(181.5,126.5,90),{'1':'+
 P('R3','Device:R','1k',FP_R,'C21190',(254.0,43.18,0),(169.0,131.5,0),{'1':'+3V3','2':'LED_PWR'})
 P('D2','Device:LED','green',  'LED_SMD:LED_0603_1608Metric','C72043',(254.0,63.5,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'})
 # ---------- USB-UART ----------
-P('U3','Interface_USB:CH340C','CH340C','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','C84681',
-  (60.96,139.7,0),(157.5,126.0,90),
-  {'16':'+3V3','4':'+3V3','1':'GND','5':'USB_DP','6':'USB_DM','15':'GND','7':None,'8':None,
-   '2':'ESP_RXD','3':'ESP_TXD','9':None,'10':None,'11':None,'12':None,'13':'DTR','14':'RTS'})
-P('C5','Device:C','100nF',FP_C,'C14663',(30.48,132.08,0),(151.5,121.0,90),{'1':'+3V3','2':'GND'})
-P('R4','Device:R','10k',FP_R,'C25804',(86.36,129.54,90),(149.0,128.5,0),{'1':'DTR','2':'Q1_B'})
-P('R5','Device:R','10k',FP_R,'C25804',(86.36,157.48,90),(149.0,131.0,0),{'1':'RTS','2':'Q2_B'})
-P('Q1','Transistor_BJT:MMBT3904','MMBT3904','Package_TO_SOT_SMD:SOT-23','C20526',(116.84,129.54,0),(149.0,120.5,0),{'1':'Q1_B','2':'RTS','3':'ESP_RST'})
-P('Q2','Transistor_BJT:MMBT3904','MMBT3904','Package_TO_SOT_SMD:SOT-23','C20526',(116.84,157.48,0),(149.0,124.5,0),{'1':'Q2_B','2':'DTR','3':'ESP_IO0'})
 # ---------- ESP ----------
 P('U1','RF_Module:ESP-12F','ESP-12F','RF_Module:ESP-12E','C82891',(205.74,142.24,0),(137.0,137.6,180),
   {'1':'ESP_RST','3':'ESP_EN','2':'ADC','9':None,'10':None,'11':None,'12':None,'13':None,'14':None,
@@ -61,15 +44,21 @@ P('R10','Device:R','10k',FP_R,'C25804',(259.08,175.26,0),(148.0,142.0,90),{'1':'
 P('C8','Device:C','100nF',FP_C,'C14663',(139.7,114.3,0),(126.0,137.0,90),{'1':'ESP_EN','2':'GND'})
 P('SW1','Switch:SW_Push','RST','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_RST','2':'GND'})
 P('SW2','Switch:SW_Push','FLASH','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(271.78,139.7,90),(124.5,145.5,0),{'1':'ESP_IO0','2':'GND'})
-# ---------- level shifter 3V3 -> 5V ----------
-P('U4','74xx:74AHCT125','74AHCT125','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','C155176',
-  [(302.26,78.74,0,1),(302.26,104.14,0,2),(302.26,129.54,0,3),(302.26,154.94,0,4),(309.88,198.12,0,5)],(114.0,128.0,0),
-  {'1':'GND','2':'LOAD_3V3','3':'LOAD','4':'GND','5':'DIN_3V3','6':'DIN','10':'GND','9':'CLK_3V3','8':'CLK',
-   '13':'+5V','12':'GND','11':None,'14':'+5V','7':'GND'})
+# ---------- external USB/serial board header ----------
+P('J3','Connector_Generic:Conn_01x07','USB-C MODULE','Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical','',(40.64,73.66,0),(146.0,147.0,90),
+  {'1':'GND','2':'ESP_IO0','3':'ESP_EN','4':'ESP_RXD','5':'ESP_TXD','6':None,'7':'EXT_5V'},note='1x7 female socket for the CH9102F USB-C module (GND GO EN TXD RXD 3V3 5V), back side, hand solder')
+# ---------- level shifter 3V3 -> 5V (LM339 open-collector comparators) ----------
+P('U4','Comparator:LM339','LM339N','Package_DIP:DIP-14_W7.62mm_Socket','',
+  [(302.26,78.74,0,1),(302.26,104.14,0,2),(302.26,154.94,0,3),(302.26,129.54,0,4),(309.88,198.12,0,5)],(112.69,125.0,0),
+  {'5':'LOAD_3V3','4':'VREF','2':'TILE_LOAD','7':'DIN_3V3','6':'VREF','1':'TILE_DIN','9':'CLK_3V3','8':'VREF','14':'TILE_CLK',
+   '11':'GND','10':'VREF','13':None,'3':'+5V','12':'GND'},note='DIP-14, user-supplied, hand solder (socket recommended)')
+P('R11','Device:R','1k',FP_R,'C21190',(325.12,71.12,0),(109.0,129.0,90),{'1':'+5V','2':'TILE_LOAD'})
+P('R12','Device:R','1k',FP_R,'C21190',(325.12,96.52,0),(109.0,132.5,90),{'1':'+5V','2':'TILE_DIN'})
+P('R13','Device:R','1k',FP_R,'C21190',(325.12,121.92,0),(109.0,136.0,90),{'1':'+5V','2':'TILE_CLK'})
+P('R16','Device:R','10k',FP_R,'C25804',(266.7,175.26,0),(124.0,137.0,90),{'1':'+3V3','2':'VREF'})
+P('R17','Device:R','10k',FP_R,'C25804',(276.86,175.26,0),(124.0,140.5,90),{'1':'VREF','2':'GND'})
+
 P('C9','Device:C','100nF',FP_C,'C14663',(325.12,198.12,0),(114.0,121.0,90),{'1':'+5V','2':'GND'})
-P('R11','Device:R','33R',FP_R,'C23140',(345.44,76.2,90),(108.5,134.5,90),{'1':'LOAD','2':'TILE_LOAD'})
-P('R12','Device:R','33R',FP_R,'C23140',(345.44,101.6,90),(110.5,138.5,90),{'1':'DIN','2':'TILE_DIN'})
-P('R13','Device:R','33R',FP_R,'C23140',(345.44,127.0,90),(112.5,141.5,90),{'1':'CLK','2':'TILE_CLK'})
 # ---------- tile headers ----------
 P('J1','Connector_Generic:Conn_02x03_Odd_Even','TILE IN','MarVin2:Tile_Header_2x03_Mirrored','',(386.08,99.06,0),(107.246,142.5,0),
   {'1':'+5V','2':'TILE_LOAD','3':'TILE_DIN','4':None,'5':'TILE_CLK','6':'GND'},note='2x3 male 2.54 mm, hand solder')
@@ -84,18 +73,19 @@ P('J5','Connector_Generic:Conn_01x04','EXP','Connector_PinHeader_2.54mm:PinHeade
 POWER_NETS={'GND','+5V','+3V3','VBUS'}
 
 SCH_TEXT=[
- ('USB-C input, ESD, fuse, reverse-blocking diode',20.32,33.02,2.0,True),
+ ('CH9102F USB-C module socket (module has its own auto-reset), fuse, diode',20.32,33.02,2.0,True),
  ('5 V bus and 3.3 V regulator',165.1,33.02,2.0,True),
- ('USB-UART (CH340C at 3.3 V) + auto-program (DTR/RTS)',20.32,109.22,2.0,True),
+ 
  ('ESP-12F with boot straps',165.1,93.98,2.0,True),
- ('Level shifter 3.3 V -> 5 V (MAX7221 needs VIH >= 3.5 V)',292.1,60.96,2.0,True),
+ ('Level shifter 3.3 V -> 5 V: LM339 comparators, Vref 1.65 V, 1k pull-ups',280.0,60.96,2.0,True),
  ('Tile headers',375.92,86.36,2.0,True),
  ('RTC I2C pull-ups (tile has none)',340.36,215.9,2.0,True),
  ('Notes',20.32,203.2,2.0,True),
  ('1. Tile IN: 1 +5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 +5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
  ('2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5.',20.32,215.9,1.5,False),
- ('3. Power: USB-C (5.1k Rd, default/1.5/3 A source) via 2 A polyfuse + SS34, or J4 5V IN (>= 2 A supply for full brightness). Tile draws up to ~1 A.',20.32,220.98,1.5,False),
+ ('3. Power: 5 V from the external board (J3 pin 7) via 2 A polyfuse + SS34, or J4 5V IN (>= 2 A for full brightness). Tile draws up to ~1 A. ',20.32,220.98,1.5,False),
  ('4. J1/J2 are 2x3 male headers on the carrier top side; they plug into the tile\'s 2x3 female sockets (back side of the tile).',20.32,226.06,1.5,False),
- ('5. Unused 4th buffer: input tied to GND, OE tied high (output Hi-Z).   CH340C V3 tied to VCC for 3.3 V operation (expected ERC power-output warning).',20.32,231.14,1.5,False),
+ ('5. LM339 (DIP-14) is open-collector: output high = 1k pull-up to 5 V. Unused comparator: IN+ to GND, IN- to Vref, output open. ~1 us edges: fine for the 100 kHz SPI clock.',20.32,231.14,1.5,False),
  ('PWR_FLAG markers for ERC',20.32,172.72,1.5,True),
+ ('6. J3 = CH9102F USB-C module: 1 GND, 2 GO (GPIO0), 3 EN, 4 TXD (module out -> ESP RX), 5 RXD (module in <- ESP TX), 6 3.3V (n.c., carrier has its own regulator), 7 5V. Fit J3/J4/J5 on the back side.',20.32,236.22,1.5,False),
 ]

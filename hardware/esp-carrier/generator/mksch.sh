@@ -1,0 +1,2 @@
+cd /home/user/proj && python3 -I -c "import sys;sys.argv=['x','/home/user/proj/marvin2_esp_carrier.kicad_sch'];sys.path.insert(0,'/home/user/gen');exec(open('/home/user/gen/gen_sch.py').read())" && ./run.sh kicad-cli sch erc --severity-all -o erc.rpt marvin2_esp_carrier.kicad_sch >/dev/null; grep -E "^\[" erc.rpt | sort | uniq -c; ./run.sh kicad-cli sch export svg -o svg marvin2_esp_carrier.kicad_sch >/dev/null; python3 -c "
+import cairosvg; cairosvg.svg2png(url='svg/marvin2_esp_carrier.svg', write_to='sch.png', output_width=3000, background_color='white')"

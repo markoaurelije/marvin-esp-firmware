@@ -5,6 +5,7 @@ from pcbnew import VECTOR2I_MM as V, FromMM as MM
 import design as D
 from placement import PCB
 OUT=sys.argv[1]
+BOTTOM={'J3','J4','J5'}
 ref_u=json.load(open('/w/refuuid.json'))
 PN=json.load(open('/w/padnets.json'))
 b=pcbnew.BOARD()
@@ -24,6 +25,7 @@ for p in D.parts:
     x,y,r=PCB[p['ref']]
     b.Add(fp)
     fp.SetPosition(V(x,y)); fp.SetOrientationDegrees(r)
+    if p['ref'] in BOTTOM: fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     fp.SetPath(pcbnew.KIID_PATH('/'+ref_u['refs'][p['ref']]))
     try:
         f=pcbnew.PCB_FIELD(fp,len(fp.GetFields()),'LCSC'); f.SetText(p['lcsc']); f.SetVisible(False); f.SetLayer(pcbnew.F_Fab); fp.AddField(f)
@@ -54,17 +56,14 @@ def T(*a,**k):
 fpd={f.GetReference():f for f in b.GetFootprints()}
 # ---- top silk (component side, faces the tile) ----
 T('RST',114.0,142.4,0.8); T('FLASH',122.5,142.4,0.8)
-for ref,labels in (('J4',{'1':'+5V','2':'GND'}),('J5',{'1':'3V3','2':'IO12','3':'A0','4':'GND'})):
-    for pad in fpd[ref].Pads():
-        p=pad.GetPosition(); k=int(pad.GetNumber()); T(labels[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.15 if (k%2 or ref=='J4') else -2.15),0.8,0.15)
 T('v'+D.REV,181.0,148.6,0.8)
 # ---- bottom silk (visible side after assembly) ----
 T('MarVin2 ESP Carrier',165.3,119.6,1.8,0.3,layer=B)
 T('rev %s  %s'%(D.REV,D.DATE[:7]),165.3,122.4,1.0,0.15,layer=B)
-T('ESP-12F / CH340C / AHCT125',165.3,124.4,0.9,0.15,layer=B)
+T('ESP-12F / LM339 / AMS1117',165.3,124.4,0.9,0.15,layer=B)
 # display-top arrow
-poly(b,[(118.0,124.6),(116.6,127.0),(119.4,127.0)],layer=B); line(b,118.0,126.8,118.0,130.0,0.3,layer=B)
-T('DISPLAY',118.0,131.4,0.9,0.15,layer=B); T('TOP',118.0,132.8,0.9,0.15,layer=B)
+poly(b,[(124.5,124.6),(123.1,127.0),(125.9,127.0)],layer=B); line(b,124.5,126.8,124.5,130.0,0.3,layer=B)
+T('DISPLAY',124.5,131.4,0.9,0.15,layer=B); T('TOP',124.5,132.8,0.9,0.15,layer=B)
 # J1 / J2 pin tables (written so they read correctly from the back)
 def table(name,x,y,rows,j='r'):
     T(name,x,y,1.2,0.2,layer=B,just=j)
@@ -81,7 +80,9 @@ for i,r in enumerate(['LOAD  IO16','DIN   IO13','CLK   IO14','SDA   IO4','SCL   
     T(r,137.0,131.5+i*1.4,0.85,0.15,layer=B)
 T('Tile: bridge J_RTC to SDA',137.0,140.6+0.3,0.8,0.15,layer=B)
 T('for RTC on OUT.3/OUT.4',137.0,141.9+0.3,0.8,0.15,layer=B)
-T('USB-C: 5V + UART 115200',157.5,135.0,0.85,0.15,layer=B)
+T('USB-C MODULE (CH9102F)',156.6,142.6,0.85,0.15,layer=B)
+for pad in fpd['J3'].Pads():
+    p=pad.GetPosition(); T({'1':'GND','2':'GO','3':'EN','4':'TXD','5':'RXD','6':'3V3','7':'5V'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)-1.9,0.8,0.15,layer=B)
 T('5V IN >=2A',178.5,122.4,0.85,0.15,layer=B)
 for pad in fpd['J4'].Pads():
     p=pad.GetPosition(); T({'1':'+','2':'-'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+2.15,0.9,0.15,layer=B)

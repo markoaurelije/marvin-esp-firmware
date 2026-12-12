@@ -1,16 +1,6 @@
-ERC report (2026-12-12T09:04:47+0000, Encoding UTF8)
+ERC report (2026-12-12T11:59:37+0000, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
-[pin_to_pin]: Pins of type Power output and Power output are connected
-    ; error
-    @(218.44 mm, 45.72 mm): Symbol U2 Pin 2 [VO, Power output, Line]
-    @(60.96 mm, 124.46 mm): Symbol U3 Pin 4 [V3, Power output, Line]
-[footprint_link_issues]: The current configuration does not include the footprint library 'MarVin2'.
-    ; warning
-    @(386.08 mm, 99.06 mm): Symbol J1 [Conn_02x03_Odd_Even]
-[footprint_link_issues]: The current configuration does not include the footprint library 'MarVin2'.
-    ; warning
-    @(386.08 mm, 142.24 mm): Symbol J2 [Conn_02x03_Odd_Even]
 
- ** ERC messages: 3  Errors 1  Warnings 2
+ ** ERC messages: 0  Errors 0  Warnings 0
