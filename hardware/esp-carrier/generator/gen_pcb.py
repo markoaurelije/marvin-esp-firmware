@@ -5,7 +5,7 @@ from pcbnew import VECTOR2I_MM as V, FromMM as MM
 import design as D
 from placement import PCB
 OUT=sys.argv[1]
-BOTTOM={'J3','J4','J5'}
+BOTTOM={'J3','J4','J5','SW1','SW2','D2','R3'}
 ref_u=json.load(open('/w/refuuid.json'))
 PN=json.load(open('/w/padnets.json'))
 b=pcbnew.BOARD()
@@ -38,7 +38,8 @@ for p in D.parts:
         if n in PN.get(p['ref'],{}): pad.SetNet(net(PN[p['ref']][n]))
     if p['ref'] in ('J1','J2','J4','J5'): pass
 # outline
-pts=[(106,116),(127.5,116),(127.5,123.5),(146.5,123.5),(146.5,116),(184,116),(184,150),(103,150),(103,141.5),(106,138.5)]
+# outline kept >=0.5 mm inside the tile outline (tile: x=102.746/105.746 left, sawtooth inner corners at x=184 right, y=150 bottom)
+pts=[(106.5,116),(127.5,116),(127.5,123.5),(146.5,123.5),(146.5,116),(183.5,116),(183.5,149.5),(103.5,149.5),(103.5,141.5),(106.5,138.5)]
 for i in range(len(pts)):
     s=pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(0.05))
     s.SetStart(V(*pts[i])); s.SetEnd(V(*pts[(i+1)%len(pts)])); b.Add(s)
@@ -47,6 +48,7 @@ ko=pcbnew.ZONE(b); ko.SetIsRuleArea(True); ko.SetLayerSet(pcbnew.LSET.AllCuMask(
 o=ko.Outline(); o.NewOutline()
 for (x,y) in [(126.9,114),(147.1,114),(147.1,124.0),(126.9,124.0)]: o.Append(MM(x),MM(y))
 b.Add(ko)
+# (copper-pour keepout near the antenna is added after routing, in dsn.py finish)
 
 from silk import *
 B=pcbnew.B_SilkS
@@ -55,8 +57,7 @@ def T(*a,**k):
     t=text(b,*a,**k); bb=t.GetBoundingBox(); obst.append((pcbnew.ToMM(bb.GetX()),pcbnew.ToMM(bb.GetY()),pcbnew.ToMM(bb.GetRight()),pcbnew.ToMM(bb.GetBottom()))); return t
 fpd={f.GetReference():f for f in b.GetFootprints()}
 # ---- top silk (component side, faces the tile) ----
-T('RST',114.0,142.4,0.8); T('FLASH',122.5,142.4,0.8)
-T('v'+D.REV,181.0,148.6,0.8)
+T('v'+D.REV,180.8,148.0,0.8)
 # ---- bottom silk (visible side after assembly) ----
 T('MarVin2 ESP Carrier',165.3,119.6,1.8,0.3,layer=B)
 T('rev %s  %s'%(D.REV,D.DATE[:7]),165.3,122.4,1.0,0.15,layer=B)
@@ -82,15 +83,17 @@ T('Tile: bridge J_RTC to SDA',137.0,140.6+0.3,0.8,0.15,layer=B)
 T('for RTC on OUT.3/OUT.4',137.0,141.9+0.3,0.8,0.15,layer=B)
 T('USB-C MODULE (CH9102F)',156.6,142.6,0.85,0.15,layer=B)
 for pad in fpd['J3'].Pads():
-    p=pad.GetPosition(); T({'1':'GND','2':'GO','3':'EN','4':'TXD','5':'RXD','6':'3V3','7':'5V'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)-1.9,0.8,0.15,layer=B)
+    p=pad.GetPosition(); T({'1':'GND','2':'GO','3':'EN','4':'TXD','5':'RXD','6':'3V3','7':'5V'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)-2.0,0.8,0.15,layer=B)
 T('5V IN >=2A',178.5,122.4,0.85,0.15,layer=B)
 for pad in fpd['J4'].Pads():
-    p=pad.GetPosition(); T({'1':'+','2':'-'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+2.15,0.9,0.15,layer=B)
+    p=pad.GetPosition(); T({'1':'+','2':'-'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+2.2,1.0,0.16,layer=B)
 for pad in fpd['J5'].Pads():
-    p=pad.GetPosition(); k=int(pad.GetNumber()); T({'1':'3V3','2':'LDR','3':'IO12','4':'GND'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.15 if k%2 else -2.15),0.8,0.15,layer=B)
-T('LIGHT SENSOR / EXP',155.7,122.6,0.8,0.15,layer=B)
+    p=pad.GetPosition(); k=int(pad.GetNumber()); T({'1':'3V3','2':'LDR','3':'IO12','4':'GND'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.2 if k%2 else -2.0),1.0,0.16,layer=B)
+T('LIGHT SENSOR',112.8,123.1,1.0,0.16,layer=B)
+# back-side buttons / LED
+T('RST',124.5,140.1,1.0,0.16,layer=B); T('FLASH',164.0,140.7,1.0,0.16,layer=B); T('PWR',174.6,135.2,1.0,0.16,layer=B); T('R3 1k',176.6,138.2,0.9,0.15,layer=B)
 T('ESP antenna',137.0,124.9,0.8,0.15,layer=B)
 T('keep metal away',137.0,126.1,0.8,0.15,layer=B)
-place_refs(b,(106.2,116.2,183.8,149.8),[o for o in obst])
+place_refs(b,(106.7,116.2,183.3,149.3),[o for o in obst])
 b.Save(OUT)
 print('saved', len(D.parts),'parts', len(nets),'nets')

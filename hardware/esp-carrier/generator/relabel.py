@@ -11,10 +11,10 @@ for d in b.GetDrawings():
 for d in rm: b.Remove(d)
 for fp in b.GetFootprints():
     rt=fp.Reference()
-    if fp.GetReference() not in ('J3','J4','J5'): rt.SetLayer(pcbnew.F_SilkS); rt.SetTextSize(pcbnew.VECTOR2I_MM(0.8,0.8)); rt.SetTextThickness(pcbnew.FromMM(0.15))
-place_refs(b,(106.2,116.2,183.8,149.8),obst)
+    if fp.GetReference() not in ('J3','J4','J5','SW1','SW2','D2','R3'): rt.SetLayer(pcbnew.F_SilkS); rt.SetTextSize(pcbnew.VECTOR2I_MM(0.8,0.8)); rt.SetTextThickness(pcbnew.FromMM(0.15))
+place_refs(b,(106.7,116.2,183.3,149.3),obst)
 for fp in b.GetFootprints():
-    if fp.GetReference() in ('J3','J4','J5'): fp.Reference().SetVisible(False)
+    if fp.GetReference() in ('J3','J4','J5','SW1','SW2','D2','R3'): fp.Reference().SetVisible(False)
 b.Save(sys.argv[1])
 b=pcbnew.LoadBoard(sys.argv[1])
 for fp in b.GetFootprints():

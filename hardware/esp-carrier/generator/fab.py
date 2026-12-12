@@ -4,7 +4,8 @@ import pcbnew, csv, collections, re
 import design as D
 LC={p['ref']:p['lcsc'] for p in D.parts}
 b=pcbnew.LoadBoard('/w/marvin2_esp_carrier.kicad_pcb')
-CORR={'SOT-223':180,'SOT-23':180,'SOIC':270,'D_SMA':180}
+# D_SMA: 0 (JLC SMA land patterns match KiCad pad 1 = cathode); check in JLC's preview
+CORR={'SOT-223':180,'SOT-23':180,'SOIC':270}
 def key(r): m=re.match(r'([A-Z]+)(\d+)',r); return (m.group(1),int(m.group(2)))
 rows=[]; bom=collections.OrderedDict()
 for fp in sorted(b.GetFootprints(),key=lambda f:key(f.GetReference())):

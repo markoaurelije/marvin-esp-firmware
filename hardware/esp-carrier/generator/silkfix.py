@@ -13,7 +13,7 @@ for d in b.GetDrawings():
         bb=d.GetBoundingBox()
         if 116.0<pcbnew.ToMM(bb.GetX()) and pcbnew.ToMM(bb.GetRight())<120.0 and 124.0<pcbnew.ToMM(bb.GetY())<131: d.Move(V(6.5,0))
 for fp in b.GetFootprints():
-    if fp.GetReference() in ('J3','J4','J5'):
+    if fp.GetReference() in ('J3','J4','J5','SW1','SW2','D2','R3'):
         fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
     for f in (fp.Reference(),fp.Value()):
         if f.GetLayer() in (pcbnew.F_Fab,pcbnew.F_SilkS) and f.IsMirrored(): f.SetMirrored(False)

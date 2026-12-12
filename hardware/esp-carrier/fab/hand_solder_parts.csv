@@ -1,0 +1,9 @@
+Designator,Qty,Part,Side / note,LCSC
+"U4","1","LM339N, DIP-14 (own stock)","Top. Solder directly, no socket.",""
+"J1, J2","2","2x3 male pin header, 2.54 mm","Top",""
+"J3","1","1x7 female socket, 2.54 mm","Back",""
+"J4","1","1x2 male header, 2.54 mm (optional)","Back",""
+"J5","1","1x4 male header, 2.54 mm (optional, for the LDR)","Back",""
+"SW1, SW2","2","Tactile switch 5.1x5.1 mm SMD (TS-1187A)","Back","C318884"
+"D2","1","LED 0603, green","Back","C72043"
+"R3","1","Resistor 1206, 1k","Back","C4410"

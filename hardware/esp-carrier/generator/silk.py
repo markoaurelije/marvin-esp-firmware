@@ -37,6 +37,7 @@ def place_refs(b, outline_box, extra_obst):
         bb=fp.GetCourtyard(pcbnew.F_CrtYd).BBox(); crt[fp.GetReference()]=(ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom()))
     for fp in sorted(fps,key=lambda f:f.GetReference()):
         me=fp.GetReference()
+        if fp.IsFlipped(): continue
         rt=fp.Reference(); s=fp.GetReference(); size=0.8
         w=len(s)*size*0.85+0.15; h=size+0.15
         cy=fp.GetCourtyard(pcbnew.F_CrtYd).BBox()
@@ -57,5 +58,6 @@ def place_refs(b, outline_box, extra_obst):
             if all((x2<o[0] or x1>o[2] or y2<o[1] or y1>o[3]) for o in obst for (x1,y1,x2,y2) in [rr]):
                 rt.SetTextAngleDegrees(0); rt.SetPosition(V(cx,cyy)); rt.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
                 rt.SetTextSize(V(sz,sz)); rt.SetTextThickness(pcbnew.FromMM(0.15)); obst.append(rr); ok=True; print('ref inside:',s)
+                for g_ in [g_ for g_ in fp.GraphicalItems() if g_.GetLayer()==pcbnew.F_SilkS and g_.GetClass()!='PCB_FIELD']: fp.Remove(g_)
         if not ok:
             rt.SetLayer(pcbnew.F_Fab); print('ref to fab:',s)

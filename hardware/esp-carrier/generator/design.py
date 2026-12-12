@@ -1,9 +1,10 @@
 # Single source of truth: parts, nets, schematic + PCB placement.
+# NOTE: the pcb=(x,y,rot) tuples below are historical; placement.py is what gen_pcb.py uses.
 # PCB coords: KiCad mm, viewed from carrier TOP (= the side facing the tile's back),
 #   which is the same viewing direction as the tile's front view (no mirror).
 #   X = 100 + eagle_x, Y = 100 + (100 - eagle_y)  (tile bottom edge eagle_y=50 -> Y=150)
 PROJECT='marvin2_esp_carrier'
-REV='1.2'
+REV='1.3'
 DATE='2026-12-12'
 
 FP_R='Resistor_SMD:R_1206_3216Metric'
@@ -26,8 +27,8 @@ P('U2','Regulator_Linear:AMS1117-3.3','AMS1117-3.3','Package_TO_SOT_SMD:SOT-223-
   (210.82,45.72,0),(176.0,137.0,90),{'3':'+5V','1':'GND','2':'+3V3'})
 P('C3','Device:C','22uF',FP_C8,'C12891',(223.52,50.8,0),(181.5,130.0,90),{'1':'+3V3','2':'GND'})
 P('C4','Device:C','100nF',FP_C,'C24497',(233.68,50.8,0),(181.5,126.5,90),{'1':'+3V3','2':'GND'})
-P('R3','Device:R','1k',FP_R,'C4410',(254.0,43.18,0),(169.0,131.5,0),{'1':'+3V3','2':'LED_PWR'})
-P('D2','Device:LED','green',  'LED_SMD:LED_0603_1608Metric','C72043',(254.0,63.5,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'})
+P('R3','Device:R','1k',FP_R,'C4410',(254.0,43.18,0),(169.0,131.5,0),{'1':'+5V','2':'LED_PWR'},note='Back side, hand solder')
+P('D2','Device:LED','green',  'LED_SMD:LED_0603_1608Metric','C72043',(254.0,63.5,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'},note='Back side, hand solder')
 # ---------- USB-UART ----------
 # ---------- ESP ----------
 P('U1','RF_Module:ESP-12F','ESP-12F','RF_Module:ESP-12E','C82891',(205.74,142.24,0),(137.0,137.6,180),
@@ -42,16 +43,16 @@ P('R8','Device:R','10k',FP_R,'C17902',(243.84,111.76,0),(148.0,135.0,90),{'1':'+
 P('R9','Device:R','10k',FP_R,'C17902',(254.0,111.76,0),(148.0,138.5,90),{'1':'+3V3','2':'ESP_IO2'})
 P('R10','Device:R','10k',FP_R,'C17902',(259.08,175.26,0),(148.0,142.0,90),{'1':'ESP_IO15','2':'GND'})
 P('C8','Device:C','100nF',FP_C,'C24497',(139.7,114.3,0),(126.0,137.0,90),{'1':'ESP_EN','2':'GND'})
-P('SW1','Switch:SW_Push','RST','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_RST','2':'GND'})
-P('SW2','Switch:SW_Push','FLASH','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(271.78,139.7,90),(124.5,145.5,0),{'1':'ESP_IO0','2':'GND'})
+P('SW1','Switch:SW_Push','RST','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_RST','2':'GND'},note='Back side, hand solder')
+P('SW2','Switch:SW_Push','FLASH','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(271.78,139.7,90),(124.5,145.5,0),{'1':'ESP_IO0','2':'GND'},note='Back side, hand solder')
 # ---------- external USB/serial board header ----------
 P('J3','Connector_Generic:Conn_01x07','USB-C MODULE','Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical','',(40.64,73.66,0),(146.0,147.0,90),
   {'1':'GND','2':'ESP_IO0','3':'ESP_EN','4':'ESP_RXD','5':'ESP_TXD','6':None,'7':'EXT_5V'},note='1x7 female socket for the CH9102F USB-C module (GND GO EN TXD RXD 3V3 5V), back side, hand solder')
 # ---------- level shifter 3V3 -> 5V (LM339 open-collector comparators) ----------
-P('U4','Comparator:LM339','LM339N','Package_DIP:DIP-14_W7.62mm_Socket','',
+P('U4','Comparator:LM339','LM339N','Package_DIP:DIP-14_W7.62mm','',
   [(302.26,78.74,0,1),(302.26,104.14,0,2),(302.26,154.94,0,3),(302.26,129.54,0,4),(309.88,198.12,0,5)],(112.69,125.0,0),
   {'5':'LOAD_3V3','4':'VREF','2':'TILE_LOAD','7':'DIN_3V3','6':'VREF','1':'TILE_DIN','9':'CLK_3V3','8':'VREF','14':'TILE_CLK',
-   '11':'GND','10':'VREF','13':None,'3':'+5V','12':'GND'},note='DIP-14, user-supplied, hand solder (socket recommended)')
+   '11':'GND','10':'VREF','13':None,'3':'+5V','12':'GND'},note='DIP-14, user-supplied, hand solder directly: NO socket (a socket would hit the tile MAX7221)')
 P('R11','Device:R','1k',FP_R,'C4410',(325.12,71.12,0),(109.0,129.0,90),{'1':'+5V','2':'TILE_LOAD'})
 P('R12','Device:R','1k',FP_R,'C4410',(325.12,96.52,0),(109.0,132.5,90),{'1':'+5V','2':'TILE_DIN'})
 P('R13','Device:R','1k',FP_R,'C4410',(325.12,121.92,0),(109.0,136.0,90),{'1':'+5V','2':'TILE_CLK'})
@@ -77,7 +78,7 @@ POWER_NETS={'GND','+5V','+3V3','VBUS'}
 
 SCH_TEXT=[
  ('CH9102F USB-C module socket (module has its own auto-reset), fuse, diode',20.32,33.02,2.0,True),
- ('5 V bus and 3.3 V regulator',165.1,33.02,2.0,True),
+ ('5 V bus and 3.3 V regulator (power LED fed from 5 V)',165.1,33.02,2.0,True),
  
  ('ESP-12F with boot straps',165.1,93.98,2.0,True),
  ('Level shifter 3.3 V -> 5 V: LM339 comparators, Vref 1.65 V, 1k pull-ups',280.0,60.96,2.0,True),
@@ -93,4 +94,5 @@ SCH_TEXT=[
  ('PWR_FLAG markers for ERC',20.32,172.72,1.5,True),
  ('6. J3 = CH9102F USB-C module: 1 GND, 2 GO (GPIO0), 3 EN, 4 TXD (module out -> ESP RX), 5 RXD (module in <- ESP TX), 6 3.3V (n.c., carrier has its own regulator), 7 5V. Fit J3/J4/J5 on the back side.',20.32,236.22,1.5,False),
  ('7. J5: 1 3V3, 2 LDR, 3 GPIO12, 4 GND. Plug the LDR into pins 1-2. A0 = 3.3 V * 10k / (R_LDR + 37k): ~0.9 V bright, ~0 V dark. All R/C are 1206 for easy hand soldering.',20.32,241.3,1.5,False),
+ ('8. Back side (hand solder): SW1 RST, SW2 FLASH, D2 + R3 power LED, J3, J4, J5. U4 LM339N is soldered directly without a socket (height clearance to the tile).',20.32,246.38,1.5,False),
 ]

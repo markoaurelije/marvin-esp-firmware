@@ -6,28 +6,71 @@ if sys.argv[2]=='export':
     print('classes',[str(n) for n in ds.m_NetSettings.GetNetclasses()], 'edge',ToMM(ds.m_CopperEdgeClearance))
     print(pcbnew.ExportSpecctraDSN(b,sys.argv[3]))
     sys.exit()
-print(pcbnew.ImportSpecctraSES(b,sys.argv[3]))
-# remove dangling track stubs left by the router
-def key(p): return (round(p.x/1000),round(p.y/1000))
-for it in range(6):
+if sys.argv[2]=='import':
+    print(pcbnew.ImportSpecctraSES(b,sys.argv[3])); b.Save(sys.argv[4]); sys.exit()
+if sys.argv[2]=='clean':
+    # one pass: remove dangling track stubs left by the router (run repeatedly, fresh process each time)
+    def key(p): return (round(p.x/1000),round(p.y/1000))
+    pads=[p for fp in b.GetFootprints() for p in fp.Pads()]
+    TR=[t for t in b.Tracks()]
     ends={}
-    for t in b.GetTracks():
+    for t in TR:
         if t.GetClass()=='PCB_TRACK':
             for p in (t.GetStart(),t.GetEnd()): ends.setdefault((key(p),t.GetLayer()),[]).append(t)
-    vias={key(t.GetPosition()) for t in b.GetTracks() if t.GetClass()=='PCB_VIA'}
-    pads=[p for fp in b.GetFootprints() for p in fp.Pads()]
+    vias={key(t.GetPosition()) for t in TR if t.GetClass()=='PCB_VIA'}
     rm=[]
-    for t in b.GetTracks():
+    segs={}
+    for t in TR:
+        if t.GetClass()!='PCB_TRACK': continue
+        sk=(t.GetLayer(),t.GetNetCode(),frozenset([key(t.GetStart()),key(t.GetEnd())]))
+        if sk in segs: rm.append(t)
+        else: segs[sk]=t
+    if rm:
+        for t in rm: b.Remove(t)
+        print('removed dangling',len(rm),'(duplicates)'); b.Save(sys.argv[3]); sys.exit(0)
+    for t in TR:
         if t.GetClass()!='PCB_TRACK': continue
         for p in (t.GetStart(),t.GetEnd()):
             k=key(p)
             if len(ends[(k,t.GetLayer())])>1 or k in vias: continue
             if any(pd.IsOnLayer(t.GetLayer()) and pd.HitTest(p) for pd in pads): continue
             rm.append(t); break
+    # islands: tracks/vias of a net that never reach a pad (router loops)
+    if not rm:
+        node={}
+        for t in TR:
+            pts=[t.GetPosition()] if t.GetClass()=='PCB_VIA' else [t.GetStart(),t.GetEnd()]
+            node[id(t)]=(t,[key(p) for p in pts])
+        bykey={}
+        for i,(t,ks) in node.items():
+            for k in ks: bykey.setdefault((t.GetNetCode(),k),[]).append(i)
+        seen=set(); 
+        for i,(t,ks) in node.items():
+            if i in seen or t.GetNetname()=='GND': continue
+            comp=[]; st=[i]; seen.add(i)
+            while st:
+                j=st.pop(); comp.append(j); tj,kj=node[j]
+                for k in kj:
+                    for n in bykey.get((tj.GetNetCode(),k),[]):
+                        if n not in seen: seen.add(n); st.append(n)
+            def touches(j):
+                tj,_=node[j]
+                pts=[tj.GetPosition()] if tj.GetClass()=='PCB_VIA' else [tj.GetStart(),tj.GetEnd()]
+                return any(pd.GetNetCode()==tj.GetNetCode() and pd.HitTest(p) for p in pts for pd in pads)
+            if not any(touches(j) for j in comp): rm+= [node[j][0] for j in comp]
     for t in rm: b.Remove(t)
     print('removed dangling',len(rm))
-    if not rm: break
+    b.Save(sys.argv[3]); sys.exit(0 if rm else 3)
+# mode 'finish'
 # ---- GND zones ----
+# no copper pour within ~5 mm of the antenna notch (both layers)
+from pcbnew import VECTOR2I_MM as V
+kp=pcbnew.ZONE(b); kp.SetIsRuleArea(True); kp.SetLayerSet(pcbnew.LSET.AllCuMask()); kp.SetDoNotAllowCopperPour(True)
+kp.SetDoNotAllowTracks(False); kp.SetDoNotAllowVias(False); kp.SetDoNotAllowFootprints(False); kp.SetDoNotAllowPads(False)
+o=kp.Outline(); o.NewOutline()
+for (x,y) in [(122.5,114),(151.5,114),(151.5,125.6),(122.5,125.6)]: o.Append(MM(x),MM(y))
+b.Add(kp)
+
 from pcbnew import VECTOR2I_MM as V
 # GND zones both layers
 for layer in (pcbnew.F_Cu,pcbnew.B_Cu):
@@ -124,6 +167,7 @@ while y<149:
         if ok:
             for (x1,y1,x2,y2,w) in obs_seg:
                 if dseg(x,y,x1,y1,x2,y2)<w+R+CL: ok=False;break
+        if ok and 121.5<x<152.5 and y<126.6: ok=False  # antenna pour keepout
         if ok:
             v=pcbnew.PCB_VIA(b); v.SetPosition(V(x,y)); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd); v.SetViaType(pcbnew.VIATYPE_THROUGH)
             b.Add(v); obs_seg.append((x,y,x,y,R)); added+=1
@@ -131,4 +175,4 @@ while y<149:
     y+=3.0
 print('stitch vias',added)
 f=pcbnew.ZONE_FILLER(b); f.Fill(b.Zones())
-b.Save(sys.argv[4])
+b.Save(sys.argv[3])
