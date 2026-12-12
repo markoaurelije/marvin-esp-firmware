@@ -76,15 +76,20 @@ void TextRenderer::drawCentered(const char* s) {
 void TextRenderer::drawClock(int hours, int minutes, bool colon) {
   // Fixed-width layout so digits don't shift:
   // D D : D D -> 4+1+4 +1+1+1 + 4+1+4 = 21 columns, starting at column 1.
+  // Hours below 10 drop the leading zero (" 8:16"); the remaining 16 columns
+  // are re-centered by shifting everything 2 columns left (starting at column 4).
   int d[4] = {-1, -1, -1, -1};
   if (hours >= 0) d[0] = hours / 10, d[1] = hours % 10, d[2] = minutes / 10, d[3] = minutes % 10;
   static const int xs[4] = {1, 6, 13, 18};
+  bool noLeadingZero = hours >= 0 && hours < 10;
+  int shift = noLeadingZero ? -2 : 0;
 
   disp_.clear();
-  for (int k = 0; k < 4; k++)
+  for (int k = noLeadingZero ? 1 : 0; k < 4; k++)
     for (int i = 0; i < 4; i++)
-      disp_.setColumn(xs[k] + i, d[k] < 0 ? DASH_COLUMN : glyphColumn(glyphIndex('0' + d[k]), i));
-  if (colon) disp_.setColumn(11, COLON_COLUMN);
+      disp_.setColumn(xs[k] + shift + i,
+                      d[k] < 0 ? DASH_COLUMN : glyphColumn(glyphIndex('0' + d[k]), i));
+  if (colon) disp_.setColumn(11 + shift, COLON_COLUMN);
 }
 
 // Base letters for U+00C0..U+017F (Latin-1 Supplement + Latin Extended-A).
