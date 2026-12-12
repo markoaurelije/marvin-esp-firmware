@@ -34,6 +34,8 @@ if sys.argv[2]=='clean':
             k=key(p)
             if len(ends[(k,t.GetLayer())])>1 or k in vias: continue
             if any(pd.IsOnLayer(t.GetLayer()) and pd.HitTest(p) for pd in pads): continue
+            # T-junction: endpoint lying on another segment of the same net and layer
+            if any(o is not t and o.GetClass()=='PCB_TRACK' and o.GetLayer()==t.GetLayer() and o.GetNetCode()==t.GetNetCode() and o.HitTest(p) for o in TR): continue
             rm.append(t); break
     # islands: tracks/vias of a net that never reach a pad (router loops)
     if not rm:
@@ -70,6 +72,15 @@ kp.SetDoNotAllowTracks(False); kp.SetDoNotAllowVias(False); kp.SetDoNotAllowFoot
 o=kp.Outline(); o.NewOutline()
 for (x,y) in [(122.5,114),(151.5,114),(151.5,125.6),(122.5,125.6)]: o.Append(MM(x),MM(y))
 b.Add(kp)
+# no pour around the temperature sensor U3 (keeps board heat from reaching it through the GND plane)
+fpu3=[f for f in b.GetFootprints() if f.GetReference()=='U3']
+if fpu3:
+    c=fpu3[0].GetPosition(); cx,cy=ToMM(c.x),ToMM(c.y)
+    kt=pcbnew.ZONE(b); kt.SetIsRuleArea(True); kt.SetLayerSet(pcbnew.LSET.AllCuMask()); kt.SetDoNotAllowCopperPour(True)
+    kt.SetDoNotAllowTracks(False); kt.SetDoNotAllowVias(False); kt.SetDoNotAllowFootprints(False); kt.SetDoNotAllowPads(False)
+    o=kt.Outline(); o.NewOutline()
+    for (x,y) in [(cx-4.6,114),(cx+4.6,114),(cx+4.6,cy+4.3),(cx-4.6,cy+4.3)]: o.Append(MM(x),MM(y))
+    b.Add(kt)
 
 from pcbnew import VECTOR2I_MM as V
 # GND zones both layers
@@ -125,6 +136,8 @@ for fp in b.GetFootprints():
             for k in range(16):
                 a=2*math.pi*k/16; x=px+r*math.cos(a); y=py+r*math.sin(a)
                 # track from pad to via must also be clear: check midpoint coarse
+                if 121.5<x<152.5 and y<126.6: continue  # antenna pour keepout: a via there would reach no pour
+                if 154.4<x<165.6 and y<124.8: continue  # U3 pour keepout
                 if free(x,y) and all(dseg(x0,y0,px,py,x,y)>w+0.125+CL for (x0,y0,_x,_y,w) in [s for s in obs_seg if s[0]==s[2]] ):
                     ok=True
                     for (x1,y1,x2,y2,w) in obs_seg:
@@ -168,6 +181,7 @@ while y<149:
             for (x1,y1,x2,y2,w) in obs_seg:
                 if dseg(x,y,x1,y1,x2,y2)<w+R+CL: ok=False;break
         if ok and 121.5<x<152.5 and y<126.6: ok=False  # antenna pour keepout
+        if ok and 154.4<x<165.6 and y<124.8: ok=False  # U3 pour keepout
         if ok:
             v=pcbnew.PCB_VIA(b); v.SetPosition(V(x,y)); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd); v.SetViaType(pcbnew.VIATYPE_THROUGH)
             b.Add(v); obs_seg.append((x,y,x,y,R)); added+=1

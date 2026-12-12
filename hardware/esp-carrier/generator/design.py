@@ -4,7 +4,7 @@
 #   which is the same viewing direction as the tile's front view (no mirror).
 #   X = 100 + eagle_x, Y = 100 + (100 - eagle_y)  (tile bottom edge eagle_y=50 -> Y=150)
 PROJECT='marvin2_esp_carrier'
-REV='1.3'
+REV='1.4'
 DATE='2026-12-12'
 
 FP_R='Resistor_SMD:R_1206_3216Metric'
@@ -40,7 +40,7 @@ P('C7','Device:C','100nF',FP_C,'C24497',(180.34,106.68,0),(124.0,121.0,90),{'1':
 P('R6','Device:R','10k',FP_R,'C17902',(160.02,114.3,0),(126.0,131.0,90),{'1':'+3V3','2':'ESP_RST'})
 P('R7','Device:R','10k',FP_R,'C17902',(149.86,114.3,0),(126.0,134.0,90),{'1':'+3V3','2':'ESP_EN'})
 P('R8','Device:R','10k',FP_R,'C17902',(243.84,111.76,0),(148.0,135.0,90),{'1':'+3V3','2':'ESP_IO0'})
-P('R9','Device:R','10k',FP_R,'C17902',(254.0,111.76,0),(148.0,138.5,90),{'1':'+3V3','2':'ESP_IO2'})
+P('R9','Device:R','4.7k',FP_R,'C17936',(254.0,111.76,0),(148.0,138.5,90),{'1':'+3V3','2':'ESP_IO2'},note='GPIO2 boot pull-up and 1-Wire pull-up for U3')
 P('R10','Device:R','10k',FP_R,'C17902',(259.08,175.26,0),(148.0,142.0,90),{'1':'ESP_IO15','2':'GND'})
 P('C8','Device:C','100nF',FP_C,'C24497',(139.7,114.3,0),(126.0,137.0,90),{'1':'ESP_EN','2':'GND'})
 P('SW1','Switch:SW_Push','RST','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_RST','2':'GND'},note='Back side, hand solder')
@@ -60,6 +60,10 @@ P('R16','Device:R','10k',FP_R,'C17902',(266.7,175.26,0),(124.0,137.0,90),{'1':'+
 P('R17','Device:R','10k',FP_R,'C17902',(276.86,175.26,0),(124.0,140.5,90),{'1':'VREF','2':'GND'})
 
 P('C9','Device:C','100nF',FP_C,'C24497',(325.12,198.12,0),(114.0,121.0,90),{'1':'+5V','2':'GND'})
+# ---------- temperature sensor (1-Wire on GPIO2, user-supplied DS18B20Z, back side) ----------
+P('U3','Sensor_Temperature:DS18B20Z','DS18B20Z','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm','',(93.98,124.46,0),(160.0,119.5,0),
+  {'3':'+3V3','4':'ESP_IO2','5':'GND'},note='DS18B20Z+ (SO-8), user-supplied, back side, hand solder')
+P('C10','Device:C','100nF',FP_C,'C24497',(71.12,124.46,0),(160.0,120.0,0),{'1':'+3V3','2':'GND'})
 # ---------- tile headers ----------
 P('J1','Connector_Generic:Conn_02x03_Odd_Even','TILE IN','MarVin2:Tile_Header_2x03_Mirrored','',(386.08,99.06,0),(107.246,142.5,0),
   {'1':'+5V','2':'TILE_LOAD','3':'TILE_DIN','4':None,'5':'TILE_CLK','6':'GND'},note='2x3 male 2.54 mm, hand solder')
@@ -85,6 +89,7 @@ SCH_TEXT=[
  ('Tile headers',375.92,86.36,2.0,True),
  ('RTC I2C pull-ups (tile has none)',340.36,215.9,2.0,True),
  ('Light sensor (LDR on J5 pins 1-2)',340.36,177.8,2.0,True),
+ ('Temperature sensor (1-Wire on GPIO2)',55.88,106.68,2.0,True),
  ('Notes',20.32,203.2,2.0,True),
  ('1. Tile IN: 1 +5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 +5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
  ('2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5.',20.32,215.9,1.5,False),
@@ -94,5 +99,6 @@ SCH_TEXT=[
  ('PWR_FLAG markers for ERC',20.32,172.72,1.5,True),
  ('6. J3 = CH9102F USB-C module: 1 GND, 2 GO (GPIO0), 3 EN, 4 TXD (module out -> ESP RX), 5 RXD (module in <- ESP TX), 6 3.3V (n.c., carrier has its own regulator), 7 5V. Fit J3/J4/J5 on the back side.',20.32,236.22,1.5,False),
  ('7. J5: 1 3V3, 2 LDR, 3 GPIO12, 4 GND. Plug the LDR into pins 1-2. A0 = 3.3 V * 10k / (R_LDR + 37k): ~0.9 V bright, ~0 V dark. All R/C are 1206 for easy hand soldering.',20.32,241.3,1.5,False),
- ('8. Back side (hand solder): SW1 RST, SW2 FLASH, D2 + R3 power LED, J3, J4, J5. U4 LM339N is soldered directly without a socket (height clearance to the tile).',20.32,246.38,1.5,False),
+ ('8. Back side (hand solder): U3 DS18B20Z, SW1 RST, SW2 FLASH, D2 + R3 power LED, J3, J4, J5. U4 LM339N is soldered directly without a socket (height clearance to the tile).',20.32,246.38,1.5,False),
+ ('9. U3 DS18B20Z on GPIO2 (1-Wire, R9 4.7k pull-up also holds the GPIO2 boot strap high). On the back side, away from U1/U2, so it reads room air. The ESP-12F blue LED (GPIO2) blinks during reads.',20.32,251.46,1.5,False),
 ]

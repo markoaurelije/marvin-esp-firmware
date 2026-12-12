@@ -5,7 +5,7 @@ from pcbnew import VECTOR2I_MM as V, FromMM as MM
 import design as D
 from placement import PCB
 OUT=sys.argv[1]
-BOTTOM={'J3','J4','J5','SW1','SW2','D2','R3'}
+BOTTOM={'J3','J4','J5','SW1','SW2','D2','R3','U3'}
 ref_u=json.load(open('/w/refuuid.json'))
 PN=json.load(open('/w/padnets.json'))
 b=pcbnew.BOARD()
@@ -43,6 +43,17 @@ pts=[(106.5,116),(127.5,116),(127.5,123.5),(146.5,123.5),(146.5,116),(183.5,116)
 for i in range(len(pts)):
     s=pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(0.05))
     s.SetStart(V(*pts[i])); s.SetEnd(V(*pts[(i+1)%len(pts)])); b.Add(s)
+# thin no-track strips along every edge: Freerouting ignores the 0.3 mm copper-to-edge rule
+# (strip 0.15 mm + router clearance 0.2 mm >= 0.3 mm)
+import math as _m
+for i in range(len(pts)):
+    (x1,y1),(x2,y2)=pts[i],pts[(i+1)%len(pts)]
+    L=_m.hypot(x2-x1,y2-y1); nx,ny=-(y2-y1)/L,(x2-x1)/L; w=0.15
+    ks=pcbnew.ZONE(b); ks.SetIsRuleArea(True); ks.SetLayerSet(pcbnew.LSET.AllCuMask()); ks.SetDoNotAllowTracks(True); ks.SetDoNotAllowVias(True)
+    ks.SetDoNotAllowFootprints(False); ks.SetDoNotAllowPads(False); ks.SetDoNotAllowCopperPour(False)
+    o=ks.Outline(); o.NewOutline()
+    for (x,y) in [(x1,y1),(x2,y2),(x2+nx*w,y2+ny*w),(x1+nx*w,y1+ny*w)]: o.Append(MM(x),MM(y))
+    b.Add(ks)
 # keepout around antenna notch (keeps tracks/vias off the notch edges)
 ko=pcbnew.ZONE(b); ko.SetIsRuleArea(True); ko.SetLayerSet(pcbnew.LSET.AllCuMask()); ko.SetDoNotAllowTracks(True); ko.SetDoNotAllowVias(True); ko.SetDoNotAllowFootprints(False); ko.SetDoNotAllowPads(False)
 o=ko.Outline(); o.NewOutline()
@@ -91,7 +102,7 @@ for pad in fpd['J5'].Pads():
     p=pad.GetPosition(); k=int(pad.GetNumber()); T({'1':'3V3','2':'LDR','3':'IO12','4':'GND'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.2 if k%2 else -2.0),1.0,0.16,layer=B)
 T('LIGHT SENSOR',112.8,123.1,1.0,0.16,layer=B)
 # back-side buttons / LED
-T('RST',124.5,140.1,1.0,0.16,layer=B); T('FLASH',164.0,140.7,1.0,0.16,layer=B); T('PWR',174.6,135.2,1.0,0.16,layer=B); T('R3 1k',176.6,138.2,0.9,0.15,layer=B)
+T('RST',124.5,140.1,1.0,0.16,layer=B); T('FLASH',164.0,140.7,1.0,0.16,layer=B); T('PWR',174.6,135.2,1.0,0.16,layer=B); T('R3 1k',176.6,138.2,0.9,0.15,layer=B); T('TEMP DS18B20',160.0,123.7,0.9,0.15,layer=B)
 T('ESP antenna',137.0,124.9,0.8,0.15,layer=B)
 T('keep metal away',137.0,126.1,0.8,0.15,layer=B)
 place_refs(b,(106.7,116.2,183.3,149.3),[o for o in obst])
