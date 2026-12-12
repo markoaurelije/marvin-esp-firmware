@@ -1,0 +1,95 @@
+import sys, json
+sys.path.insert(0,'/g')
+import pcbnew
+from pcbnew import VECTOR2I_MM as V, FromMM as MM
+import design as D
+from placement import PCB
+OUT=sys.argv[1]
+ref_u=json.load(open('/w/refuuid.json'))
+PN=json.load(open('/w/padnets.json'))
+b=pcbnew.BOARD()
+b.SetCopperLayerCount(2)
+FPDIR='/usr/share/kicad/footprints/'
+nets={}
+def net(n):
+    if n not in nets:
+        ni=pcbnew.NETINFO_ITEM(b,n); b.Add(ni); nets[n]=ni
+    return nets[n]
+for p in D.parts:
+    lib,name=p['fp'].split(':')
+    path='/w/MarVin2.pretty' if lib=='MarVin2' else FPDIR+lib+'.pretty'
+    fp=pcbnew.FootprintLoad(path,name)
+    fp.SetFPID(pcbnew.LIB_ID(lib,name))
+    fp.SetReference(p['ref']); fp.SetValue(p['val'])
+    x,y,r=PCB[p['ref']]
+    b.Add(fp)
+    fp.SetPosition(V(x,y)); fp.SetOrientationDegrees(r)
+    fp.SetPath(pcbnew.KIID_PATH('/'+ref_u['refs'][p['ref']]))
+    try:
+        f=pcbnew.PCB_FIELD(fp,len(fp.GetFields()),'LCSC'); f.SetText(p['lcsc']); f.SetVisible(False); f.SetLayer(pcbnew.F_Fab); fp.AddField(f)
+    except Exception as e: print('field',e)
+    # silk ref size
+    rt=fp.Reference(); rt.SetTextSize(V(0.8,0.8)); rt.SetTextThickness(MM(0.15))
+    fp.Value().SetLayer(pcbnew.F_Fab)
+    for pad in fp.Pads():
+        n=pad.GetNumber()
+        if n in PN.get(p['ref'],{}): pad.SetNet(net(PN[p['ref']][n]))
+    if p['ref'] in ('J1','J2','J4','J5'): pass
+# outline
+pts=[(106,116),(127.5,116),(127.5,123.5),(146.5,123.5),(146.5,116),(184,116),(184,150),(103,150),(103,141.5),(106,138.5)]
+for i in range(len(pts)):
+    s=pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(0.05))
+    s.SetStart(V(*pts[i])); s.SetEnd(V(*pts[(i+1)%len(pts)])); b.Add(s)
+# keepout around antenna notch (keeps tracks/vias off the notch edges)
+ko=pcbnew.ZONE(b); ko.SetIsRuleArea(True); ko.SetLayerSet(pcbnew.LSET.AllCuMask()); ko.SetDoNotAllowTracks(True); ko.SetDoNotAllowVias(True); ko.SetDoNotAllowFootprints(False); ko.SetDoNotAllowPads(False)
+o=ko.Outline(); o.NewOutline()
+for (x,y) in [(126.9,114),(147.1,114),(147.1,124.0),(126.9,124.0)]: o.Append(MM(x),MM(y))
+b.Add(ko)
+
+from silk import *
+B=pcbnew.B_SilkS
+obst=[]
+def T(*a,**k):
+    t=text(b,*a,**k); bb=t.GetBoundingBox(); obst.append((pcbnew.ToMM(bb.GetX()),pcbnew.ToMM(bb.GetY()),pcbnew.ToMM(bb.GetRight()),pcbnew.ToMM(bb.GetBottom()))); return t
+fpd={f.GetReference():f for f in b.GetFootprints()}
+# ---- top silk (component side, faces the tile) ----
+T('RST',114.0,142.4,0.8); T('FLASH',122.5,142.4,0.8)
+for ref,labels in (('J4',{'1':'+5V','2':'GND'}),('J5',{'1':'3V3','2':'IO12','3':'A0','4':'GND'})):
+    for pad in fpd[ref].Pads():
+        p=pad.GetPosition(); k=int(pad.GetNumber()); T(labels[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.15 if (k%2 or ref=='J4') else -2.15),0.8,0.15)
+T('v'+D.REV,181.0,148.6,0.8)
+# ---- bottom silk (visible side after assembly) ----
+T('MarVin2 ESP Carrier',165.3,119.6,1.8,0.3,layer=B)
+T('rev %s  %s'%(D.REV,D.DATE[:7]),165.3,122.4,1.0,0.15,layer=B)
+T('ESP-12F / CH340C / AHCT125',165.3,124.4,0.9,0.15,layer=B)
+# display-top arrow
+poly(b,[(118.0,124.6),(116.6,127.0),(119.4,127.0)],layer=B); line(b,118.0,126.8,118.0,130.0,0.3,layer=B)
+T('DISPLAY',118.0,131.4,0.9,0.15,layer=B); T('TOP',118.0,132.8,0.9,0.15,layer=B)
+# J1 / J2 pin tables (written so they read correctly from the back)
+def table(name,x,y,rows,j='r'):
+    T(name,x,y,1.2,0.2,layer=B,just=j)
+    for i,r in enumerate(rows): T(r,x,y+1.7+i*1.45,0.85,0.15,layer=B,just=j)
+table('TILE IN',109.0,140.6,['1 +5V   2 LOAD','3 DIN   4 n.c.','5 CLK   6 GND'])
+table('TILE OUT',172.2,140.6,['1 +5V   2 -','3 SCL   4 SDA','5 -     6 GND'])
+for ref in ('J1','J2'):
+    f=fpd[ref]; p=f.GetPosition(); x0=pcbnew.ToMM(p.x); y0=pcbnew.ToMM(p.y)
+    poly(b,[(x0-0.45,y0-2.05),(x0+0.45,y0-2.05),(x0,y0-1.5)],layer=B)
+
+# GPIO map
+T('GPIO MAP',137.0,129.6,1.1,0.2,layer=B)
+for i,r in enumerate(['LOAD  IO16','DIN   IO13','CLK   IO14','SDA   IO4','SCL   IO5']):
+    T(r,137.0,131.5+i*1.4,0.85,0.15,layer=B)
+T('Tile: bridge J_RTC to SDA',137.0,140.6+0.3,0.8,0.15,layer=B)
+T('for RTC on OUT.3/OUT.4',137.0,141.9+0.3,0.8,0.15,layer=B)
+T('USB-C: 5V + UART 115200',157.5,135.0,0.85,0.15,layer=B)
+T('5V IN >=2A',178.5,122.4,0.85,0.15,layer=B)
+for pad in fpd['J4'].Pads():
+    p=pad.GetPosition(); T({'1':'+','2':'-'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+2.15,0.9,0.15,layer=B)
+for pad in fpd['J5'].Pads():
+    p=pad.GetPosition(); k=int(pad.GetNumber()); T({'1':'3V3','2':'IO12','3':'A0','4':'GND'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+(2.15 if k%2 else -2.15),0.8,0.15,layer=B)
+T('EXP',106.6+0.4,119.0,0.8,0.15,layer=B)
+T('ESP antenna',137.0,124.9,0.8,0.15,layer=B)
+T('keep metal away',137.0,126.1,0.8,0.15,layer=B)
+place_refs(b,(106.2,116.2,183.8,149.8),[o for o in obst])
+b.Save(OUT)
+print('saved', len(D.parts),'parts', len(nets),'nets')
