@@ -1,8 +1,18 @@
-# MarVin2 ESP Carrier, rev 1.4 (KiCad 9)
+# MarVin2 ESP Carrier, rev 1.5 (KiCad 9)
 
 This is a 2-layer, 1.6 mm board (80 x 33.5 mm) that carries an ESP-12F.
 It plugs into the MarVin2 LED tile's IN and OUT 2x3 sockets, so the two boards form a sandwich.
 The whole board, every part included, stays at least 0.5 mm inside the tile's outline.
+
+## Changes from rev 1.4
+- **Tile current sensing:**
+  - U5 (INA226) measures the LED tile's supply current across R20 (0.1 ohm, 1 %, 1206). C11 (100 nF) decouples it.
+  - It shares the RTC's I2C bus (GPIO4 SDA, GPIO5 SCL) at address 0x40. The RTC is at 0x51.
+  - See "Tile current sensing and LED scan" below.
+- **New net `TILE_5V`:** J1 pin 1 and J2 pin 1 now sit behind R20. The ESP, regulator, LM339, its pull-ups and the power LED stay on +5V, so they aren't measured.
+  - The tile joins J1 pin 1 and J2 pin 1, so a wire from +5V to either one bypasses R20.
+- **5 V routing:** the LM339's supply now runs along the bottom edge of the board, because the old track was part of the tile feed. SDA, SCL and 3.3 V only gained branches to U5, and every other signal is routed as in rev 1.4.
+- **Generator:** it runs in Docker through `generator/build.sh` (see "Rebuilding").
 
 ## Changes from rev 1.3
 - **Temperature sensor:**
@@ -84,6 +94,45 @@ The whole board, every part included, stays at least 0.5 mm inside the tile's ou
 - 12-bit conversions take 750 ms, so read it every few seconds rather than continuously.
 - Expect it to read a little above room temperature while the display is bright. If it does, add a fixed offset in the firmware.
 
+## Tile current sensing and LED scan (U5, R20)
+
+**What it can find:** dead (open) LEDs, because their current is missing. The MAX7221 regulates the segment current, so an LED that is **dim, leaky or shorted still draws the normal current and looks fine** in this scan. Use the dimming checks below for those.
+
+| | Value |
+|---|---|
+| Resolution | 25 uA per bit (2.5 uV across 0.1 ohm) |
+| Full scale | 819 mA |
+| Drop across R20 | 19 mV at 190 mA, 0.1 V at 1 A |
+| One LED, intensity 15 | about 0.88 mA average, or 35 counts, if the tile's R1–R3 are 74k |
+| All 192 LEDs, intensity 15 | about 190 mA if R1–R3 are 74k |
+
+These currents are calculated, not measured.
+
+**First test: which R1–R3 does the tile have?** Turn all LEDs on at intensity 15, on a 2 A supply. About 190 mA means 74k. A reading stuck at 819 mA means the sensor is clipped and the resistors are nearer 10k. The single-LED scan still works then, at several mA per LED.
+
+### Scan procedure
+1. Wait about 5 minutes after power-up, so the RTC's supercap has finished charging through the tile's 5 V.
+2. Stop the normal display updates. Set intensity 15 and keep the scan limit at all 8 digits, because the MAX7221 allows less segment current when it scans 3 digits or fewer.
+3. Write 0x4739 to register 0x00. This starts one shunt-only measurement: 64 averages of 8.244 ms, about 0.53 s.
+4. Wait until bit 3 (CVRF) of register 0x06 is set, then read register 0x01 (signed, 25 uA per bit).
+5. Read with all LEDs off, then LED 1 on, all off, LED 2 on, and so on, ending with all off. Start each measurement only after the display has been updated.
+6. For each LED, take its reading minus the mean of the two "off" readings around it. This removes the MAX7221s' own supply current and slow drift.
+7. Compare each LED with the median of all 192. Below half the median, treat it as open and measure it again. Save the first good scan as a baseline.
+
+A full scan takes 385 readings, about 3.5 minutes. In a simulation with sensor noise and the MAX7221's 500–1300 Hz scan rate, a 74k tile read 0.85–0.90 mA per good LED, so an open LED (near 0) stands out clearly. This hasn't been tried on hardware.
+
+If the current is normal but the LED looks dark, it is probably shorted.
+
+### Finding dim LEDs
+- **Phone photo (simplest):** turn all LEDs on at one fixed intensity and take a photo in a dark room, from the same spot each time. Lock focus and exposure, avoid overexposure, and use 1/25 s or slower so the display's scanning doesn't show as bands. Dim LEDs stand out from their neighbours, and photos can be compared over time.
+- **Light sensor (automatic, no new parts):** hold the J5 LDR at a fixed spot facing the display in the dark. Light one LED at a time, read A0, and compare it with a saved baseline from the same setup. Each LED needs its own baseline, because its distance to the sensor differs. Far LEDs may need the sensor moved.
+
+### What the firmware needs (not written yet)
+- An INA226 driver on the existing `Wire` bus, about 3 registers (0x00, 0x01, 0x06).
+- A scan mode that pauses the clock display, uses `setPixel`, `flush` and `setIntensity(15)`, and restores the saved brightness at the end.
+- Polling the ready bit instead of a 0.5 s `delay()`, so Wi-Fi and the web page keep working.
+- A baseline of 192 values in flash, and a way to start the scan and show the result.
+
 ## Light sensor (J5)
 - Connect any common LDR (for example GL5528) between J5 pin 1 (3V3) and pin 2 (LDR), on short wires so it can see the room.
 - `analogRead(A0)` reads about 1023 x V/1.0 V:
@@ -99,26 +148,37 @@ The whole board, every part included, stays at least 0.5 mm inside the tile's ou
 - The tallest part on the side facing the tile is the DIP-14, about 5 mm when soldered directly.
   - The tile's MAX7221s on that side are up to 2.65 mm tall.
   - **Do not use a socket.** It would add about 3–4 mm and hit IC1.
+- The new parts U5, R20 and C11 are on the side facing the tile. They are lower than the ESP module and the DIP-14, and about 19 mm or more from the antenna notch.
 - On the back side: U3 (DS18B20Z), J3, J4 (5V IN), J5 (LIGHT SENSOR / EXP), SW1 (RST), SW2 (FLASH), and the power LED D2 with R3.
 
 ## Ordering at JLCPCB
 1. PCB: upload `fab/marvin2_esp_carrier_gerbers_JLCPCB.zip`. Use 2 layers, 1.6 mm.
-2. Assembly (top side): upload `fab/JLCPCB_BOM.csv` and `fab/JLCPCB_CPL.csv`. I checked every LCSC number on lcsc.com on 2026-12-12. The 1206 parts are C17902 10k, C4410 1k, C17936 4.7k, C17943 27k, C24497 100nF and C12891 22uF. Check part rotation in JLC's placement preview.
-   - JLC places 27 parts, all on the top side.
+2. Assembly (top side): upload `fab/JLCPCB_BOM.csv` and `fab/JLCPCB_CPL.csv`. I checked every LCSC number on lcsc.com on 2026-12-22. The 1206 parts are C17902 10k, C4410 1k, C17936 4.7k, C17943 27k, C188071 0.1 ohm 1 %, C24497 100nF and C12891 22uF. U5 is C49851. Check part rotation in JLC's placement preview.
+   - JLC places 30 parts, all on the top side.
+   - C49851, C188071 and C17943 are "Extended" parts at JLC, which usually adds a small fee for each.
 3. Solder the parts in `fab/hand_solder_parts.csv` by hand:
    - U4, the LM339N, soldered directly with **no socket**
    - J1 and J2, 2x3 male headers
-   - on the back: U3 (DS18B20Z, pin 1 dot as on the silkscreen), J3 (1x7 female socket), SW1 and SW2 (TS-1187A, LCSC C318884), D2 (green 0603 LED, C72043) and R3 (1k 1206, C4410)
+   - on the back: U3 (DS18B20Z, pin 1 dot as on the silkscreen), J3 (1x7 female socket), SW1 and SW2 (TS-1187A, LCSC C318884), D2 (green 0603 LED, C72043, **out of stock** at LCSC on 2026-12-22; any green 0603 LED works) and R3 (1k 1206, C4410)
    - J4, and J5 for the LDR, if you want them
 
 ## Before ordering
 - **Wi-Fi:** hold an ESP board about 1 cm behind a lit tile and check `WiFi.RSSI()` at the clock's real location.
-- **Placement preview:** in JLC's preview, check D1's cathode band (at the +5V/U2 end), U1's antenna (pointing into the notch) and U2's tab.
+- **Placement preview:** in JLC's preview, check D1's cathode band (at the +5V/U2 end), U1's antenna (pointing into the notch), U2's tab, and **U5's pin 1**, which must be at the silkscreen triangle next to D1. U5's rotation in the CPL comes from a public JLC rotation table and hasn't been confirmed in JLC's preview.
 
 ## Checks
 - ERC: 0 errors, 0 warnings.
 - DRC with schematic parity: 0 errors. Two cosmetic warnings remain. Both come from the ESP module's own outline crossing the antenna notch.
+- R20's sense pads (2 and 3) are joined to its main pads on purpose, inside the custom footprint `MarVin2:R_1206_Shunt_Kelvin`.
 - R6, R12, R17 and R18 have their labels between their pads. You can read them on the bare board, but the part covers them once it's soldered.
+
+## Rebuilding
+`generator/` holds the scripts that make the schematic, board, fab files and renders. They run in Docker with KiCad 9.0.9, so nothing is installed on the Mac.
+- `generator/build.sh all` rebuilds everything. `sch`, `board`, `fab` and `render` run one step each.
+- `design.py` holds the parts and nets, `placement.py` the positions, and `tracks.json` the routing.
+- After moving parts, `generator/build.sh route` lets Freerouting fill in whatever `tracks.json` leaves open. It writes a new `tracks.json` to the scratch folder; check it, then copy it to `generator/`.
+- Scratch files stay outside the repository, in `$TMPDIR/marvin2-esp-carrier-*`. Set `MARVIN2_TMP` to use another folder.
+- `route.ses`, `route.sh`, `reimport.sh`, `mksch.sh` and `full.sh` are the rev 1.4 versions and are no longer used.
 
 ## 3D sandwich
 `assembly-3d/` holds a board used only for the render. It combines three things:
@@ -126,4 +186,4 @@ The whole board, every part included, stays at least 0.5 mm inside the tile's ou
 - the tile, rebuilt from the Eagle file and exported as `marvin2_tile.step`;
 - a simple box model of the USB-C module.
 
-Render it with `kicad-cli pcb render`, or open it in KiCad's 3D viewer.
+Render it with `generator/build.sh render`, or open it in KiCad's 3D viewer. F1 shows no body because KiCad has no 3D model for it.
