@@ -4,7 +4,7 @@ from pcbnew import VECTOR2I_MM as V
 b=pcbnew.LoadBoard(sys.argv[1])
 import design as D
 from placement import BOTTOM
-mv={'MarVin2 ESP Carrier':(165.3,127.6),'rev %s  %s'%(D.REV,D.DATE[:7]):(165.3,130.2),'ESP-12F / LM339 / AMS1117':(165.3,132.0),
+mv={'MarVin2 ESP Carrier':(165.3,127.6),'rev %s  %s'%(D.REV,D.DATE[:7]):(165.3,130.2),'ESP8266 or ESP32-C3':(165.3,132.0),
     'DISPLAY':(124.5,131.4),'TOP':(124.5,132.8)}
 for d in b.GetDrawings():
     if d.GetClass()=='PCB_TEXT' and d.GetText() in mv and d.GetLayer()==pcbnew.B_SilkS:
