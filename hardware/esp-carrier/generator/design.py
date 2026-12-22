@@ -4,7 +4,7 @@
 #   which is the same viewing direction as the tile's front view (no mirror).
 #   X = 100 + eagle_x, Y = 100 + (100 - eagle_y)  (tile bottom edge eagle_y=50 -> Y=150)
 PROJECT='marvin2_esp_carrier'
-REV='1.6'
+REV='1.7'
 DATE='2026-12-22'
 
 FP_R='Resistor_SMD:R_1206_3216Metric'
@@ -32,7 +32,7 @@ P('R3','Device:R','1k',FP_R,'C4410',(254.0,43.18,0),(169.0,131.5,0),{'1':'+5V','
 P('D2','Device:LED','green',  'LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder','C2297',(254.0,78.74,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'},note='0805 LED, back side: hot air, before the through-hole parts')
 # ---------- USB-UART ----------
 # ---------- ESP ----------
-P('U1','RF_Module:ESP-12F','ESP-12F','RF_Module:ESP-12E','C82891',(205.74,142.24,0),(137.0,137.6,180),
+P('U1','RF_Module:ESP-12F','ESP-12F or ESPC3-12','RF_Module:ESP-12E','C82891',(205.74,142.24,0),(137.0,137.6,180),
   {'1':'ESP_RST','3':'ESP_EN','2':'ADC','9':None,'10':None,'11':None,'12':None,'13':None,'14':None,
    '8':'+3V3','15':'GND','18':'ESP_IO0','22':'ESP_TXD','17':'ESP_IO2','21':'ESP_RXD','19':'SDA','20':'SCL',
    '6':'IO12','7':'DIN_3V3','5':'CLK_3V3','16':'ESP_IO15','4':'LOAD_3V3'})
@@ -42,9 +42,13 @@ P('R6','Device:R','10k',FP_R,'C17902',(160.02,114.3,0),(126.0,131.0,90),{'1':'+3
 P('R7','Device:R','10k',FP_R,'C17902',(149.86,114.3,0),(126.0,134.0,90),{'1':'+3V3','2':'ESP_EN'})
 P('R8','Device:R','10k',FP_R,'C17902',(243.84,111.76,0),(148.0,135.0,90),{'1':'+3V3','2':'ESP_IO0'})
 P('R9','Device:R','4.7k',FP_R,'C17936',(254.0,111.76,0),(148.0,138.5,90),{'1':'+3V3','2':'ESP_IO2'},note='GPIO2 boot pull-up and 1-Wire pull-up for U3')
-P('R10','Device:R','10k',FP_R,'C17902',(259.08,175.26,0),(148.0,142.0,90),{'1':'ESP_IO15','2':'GND'})
+P('R10','Device:R','10k',FP_R,'C17902',(254.0,175.26,0),(148.0,142.0,90),{'1':'ESP_IO15','2':'GND'},note='ESP8266 only (then leave out R21)')
+# U1 takes either module; both have the same 22 pads. Fit R10 for the ESP8266 or R21 for the ESP32-C3, never both:
+# pad 16 must be low at boot on the ESP8266 (GPIO15) and high on the ESP32-C3 (GPIO8), or serial flashing fails.
+P('R21','Device:R','10k',FP_R,'C17902',(264.16,111.76,0),(150.0,139.6,180),{'1':'+3V3','2':'ESP_IO15'},note='ESP32-C3 only (then leave out R10)')
+P('R22','Device:R','10k',FP_R,'C17902',(274.32,111.76,0),(142.5,144.2,0),{'1':'+3V3','2':'LOAD_3V3'},note='Holds LOAD high at boot; on the ESP32-C3 this is GPIO2, which should be pulled up')
 P('C8','Device:C','100nF',FP_C,'C24497',(139.7,114.3,0),(126.0,137.0,90),{'1':'ESP_EN','2':'GND'})
-P('SW1','Switch:SW_Push','RST',FP_SW,'C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_RST','2':'GND'},note='Back side: hot air, before the through-hole parts')
+P('SW1','Switch:SW_Push','RST',FP_SW,'C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_EN','2':'GND'},note='Resets through EN, because the ESP32-C3 module has no RST pad. Back side: hot air, before the through-hole parts')
 P('SW2','Switch:SW_Push','FLASH',FP_SW,'C318884',(271.78,139.7,90),(124.5,145.5,0),{'1':'ESP_IO0','2':'GND'},note='Back side: hot air, before the through-hole parts')
 # ---------- external USB/serial board header ----------
 P('J3','Connector_Generic:Conn_01x07','USB-C MODULE','Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical','',(40.64,73.66,0),(146.0,147.0,90),
@@ -88,13 +92,18 @@ P('J5','Connector_Generic:Conn_01x04','EXP','Connector_PinHeader_2.54mm:PinHeade
 P('R18','Device:R','27k',FP_R,'C17943',(355.6,190.5,0),(114.0,116.0,0),{'1':'LDR','2':'ADC'})
 P('R19','Device:R','10k',FP_R,'C17902',(365.76,190.5,0),(114.0,118.5,0),{'1':'ADC','2':'GND'})
 
+# ---------- mounting holes ----------
+for i,(x,y) in enumerate([(76.2,58.42),(88.9,58.42),(101.6,58.42),(114.3,58.42)]):
+    P('H%d'%(i+1),'Mechanical:MountingHole','M3','MountingHole:MountingHole_3.2mm_M3','',(x,y,0),(0,0,0),{})
+
 POWER_NETS={'GND','+5V','+3V3','VBUS'}
 
 SCH_TEXT=[
  ('CH9102F USB-C module socket (module has its own auto-reset), fuse, diode',20.32,33.02,2.0,True),
  ('5 V bus and 3.3 V regulator (power LED fed from 5 V)',165.1,33.02,2.0,True),
  
- ('ESP-12F with boot straps',165.1,93.98,2.0,True),
+ ('ESP-12F (ESP8266) or ESPC3-12 (ESP32-C3, for Bluetooth), same footprint',165.1,93.98,2.0,True),
+ ('Mounting holes, 67.5 x 27 mm',71.12,48.26,2.0,True),
  ('Level shifter 3.3 V -> 5 V (LM339, Vref 1.65 V, 1k pull-ups)',280.0,55.88,2.0,True),
  ('Tile headers',375.92,86.36,2.0,True),
  ('RTC I2C pull-ups (tile has none)',340.36,215.9,2.0,True),
@@ -103,7 +112,7 @@ SCH_TEXT=[
  ('Tile current sensing (INA226, I2C address 0x40)',71.12,144.78,2.0,True),
  ('Notes',20.32,203.2,2.0,True),
  ('1. Tile IN: 1 TILE_5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 TILE_5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
- ('2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5.',20.32,215.9,1.5,False),
+ ('2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5. ESP32-C3: LOAD=GPIO2, DIN=GPIO5, CLK=GPIO3, SDA=GPIO18, SCL=GPIO19, 1-Wire=GPIO10, LDR=GPIO1, J5.3=GPIO4.',20.32,215.9,1.5,False),
  ('3. Power: 5 V from the external board (J3 pin 7) via 2 A polyfuse + SS34, or J4 5V IN (>= 2 A for full brightness). Tile: ~190 mA all on if its R1-R3 are 74k (calculated), ~1 A if they are ~10k or less.',20.32,220.98,1.5,False),
  ('4. J1/J2 are 2x3 male headers on the carrier top side; they plug into the tile\'s 2x3 female sockets (back side of the tile).',20.32,226.06,1.5,False),
  ('5. LM339 (DIP-14) is open-collector: output high = 1k pull-up to 5 V. Unused comparator: IN+ to GND, IN- to Vref, output open. ~1 us edges: fine for the 100 kHz SPI clock.',20.32,231.14,1.5,False),
@@ -113,5 +122,6 @@ SCH_TEXT=[
  ('8. SMD parts are on the top side (hot plate), except SW1, SW2 and D2 on the back (hot air). Through-hole, by hand afterwards: J1, J2, U4 on the top; J3, J4, J5 on the back. U4 LM339N without a socket (height clearance to the tile).',20.32,246.38,1.5,False),
  ('9. U3 DS18B20Z on GPIO2 (1-Wire, R9 4.7k pull-up also holds the GPIO2 boot strap high). On the top side, between the boards, so it reads warmer than the room: correct the offset in firmware. The ESP-12F blue LED (GPIO2) blinks during reads.',20.32,251.46,1.5,False),
  ('10. R20 carries the tile current only: ESP, regulator, LM339, R11-R13 and the power LED stay on +5V. Never tie TILE_5V to +5V: the tile joins J1.1 and J2.1, so either one would bypass R20.',20.32,256.54,1.5,False),
+ ('12. ESP8266: fit R10, leave out R21. ESP32-C3: fit R21, leave out R10. Never fit both.',20.32,266.7,1.5,False),
  ('11. INA226: 25 uA per bit across 0.1 ohm, +/-819 mA full scale. One LED at intensity 15 is about 0.9 mA average, so measure on minus off (see README).',20.32,261.62,1.5,False),
 ]

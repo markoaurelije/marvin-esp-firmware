@@ -15,5 +15,5 @@ for fp in b.GetFootprints():
     if fp.GetReference() not in BOTTOM: rt.SetLayer(pcbnew.F_SilkS); rt.SetTextSize(pcbnew.VECTOR2I_MM(0.8,0.8)); rt.SetTextThickness(pcbnew.FromMM(0.15))
 place_refs(b,(106.7,116.2,183.3,149.3),obst)
 for fp in b.GetFootprints():
-    if fp.GetReference() in BOTTOM: fp.Reference().SetVisible(False)
+    if fp.GetReference() in BOTTOM or fp.GetReference().startswith('H'): fp.Reference().SetVisible(False)
 b.Save(sys.argv[1])

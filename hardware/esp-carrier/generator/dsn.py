@@ -125,7 +125,10 @@ def dseg(px,py,x1,y1,x2,y2):
     return math.hypot(px-(x1+t*dx),py-(y1+t*dy))
 R=0.3; CL=0.3
 added=0
+sys.path.insert(0,'/g')
+from placement import PCB, HOLES, HOLE_KEEP
 def free(x,y,skip_pad=None):
+    if any(math.hypot(x-PCB[h][0],y-PCB[h][1])<HOLE_KEEP+R+0.05 for h in HOLES): return False   # screw heads
     if not all(outline.Contains(V(x+dx,y+dy)) for dx,dy in ((0.9,0),(-0.9,0),(0,0.9),(0,-0.9))): return False
     for (a,c,d,e) in obs_pads:
         if (a,c,d,e)==skip_pad: continue

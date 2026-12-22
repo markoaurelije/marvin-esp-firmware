@@ -2,14 +2,14 @@
   (version 20250114)
   (generator "eeschema")
   (generator_version "9.0")
-  (uuid "200bdeec-77ad-423f-ba59-38bc97a3b935")
+  (uuid "15386b3a-4c3b-4d91-a115-c619762bee46")
   (paper "A3")
   (title_block
     (title "MarVin2 ESP Carrier")
     (date "2026-12-22")
-    (rev "1.6")
+    (rev "1.7")
     (company "MarVin2")
-    (comment 1 "ESP-12F carrier that plugs into the MarVin2 LED tile IN/OUT headers (sandwich)")
+    (comment 1 "ESP8266 or ESP32-C3 carrier, plugs into the MarVin2 LED tile (sandwich)")
     (comment 2 "Tile: bridge J_RTC to SDA so OUT.4 carries RTC SDA. Fab: JLCPCB 2-layer 1.6 mm"))
   (lib_symbols
     (symbol "Device:Polyfuse"
@@ -2685,6 +2685,62 @@
               (font
                 (size 1.27 1.27))))))
       (embedded_fonts no))
+    (symbol "Mechanical:MountingHole"
+      (pin_names
+        (offset 1.016))
+      (exclude_from_sim no)
+      (in_bom no)
+      (on_board yes)
+      (property "Reference" "H"
+        (at 0 5.08 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "MountingHole"
+        (at 0 3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (hide yes)))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (hide yes)))
+      (property "Description" "Mounting Hole without connection"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (hide yes)))
+      (property "ki_keywords" "mounting hole"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (hide yes)))
+      (property "ki_fp_filters" "MountingHole*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (hide yes)))
+      (symbol "MountingHole_0_1"
+        (circle
+          (center 0 0)
+          (radius 1.27)
+          (stroke
+            (width 1.27)
+            (type default))
+          (fill
+            (type none))))
+      (embedded_fonts no))
     (symbol "power:PWR_FLAG"
       (power)
       (pin_numbers
@@ -2765,7 +2821,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "1f46cdd1-ddd9-47d8-8796-a9a570525739")
+    (uuid "cefd5aa7-fbe4-4f0b-9a76-d2cb112d08c1")
     (property "Reference" "F1"
       (at 128.27 39.38 270)
       (effects
@@ -2797,12 +2853,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "d32d4f11-64fb-44d7-a8af-e2c6d496738b"))
+      (uuid "26b9196f-d475-4a3f-a71e-927218862bd5"))
     (pin "2"
-      (uuid "5b9bdc43-a7de-428a-b2bb-fc1ad17280dc"))
+      (uuid "44e2385f-c4f9-413a-9662-14836f2cab97"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "F1")
           (unit 1)))))
   (wire
@@ -2812,7 +2868,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "1373d9fa-8169-46c4-9f0f-ca02a9ca2a66"))
+    (uuid "82b23b9c-e604-43a0-8348-2e9e7d46c96e"))
   (label "EXT_5V"
     (at 125.73 45.72 180)
     (fields_autoplaced yes)
@@ -2820,7 +2876,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "7d72bb62-d29b-4bb2-8ed4-d01360c23e20"))
+    (uuid "9928b8e2-9878-4197-9013-4a0074a7e8ac"))
   (wire
     (pts
       (xy 135.89 45.72)
@@ -2828,7 +2884,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "2263600d-40f8-447e-ad90-f163635209aa"))
+    (uuid "0569fa65-92aa-483e-a2ef-0490c802205f"))
   (label "VBUS_F"
     (at 138.43 45.72 0)
     (fields_autoplaced yes)
@@ -2836,7 +2892,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "555c0dbe-4f58-40a7-975c-b40213af64ee"))
+    (uuid "77f193e7-1afd-46f3-9f4d-eb78a01a480a"))
   (symbol
     (lib_id "Device:D_Schottky")
     (at 162.56 45.72 180)
@@ -2845,7 +2901,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "9115ffff-1968-42b5-8638-011dd784ac54")
+    (uuid "1a9ed644-e675-4ed7-8585-f1d53f2c4104")
     (property "Reference" "D1"
       (at 158.75 39.38 0)
       (effects
@@ -2877,12 +2933,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "c2c04cc3-84c7-4dc9-a089-c279a1b27219"))
+      (uuid "e8e4f70e-4c7b-436e-b845-fea935bc4f20"))
     (pin "2"
-      (uuid "2cda8745-6d90-4d96-9190-cccca212641b"))
+      (uuid "28f9bf0a-8a6a-4259-8f24-cc1935b1a96d"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "D1")
           (unit 1)))))
   (wire
@@ -2892,7 +2948,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "e5b82167-6ffd-42ef-9c0b-38faca55ec6b"))
+    (uuid "2373f8fd-ba3a-43d9-8bb2-1448d0f5623e"))
   (symbol
     (lib_id "power:+5V")
     (at 168.91 45.72 270)
@@ -2901,7 +2957,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "f7205197-5ca6-423f-8897-1e901e4a2f7f")
+    (uuid "44048a3c-0f67-4f71-b1c0-b152a50c01f6")
     (property "Reference" "#PWR01"
       (at 168.91 45.72 0)
       (effects
@@ -2926,10 +2982,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "0e714c73-1a22-44e5-81cf-411b3d600c01"))
+      (uuid "92aa135d-fba7-48ea-bbf9-2b8cda59ef67"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR01")
           (unit 1)))))
   (wire
@@ -2939,7 +2995,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "b748708c-acf2-400a-986a-ccc0e9b9df76"))
+    (uuid "5d5720a9-d2db-4ac5-8985-190dc1eb022a"))
   (label "VBUS_F"
     (at 156.21 45.72 180)
     (fields_autoplaced yes)
@@ -2947,7 +3003,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "7480c8ac-14cb-4526-8f94-99e45342c430"))
+    (uuid "187de13e-004a-40cb-af3f-f35b742fa60c"))
   (symbol
     (lib_id "Connector_Generic:Conn_01x02")
     (at 132.08 66.04 0)
@@ -2956,7 +3012,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "cbfdc2cd-d0f2-46a2-9a22-817899b90667")
+    (uuid "22673344-be4c-4878-8c34-756074139c2b")
     (property "Reference" "J4"
       (at 135.08 64.77 0)
       (effects
@@ -2994,12 +3050,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "47d16c3a-4153-4b8a-aa28-4ff6fcf37e52"))
+      (uuid "0cbab813-7f2f-4753-b35a-b41473e690ce"))
     (pin "2"
-      (uuid "aa513ade-d45c-47dc-9608-911bc95b90da"))
+      (uuid "f8841761-059a-41a8-9a06-d72bda6e1edd"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "J4")
           (unit 1)))))
   (wire
@@ -3009,7 +3065,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "f18bd428-4f16-4512-ab66-80f0cd8b1538"))
+    (uuid "6b6c6771-79fa-441e-b138-9017d4f996bc"))
   (wire
     (pts
       (xy 124.46 66.04)
@@ -3017,7 +3073,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "1d3d519a-85f5-4b12-8002-36a0816916f5"))
+    (uuid "080288ca-0eaa-4b81-8933-8fa9f7387440"))
   (symbol
     (lib_id "power:+5V")
     (at 124.46 63.5 0)
@@ -3026,7 +3082,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "b6814767-1993-45e1-adbb-19ff2c4d0a09")
+    (uuid "52074a46-0f6e-413c-ba47-2e1ff8067789")
     (property "Reference" "#PWR02"
       (at 124.46 63.5 0)
       (effects
@@ -3051,10 +3107,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "33dcc923-b80b-4789-8c68-ce9c457d6208"))
+      (uuid "39008421-1e53-4587-ba3d-8f32689d8de2"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR02")
           (unit 1)))))
   (wire
@@ -3064,7 +3120,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "b75ee886-acb1-4e00-ba54-a1aabcc66567"))
+    (uuid "5a2aee3e-ef9f-4761-a4df-8184518a242c"))
   (wire
     (pts
       (xy 124.46 68.58)
@@ -3072,7 +3128,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "af3b8de7-5f9b-4908-8d99-3aafd2ab9042"))
+    (uuid "3ec7ce57-23e2-45e2-b344-bdb3578119a4"))
   (symbol
     (lib_id "power:GND")
     (at 124.46 71.12 0)
@@ -3081,7 +3137,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "dfc22db2-dcdd-4ef6-96e7-81f18fe464fa")
+    (uuid "84e50dd7-ea9a-42b9-9e57-fab8a0ab1aae")
     (property "Reference" "#PWR03"
       (at 124.46 71.12 0)
       (effects
@@ -3106,10 +3162,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "fa4acdfc-3033-44d3-ae6c-8e91491a856f"))
+      (uuid "88f2b4c3-f34b-4298-963e-bfad5d4aca9a"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR03")
           (unit 1)))))
   (symbol
@@ -3120,7 +3176,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "1685df99-7f70-4eb9-9671-270a1e6242fd")
+    (uuid "4beb1fb8-0fe6-4a4c-815c-2c40720d053a")
     (property "Reference" "C1"
       (at 183.34 49.53 0)
       (effects
@@ -3152,12 +3208,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "9115adab-7b8b-4e9e-b927-4a1c94134e32"))
+      (uuid "8487d839-793f-4619-ac03-039dcfa5f64a"))
     (pin "2"
-      (uuid "da29b3b4-07d6-47b7-a534-5eba583894c7"))
+      (uuid "94aaf0f1-e67c-46ba-a492-969c18effde9"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C1")
           (unit 1)))))
   (wire
@@ -3167,7 +3223,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "f91ec03a-c048-43d2-83d7-c7fed49e302e"))
+    (uuid "99b730d4-8398-4379-bf88-680dc8fc59ae"))
   (symbol
     (lib_id "power:+5V")
     (at 180.34 44.45 0)
@@ -3176,7 +3232,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "5aa0dd1b-e562-41c9-8074-d50061ef5655")
+    (uuid "1889dabb-4b3b-4355-8b08-6b87f8f982ef")
     (property "Reference" "#PWR04"
       (at 180.34 44.45 0)
       (effects
@@ -3201,10 +3257,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "70a0f7ae-2041-401b-b4ec-35367f424c3e"))
+      (uuid "0b53a048-ef5a-4759-912a-4841a6b3c748"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR04")
           (unit 1)))))
   (wire
@@ -3214,7 +3270,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "b3d714eb-aac3-4451-818e-cbbe1e108301"))
+    (uuid "d0474b88-511c-43a9-af4c-a0c503bbc14c"))
   (symbol
     (lib_id "power:GND")
     (at 180.34 57.15 0)
@@ -3223,7 +3279,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "56ee6477-f030-4b84-bc09-83b3335ffd57")
+    (uuid "5966f7e9-5d1c-495c-b858-9d5a19b720ec")
     (property "Reference" "#PWR05"
       (at 180.34 57.15 0)
       (effects
@@ -3248,10 +3304,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "9152d4f6-013e-4833-8a21-3f1800de8d2c"))
+      (uuid "5c5d5622-4964-4de9-b4ef-05faf531c541"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR05")
           (unit 1)))))
   (symbol
@@ -3262,7 +3318,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c8ce2206-3179-4699-ac77-720a1f463355")
+    (uuid "d7388a27-5e45-4c4e-aaeb-f1a8daf16a2c")
     (property "Reference" "C2"
       (at 193.5 49.53 0)
       (effects
@@ -3294,12 +3350,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "7d5a43f7-3e7c-4e07-ad94-b095949c7a69"))
+      (uuid "954500c2-e7f6-4426-8815-eb512583f778"))
     (pin "2"
-      (uuid "c8802bf9-9174-47ec-b93e-f6cd4eed3977"))
+      (uuid "c6c3c713-259d-45eb-b571-dd087cdc84dd"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C2")
           (unit 1)))))
   (wire
@@ -3309,7 +3365,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "0e3811dc-c446-4507-b850-1b855dc0c793"))
+    (uuid "0ea668ca-cea5-4152-95e8-b3ccb6b72f92"))
   (symbol
     (lib_id "power:+5V")
     (at 190.5 44.45 0)
@@ -3318,7 +3374,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "54864b6d-5168-4486-a8e1-02ce70d85803")
+    (uuid "2cb46c4b-a37b-464f-8d10-877b4fb2f9f9")
     (property "Reference" "#PWR06"
       (at 190.5 44.45 0)
       (effects
@@ -3343,10 +3399,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "a40fa97e-7492-4ff4-9b8d-0ea7c7cc2a73"))
+      (uuid "3fced975-bbf8-4657-9a1b-907e84cf11da"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR06")
           (unit 1)))))
   (wire
@@ -3356,7 +3412,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "275323ab-8b98-4785-96a8-a258aa4af00b"))
+    (uuid "74265278-b1e0-43e3-833e-7fb200b7984e"))
   (symbol
     (lib_id "power:GND")
     (at 190.5 57.15 0)
@@ -3365,7 +3421,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "9da8f4d9-efda-4a20-820c-947cf52e0702")
+    (uuid "7d875ac3-a137-496f-9377-ea27713db409")
     (property "Reference" "#PWR07"
       (at 190.5 57.15 0)
       (effects
@@ -3390,10 +3446,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "e5a6aed8-4349-44d5-a0bd-fd060f5722db"))
+      (uuid "6622a2c6-2166-4dd3-bb7e-1cce890d0d22"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR07")
           (unit 1)))))
   (symbol
@@ -3404,7 +3460,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "1ba46089-4357-47be-87a7-5656113278dd")
+    (uuid "3df41a77-fc8a-45ad-9a51-425039f60d63")
     (property "Reference" "U2"
       (at 203.2 39.38 0)
       (effects
@@ -3436,14 +3492,14 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "3"
-      (uuid "4bc5c113-0b79-4572-a09f-bc05e8569384"))
+      (uuid "4c377f02-1ff3-4b75-9f92-7705999457cb"))
     (pin "1"
-      (uuid "6b270d2e-1cad-4b28-aa95-51f975be7d70"))
+      (uuid "2457d2b9-69d7-40d1-b91a-677ec9d946e2"))
     (pin "2"
-      (uuid "d2457e32-27a0-4bee-858d-ede179899712"))
+      (uuid "c47d08db-2111-41c0-bb28-747e34da73fd"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U2")
           (unit 1)))))
   (wire
@@ -3453,7 +3509,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "7aea62db-4685-44aa-8b43-4512438d4feb"))
+    (uuid "9cfaa8b9-6e74-451c-8b06-7298365c67f1"))
   (symbol
     (lib_id "power:+5V")
     (at 200.66 45.72 90)
@@ -3462,7 +3518,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "d5461f78-096e-4d4b-9bb5-b0482c9e678b")
+    (uuid "7e6e6a0b-5035-4347-9d1a-1f70db7b8234")
     (property "Reference" "#PWR08"
       (at 200.66 45.72 0)
       (effects
@@ -3487,10 +3543,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "7fd90bfd-4876-445f-9ee5-eaa68b6e5f1d"))
+      (uuid "6f58294c-8809-4a90-8071-4db154a105d6"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR08")
           (unit 1)))))
   (wire
@@ -3500,7 +3556,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "30f8731a-5d39-4fa3-802d-e411273e5d5d"))
+    (uuid "6ff8d1dd-9554-48ef-8abe-c5f2375c9679"))
   (symbol
     (lib_id "power:GND")
     (at 210.82 55.88 0)
@@ -3509,7 +3565,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "839754e9-647f-43c1-9bb3-f4a15533de1f")
+    (uuid "cfcd9bb7-4b74-48a5-b8be-ab3b2e7fdaa6")
     (property "Reference" "#PWR09"
       (at 210.82 55.88 0)
       (effects
@@ -3534,10 +3590,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "fb7fe174-78f4-478d-8f48-4248f8f7c34d"))
+      (uuid "84550eeb-b6b6-4f1a-8d8b-d18af822cc43"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR09")
           (unit 1)))))
   (wire
@@ -3547,7 +3603,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "2c065af5-6d1e-4c11-8ca3-4d5aab27fc87"))
+    (uuid "be822679-a289-470d-a880-8050ab7f5138"))
   (symbol
     (lib_id "power:+3V3")
     (at 220.98 45.72 270)
@@ -3556,7 +3612,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "ced5a3a8-59af-45bf-b3a2-f7e2fe36f51a")
+    (uuid "18a2b868-3d9f-43f9-83f8-f1c8ee115679")
     (property "Reference" "#PWR10"
       (at 220.98 45.72 0)
       (effects
@@ -3581,10 +3637,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "f2cfdb81-6faa-4c76-a42d-c325abd1da95"))
+      (uuid "90d78b7f-a8d2-49ee-9665-e51d9520265b"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR10")
           (unit 1)))))
   (symbol
@@ -3595,7 +3651,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "05fb15ca-8b03-4b3f-9991-c8c635436095")
+    (uuid "324385b2-afd9-4294-96e0-ec33a59724be")
     (property "Reference" "C3"
       (at 226.52 49.53 0)
       (effects
@@ -3627,12 +3683,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "553230a1-18cb-4f39-819d-fa6c9795f40e"))
+      (uuid "07c9a72f-e978-497b-a6d4-5b1faf9996d2"))
     (pin "2"
-      (uuid "b7a0ad76-76d1-4ced-84fd-c9db048824db"))
+      (uuid "ecaa05fb-5beb-447e-9054-4f48e08ba2d8"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C3")
           (unit 1)))))
   (wire
@@ -3642,7 +3698,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "52e619f4-b900-4a27-9e45-a2dd33e03c83"))
+    (uuid "f5e58b8c-73f0-4b41-ac1f-29a5bece2a23"))
   (symbol
     (lib_id "power:+3V3")
     (at 223.52 44.45 0)
@@ -3651,7 +3707,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "8e9ab2e8-b62b-4877-846d-0b2ad4d00dd2")
+    (uuid "04eaea6d-1925-4a86-bff3-19df4cd19dcf")
     (property "Reference" "#PWR11"
       (at 223.52 44.45 0)
       (effects
@@ -3676,10 +3732,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "701f8981-5587-4396-8e75-0613b9849b11"))
+      (uuid "ec653c67-a165-473b-8bf4-d55e282c2ce9"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR11")
           (unit 1)))))
   (wire
@@ -3689,7 +3745,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "fb9deb56-9982-4b5a-8e28-e6782cf068eb"))
+    (uuid "c4086a4c-14ac-4c57-8e25-ccf7c14fea9a"))
   (symbol
     (lib_id "power:GND")
     (at 223.52 57.15 0)
@@ -3698,7 +3754,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "0d62d485-abc3-440a-85e1-171937c4d17a")
+    (uuid "b79442d9-2015-46cd-bd57-b3ba2ab54ad7")
     (property "Reference" "#PWR12"
       (at 223.52 57.15 0)
       (effects
@@ -3723,10 +3779,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "2a60869f-66f5-40d6-a1e8-c8b30d321d58"))
+      (uuid "0449368b-7397-4c3d-84f5-a40220285ad6"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR12")
           (unit 1)))))
   (symbol
@@ -3737,7 +3793,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "6e8d5916-9eb8-40a3-8cd1-b5972b34bc8d")
+    (uuid "69a29dee-3497-4306-9670-3f1c9a163a3a")
     (property "Reference" "C4"
       (at 236.68 49.53 0)
       (effects
@@ -3769,12 +3825,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "56ad7218-ea66-4201-adf4-dc84080f6c1b"))
+      (uuid "1d8a329b-bf14-444b-8206-9403fd4fdead"))
     (pin "2"
-      (uuid "f420a96e-31eb-4b04-aeb9-d1c0ebd9e13a"))
+      (uuid "db41b871-bea4-489f-b4c5-3746dd5580aa"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C4")
           (unit 1)))))
   (wire
@@ -3784,7 +3840,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "412bb25f-8680-4582-8c1e-fca33e27553d"))
+    (uuid "f1f1fddb-d3c5-48e9-92fb-a23ed1f0107f"))
   (symbol
     (lib_id "power:+3V3")
     (at 233.68 44.45 0)
@@ -3793,7 +3849,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c31e2f30-5210-4bbd-b037-ec62a4643943")
+    (uuid "a88a64f0-566b-4eab-84cf-f8a26a3efa45")
     (property "Reference" "#PWR13"
       (at 233.68 44.45 0)
       (effects
@@ -3818,10 +3874,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "af0b1ec6-65d5-48a5-872f-fbeab65f39f5"))
+      (uuid "a96ad53f-cf6c-4451-b6b0-5085cf02ba0a"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR13")
           (unit 1)))))
   (wire
@@ -3831,7 +3887,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "d6d62272-2c4f-4ad8-aba4-3669ac3f8801"))
+    (uuid "17e55e66-9e6a-47f1-b4db-c8133caf3933"))
   (symbol
     (lib_id "power:GND")
     (at 233.68 57.15 0)
@@ -3840,7 +3896,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "d3f40907-f823-431c-b912-4bce6db6483b")
+    (uuid "27d0133e-143b-408d-bbc2-85dd6f00783d")
     (property "Reference" "#PWR14"
       (at 233.68 57.15 0)
       (effects
@@ -3865,10 +3921,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "03db38a2-3231-47a4-90bd-d6a1fccac2c1"))
+      (uuid "c822edbe-2238-4429-9026-aed60537f483"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR14")
           (unit 1)))))
   (symbol
@@ -3879,7 +3935,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "ba54f074-dfbe-4bec-8acb-e7eb0d6faa86")
+    (uuid "8dbe8469-c458-4035-a827-dfa26427c391")
     (property "Reference" "R3"
       (at 257 41.91 0)
       (effects
@@ -3911,12 +3967,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "7d734ebb-b761-4614-98b0-b28f1488c116"))
+      (uuid "8ce2d5d0-4e3c-4b8b-a983-55bc2e06e827"))
     (pin "2"
-      (uuid "05cc3699-6d60-46e8-bb8b-aeef333119bc"))
+      (uuid "2aebe222-2344-4aa3-9ffc-8888f58abde2"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R3")
           (unit 1)))))
   (wire
@@ -3926,7 +3982,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "fc20f9e2-4c10-4947-9802-92bbf790ddc5"))
+    (uuid "5e2fd391-596b-44d1-a307-699a624ca386"))
   (symbol
     (lib_id "power:+5V")
     (at 254 36.83 0)
@@ -3935,7 +3991,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "1bb86e2b-2ce0-4535-a35b-e064f21b1c31")
+    (uuid "8894a241-e5ce-4c11-9af0-550522a14d29")
     (property "Reference" "#PWR15"
       (at 254 36.83 0)
       (effects
@@ -3960,10 +4016,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "82c012b4-3a1f-48f1-8d58-4027b8e363b3"))
+      (uuid "d138d8f5-eb45-4d12-a24e-4dad73c20cc5"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR15")
           (unit 1)))))
   (wire
@@ -3973,7 +4029,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "97c1cf4d-c890-4100-adca-48b253c963dd"))
+    (uuid "2177ddb6-80d2-4e28-bea2-2bfc30c46ee4"))
   (label "LED_PWR"
     (at 254 49.53 270)
     (fields_autoplaced yes)
@@ -3981,7 +4037,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "20487d6d-032a-45e9-86fb-d4edb44f0cbf"))
+    (uuid "1781d769-a46f-4bc0-8c77-95b4b843b438"))
   (symbol
     (lib_id "Device:LED")
     (at 254 78.74 90)
@@ -3990,7 +4046,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "dc104ae4-f16c-4431-ba09-28e2fc97a5ec")
+    (uuid "38fe7eac-6621-4b3c-818a-a95097bbac17")
     (property "Reference" "D2"
       (at 257 77.47 270)
       (effects
@@ -4028,12 +4084,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "3f416da7-5b5e-4037-89f9-b292c034fde4"))
+      (uuid "3aaea394-e977-425e-ad83-48586d04711c"))
     (pin "2"
-      (uuid "3bc23968-547a-4f70-b1d3-01112966b62e"))
+      (uuid "39436e3a-5236-4b88-b4bb-bff483a95bd8"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "D2")
           (unit 1)))))
   (wire
@@ -4043,7 +4099,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "edab5618-722f-4840-a91e-3d0edaff1758"))
+    (uuid "8ebb7d9f-266f-4d64-ba45-a1ad038b8330"))
   (symbol
     (lib_id "power:GND")
     (at 254 85.09 0)
@@ -4052,7 +4108,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "4e034d47-86ff-446c-8e9b-21de0ac90947")
+    (uuid "db1e87c1-f1d5-4eb9-b632-aa387871bbea")
     (property "Reference" "#PWR16"
       (at 254 85.09 0)
       (effects
@@ -4077,10 +4133,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "13b20298-23d6-4ea9-bcee-be2ac1f57b01"))
+      (uuid "c75ff95a-fb81-4334-9281-eb91b32e9d49"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR16")
           (unit 1)))))
   (wire
@@ -4090,7 +4146,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "419ade2c-d7a1-4702-93d8-8bbb8d168973"))
+    (uuid "aff24f7e-399b-4367-bb6c-f56e0409ca0d"))
   (label "LED_PWR"
     (at 254 72.39 90)
     (fields_autoplaced yes)
@@ -4098,7 +4154,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "b4de955c-66ce-469a-85e7-424757ee27ab"))
+    (uuid "15c72219-7286-4e55-93a0-fe9316833391"))
   (symbol
     (lib_id "RF_Module:ESP-12F")
     (at 205.74 142.24 0)
@@ -4107,15 +4163,15 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "893945a0-6266-4683-8f7a-a466fdfdd987")
+    (uuid "ed6c47c4-1744-411a-bdb7-106a27ece935")
     (property "Reference" "U1"
       (at 193.04 120.42 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "ESP-12F"
-      (at 193.04 163.52 0)
+    (property "Value" "ESP-12F or ESPC3-12"
+      (at 193.04 168.52 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4139,52 +4195,52 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "41d29bb0-d969-4a0e-90ea-012a7cd9b1b0"))
+      (uuid "d15b242c-3868-4043-8fd7-e6fc6ebfca34"))
     (pin "3"
-      (uuid "2b064938-f103-47c6-bda0-a5c975155e91"))
+      (uuid "eeca588a-d0ff-4958-80f8-e39d5784b34f"))
     (pin "2"
-      (uuid "8023e0a8-f55b-4b46-91cc-4060e214b562"))
+      (uuid "1ca97292-60de-4479-8f9d-10fb87dea2ff"))
     (pin "9"
-      (uuid "6af0db29-3cbd-4612-9e3c-e4d8ef9f54e7"))
+      (uuid "edf05722-1b69-48e6-a5e1-b89593f8f1af"))
     (pin "10"
-      (uuid "006420a5-dbf5-45c3-a69a-7f4a7e2397fe"))
+      (uuid "b0944e61-a10a-40e4-b4c5-a53ae22797bd"))
     (pin "11"
-      (uuid "d98e204b-8d08-4444-8fd9-ab88acb9340b"))
+      (uuid "9cbc4c6e-c4a6-4daf-bdef-afaa4c0d8ac8"))
     (pin "12"
-      (uuid "7639b470-f8db-49a7-a49b-b79406f0c6d9"))
+      (uuid "32a28f0d-fefd-4446-ba7b-ca543331d098"))
     (pin "13"
-      (uuid "85fb3193-424e-49b8-80f9-f2a3a00dd01f"))
+      (uuid "7c0badf5-e94c-4927-843e-5314b9334230"))
     (pin "14"
-      (uuid "008794b1-f14b-4c18-8ada-788e26714c2f"))
+      (uuid "eb2d9388-cf96-4f2c-9ce1-a160ac753a0b"))
     (pin "8"
-      (uuid "d37eb513-3e50-4dea-8eaa-0301c75bf1f9"))
+      (uuid "9177e478-0f53-4e09-9f6a-546cd757722b"))
     (pin "15"
-      (uuid "6a7d940c-b31d-480a-aef6-8cef7a2a538e"))
+      (uuid "095c7b36-c455-42e7-87df-e4af6ee0cf50"))
     (pin "18"
-      (uuid "3895c149-939d-466d-8ec1-710f65a37bd2"))
+      (uuid "8bc58cf8-aff8-4e5e-8542-5fa87fff3353"))
     (pin "22"
-      (uuid "29a5a172-a98a-40e7-892e-c4592c8fe09b"))
+      (uuid "beee8d45-75af-4b52-9f06-3a1c2f811d62"))
     (pin "17"
-      (uuid "86883e67-0b38-4b63-adcc-573113194700"))
+      (uuid "2a330402-88a8-4d77-b57e-c4b3fa166680"))
     (pin "21"
-      (uuid "68b4fd9b-83a5-4508-b47e-ceab1534eba0"))
+      (uuid "7106acec-ab6c-4628-bc51-fea5f385fdf4"))
     (pin "19"
-      (uuid "e1aaa853-7927-45e3-b735-798a6a244638"))
+      (uuid "1931f4de-9764-4bc4-9c37-ada3b59c0da8"))
     (pin "20"
-      (uuid "749ddb9c-7f33-4c98-bd38-70851da11850"))
+      (uuid "0e21e0c5-903f-4c63-ba25-12e6e6b8c6a3"))
     (pin "6"
-      (uuid "f7520ec4-92cb-4510-8c26-4396cf8b4d3d"))
+      (uuid "50e37dd9-bbd2-42ec-ac2b-6ff326655034"))
     (pin "7"
-      (uuid "011a37ca-b8bf-4107-8015-803177f76b9d"))
+      (uuid "c395006a-c373-431a-a3f5-2cb98f55c49a"))
     (pin "5"
-      (uuid "99541e0d-bf74-4cac-91fe-02b55d253662"))
+      (uuid "00a5b6cd-9029-4b7c-ac7e-3de53aa675fa"))
     (pin "16"
-      (uuid "c73a7108-7c26-4583-a007-53ffeb909082"))
+      (uuid "d8968af3-cc84-4298-9954-191cf3bc136e"))
     (pin "4"
-      (uuid "e37a8146-dd5c-4d2a-b408-2a5c80e21d5d"))
+      (uuid "2ac6abd0-0672-4d17-9233-e4cdb5ad1ff6"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U1")
           (unit 1)))))
   (wire
@@ -4194,7 +4250,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "bdc14324-c30f-4c8b-bf78-f491e1ce3d98"))
+    (uuid "caf28d6a-d17a-4b89-b727-0cbd5259f038"))
   (label "ESP_RST"
     (at 187.96 127 180)
     (fields_autoplaced yes)
@@ -4202,7 +4258,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "9589c56c-eb38-4fa2-b22b-ff13c1de908e"))
+    (uuid "c2fce4f5-3636-4ca2-837b-20e24b71c66a"))
   (wire
     (pts
       (xy 190.5 132.08)
@@ -4210,7 +4266,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "3d501514-18e5-4e8e-8418-08b6d9e7cf58"))
+    (uuid "2bc44bf1-bfd8-4532-86bb-ae9ec1f551d1"))
   (label "ESP_EN"
     (at 187.96 132.08 180)
     (fields_autoplaced yes)
@@ -4218,7 +4274,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "3f047d82-995b-4891-81f8-6614c6391fed"))
+    (uuid "af6431d6-c58d-4bdd-940d-a8a7dc604aaa"))
   (wire
     (pts
       (xy 190.5 137.16)
@@ -4226,7 +4282,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "492283b5-7f1d-4817-923f-eea79416e00d"))
+    (uuid "2a59ffa5-d3c2-437e-94c1-8efbae8ce31c"))
   (label "ADC"
     (at 187.96 137.16 180)
     (fields_autoplaced yes)
@@ -4234,25 +4290,25 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "b37540a7-b0bc-4a07-815d-3f6bc2eef38c"))
+    (uuid "79042145-82a0-43f0-986f-014e0e098a43"))
   (no_connect
     (at 190.5 142.24)
-    (uuid "cc9355fd-d2a5-46f6-bb63-e7e4c330f238"))
+    (uuid "9af70b94-4e13-42b2-9f27-07f78798eb1a"))
   (no_connect
     (at 190.5 144.78)
-    (uuid "6f29057d-6b84-4015-9d5a-7c219b95acb1"))
+    (uuid "3210f530-cf60-4a35-ba51-16ae6e1e194a"))
   (no_connect
     (at 190.5 147.32)
-    (uuid "a2f3fece-9fa0-4aa9-ab46-e673f5698297"))
+    (uuid "0f853e49-2146-433f-9b3f-ada8e3a07d0a"))
   (no_connect
     (at 190.5 149.86)
-    (uuid "320c3e59-3041-451c-a579-580c9f2bd673"))
+    (uuid "f137a820-4689-4b3f-8adb-2acfcae22e58"))
   (no_connect
     (at 190.5 152.4)
-    (uuid "3e4e6d0e-73da-48f3-af90-8a957d12caf0"))
+    (uuid "dd269944-55a4-4a55-aa0d-51251c4d5a32"))
   (no_connect
     (at 190.5 154.94)
-    (uuid "1d4b4f48-6fe4-4eec-b784-93caea509d62"))
+    (uuid "bd2ad6d9-3055-4eee-9ecc-e52f1a53b002"))
   (wire
     (pts
       (xy 205.74 121.92)
@@ -4260,7 +4316,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "326fcd55-d576-4e3f-90cf-6cb2637599b1"))
+    (uuid "10eb603e-06e6-4b92-8f42-24edbf3a43b0"))
   (symbol
     (lib_id "power:+3V3")
     (at 205.74 119.38 0)
@@ -4269,7 +4325,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "4241e0f4-8702-4738-86e9-4b464a6b327f")
+    (uuid "900d8cf9-266e-4b07-9aaf-90945ed9be7c")
     (property "Reference" "#PWR17"
       (at 205.74 119.38 0)
       (effects
@@ -4294,10 +4350,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "205468ff-bf55-4b13-90b7-b2a80cdd0211"))
+      (uuid "1339947d-abf3-4743-b3c1-66acb3636b34"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR17")
           (unit 1)))))
   (wire
@@ -4307,7 +4363,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "d9dd067b-ca1b-429a-8496-1c2b8ffa4667"))
+    (uuid "8706ff93-677d-45f9-9413-aaf41af3c8e1"))
   (symbol
     (lib_id "power:GND")
     (at 205.74 162.56 0)
@@ -4316,7 +4372,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "4713a67f-e263-4f62-9ff0-7c3d6b6ac384")
+    (uuid "44c38983-8799-445d-9f7b-12fdf9737183")
     (property "Reference" "#PWR18"
       (at 205.74 162.56 0)
       (effects
@@ -4341,10 +4397,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "aff4e2dc-5b2d-4c2f-bff5-d46edb6995c2"))
+      (uuid "696975a0-5440-40d1-ab41-0e3224e10b6b"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR18")
           (unit 1)))))
   (wire
@@ -4354,7 +4410,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "0614f497-07c6-4e0c-94d2-d5173361b508"))
+    (uuid "6e03daee-dedb-45a4-882e-05aa8b077e21"))
   (label "ESP_IO0"
     (at 223.52 127 0)
     (fields_autoplaced yes)
@@ -4362,7 +4418,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "9bbaf32b-9921-4568-8f97-ab92e4fee48d"))
+    (uuid "1d5a10e1-4489-4622-b698-23eaceeb9807"))
   (wire
     (pts
       (xy 220.98 129.54)
@@ -4370,7 +4426,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "4f61d858-7495-4462-b7a6-3864e308b930"))
+    (uuid "4010542b-369d-4cae-991a-5289cfc96514"))
   (label "ESP_TXD"
     (at 223.52 129.54 0)
     (fields_autoplaced yes)
@@ -4378,7 +4434,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "49da1ae2-406d-405a-a736-7a1a05d5c2b1"))
+    (uuid "27f75b68-df81-4c6d-a541-6775f336ea7d"))
   (wire
     (pts
       (xy 220.98 132.08)
@@ -4386,7 +4442,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "6918f837-3833-4cfb-a480-2f93a97f93d5"))
+    (uuid "369d25ab-2de7-4f49-bbc0-972fbeec72b2"))
   (label "ESP_IO2"
     (at 223.52 132.08 0)
     (fields_autoplaced yes)
@@ -4394,7 +4450,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "e11bfc49-ce3c-4784-9b20-db48e0f92449"))
+    (uuid "5f98650f-18fe-4902-be01-807e76853673"))
   (wire
     (pts
       (xy 220.98 134.62)
@@ -4402,7 +4458,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "511c80a4-2898-494f-968b-84a4d09016f8"))
+    (uuid "20e16103-4755-4df8-bd87-2617de87b2cb"))
   (label "ESP_RXD"
     (at 223.52 134.62 0)
     (fields_autoplaced yes)
@@ -4410,7 +4466,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "394af93f-c2f8-4dad-836b-2b33e8bea120"))
+    (uuid "e180bac1-0e3d-456a-95c8-921e74ec38f0"))
   (wire
     (pts
       (xy 220.98 137.16)
@@ -4418,7 +4474,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "13e0b00a-acd6-4e86-afec-6f920728433c"))
+    (uuid "8761d0db-c683-4836-889f-0d01909813c5"))
   (label "SDA"
     (at 223.52 137.16 0)
     (fields_autoplaced yes)
@@ -4426,7 +4482,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "49fdfe0c-e30a-4f13-a345-ebb18cddd3ed"))
+    (uuid "db0128e1-4306-4b1e-bfc7-4d0219154c69"))
   (wire
     (pts
       (xy 220.98 139.7)
@@ -4434,7 +4490,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "bca43f98-fc0d-4230-87aa-830e77305453"))
+    (uuid "3b8adcda-08d0-4f14-939f-64cff1d157f2"))
   (label "SCL"
     (at 223.52 139.7 0)
     (fields_autoplaced yes)
@@ -4442,7 +4498,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "e2ecde90-63d8-48d5-8151-ce91157ee885"))
+    (uuid "037fcd98-31b4-4802-a33f-4c8bbfe57618"))
   (wire
     (pts
       (xy 220.98 142.24)
@@ -4450,7 +4506,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "3767585e-ca3b-414d-8f7c-c1b872fdcd5b"))
+    (uuid "72e568d2-bb04-441d-9e4b-96e1eb9e4026"))
   (label "IO12"
     (at 223.52 142.24 0)
     (fields_autoplaced yes)
@@ -4458,7 +4514,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "efeec591-4122-460e-9ede-4f12bf4d495f"))
+    (uuid "67e55f81-1840-4092-aaca-dce9b800ecb4"))
   (wire
     (pts
       (xy 220.98 144.78)
@@ -4466,7 +4522,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "eeb665ad-f226-4687-b1a5-549b96e1a0c0"))
+    (uuid "34fa3bca-40e2-410c-8af7-c8b186194629"))
   (label "DIN_3V3"
     (at 223.52 144.78 0)
     (fields_autoplaced yes)
@@ -4474,7 +4530,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "1a940ee5-d28c-41f2-93d0-2938e7add618"))
+    (uuid "9af7c9b0-df0a-4ee2-b441-bc8e82273d31"))
   (wire
     (pts
       (xy 220.98 147.32)
@@ -4482,7 +4538,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "8603155e-1802-4ff9-8c4d-960de3beb884"))
+    (uuid "b6f204fb-b1a1-4c13-a5c5-95181ed5cf5b"))
   (label "CLK_3V3"
     (at 223.52 147.32 0)
     (fields_autoplaced yes)
@@ -4490,7 +4546,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "8c289ae1-5410-4761-9fba-fdeac3f95451"))
+    (uuid "addc9141-1d96-4d0c-a227-ff513730a934"))
   (wire
     (pts
       (xy 220.98 149.86)
@@ -4498,7 +4554,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "f448cd2c-b000-4529-b58c-1e66daad7e87"))
+    (uuid "1c386948-e501-4622-bff5-41785180103b"))
   (label "ESP_IO15"
     (at 223.52 149.86 0)
     (fields_autoplaced yes)
@@ -4506,7 +4562,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "031bddba-9d2d-4863-9a35-5c92ae7d9af7"))
+    (uuid "722df7ff-b25e-4b8f-8e1f-71b70785fc31"))
   (wire
     (pts
       (xy 220.98 152.4)
@@ -4514,7 +4570,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "271b73ad-8b2b-41d7-b52f-7fb4d13831a3"))
+    (uuid "dbc8762c-4f97-4f63-9c98-d1035a86fb32"))
   (label "LOAD_3V3"
     (at 223.52 152.4 0)
     (fields_autoplaced yes)
@@ -4522,7 +4578,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "97db5250-34af-4600-bcb1-9139284d157b"))
+    (uuid "d4229560-5e5d-4ff5-8a18-b1acb08047d1"))
   (symbol
     (lib_id "Device:C")
     (at 170.18 106.68 0)
@@ -4531,7 +4587,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "2fbc821a-cfca-4c4a-b0d3-c81ca9e6d7a0")
+    (uuid "5398139d-3238-42a2-9d32-0fa4bc9854ca")
     (property "Reference" "C6"
       (at 173.18 105.41 0)
       (effects
@@ -4563,12 +4619,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "20d4887f-8af7-4aa1-95fb-734f5d1ec613"))
+      (uuid "9817c492-9ee4-4759-97a3-149cdbe1f8db"))
     (pin "2"
-      (uuid "90fbaed3-74b0-4da7-ad93-27469fd3c3cf"))
+      (uuid "ba96618e-5a2c-4b6d-a027-4ae469240bf4"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C6")
           (unit 1)))))
   (wire
@@ -4578,7 +4634,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "7d544987-51d0-43dc-9bcc-c96f9cb264ee"))
+    (uuid "4a38bc38-7995-4104-82b7-1c48b1ee0eac"))
   (symbol
     (lib_id "power:+3V3")
     (at 170.18 100.33 0)
@@ -4587,7 +4643,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "b5cd5200-e383-41a8-9600-b8dab23e0e46")
+    (uuid "2c4dea6b-0d0f-4c79-893f-56d84a24d56c")
     (property "Reference" "#PWR19"
       (at 170.18 100.33 0)
       (effects
@@ -4612,10 +4668,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "c53d74fe-7d2e-4e25-b929-81efbef24fb0"))
+      (uuid "0a02e70c-32b9-4a80-9097-7d92bb81d040"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR19")
           (unit 1)))))
   (wire
@@ -4625,7 +4681,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "532fdbf1-1ffb-4634-bfaa-1deb2a6f60d2"))
+    (uuid "30c05f70-7468-4ce9-bc90-05943e8426af"))
   (symbol
     (lib_id "power:GND")
     (at 170.18 113.03 0)
@@ -4634,7 +4690,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c2aa8bd6-9228-4c80-9c0b-b1b8bffb2a35")
+    (uuid "bf3a4322-f5cb-4180-ab55-34c20944a7db")
     (property "Reference" "#PWR20"
       (at 170.18 113.03 0)
       (effects
@@ -4659,10 +4715,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "bca41f8c-56d9-4b30-b732-36758a2f67dd"))
+      (uuid "17eace4b-572a-40ac-b363-d4b5d5e75b04"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR20")
           (unit 1)))))
   (symbol
@@ -4673,7 +4729,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "3bf51da1-7f6a-48ba-81ab-f7c7a4d24bc6")
+    (uuid "2c366166-d8be-46eb-8c06-72f5bb69ddb6")
     (property "Reference" "C7"
       (at 183.34 105.41 0)
       (effects
@@ -4705,12 +4761,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "8ef3acd3-c9d5-47d2-9331-bf99cd385d70"))
+      (uuid "e314a0ae-a343-47c1-8cbf-46230c53945a"))
     (pin "2"
-      (uuid "fb026619-c984-4e4a-9b92-b2f9f7151a62"))
+      (uuid "b1310913-7f0b-445d-a49b-12b4be393211"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C7")
           (unit 1)))))
   (wire
@@ -4720,7 +4776,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "2c064b8f-3c65-4aa2-a242-6ed214b8bc67"))
+    (uuid "93a9651f-1b76-4629-9bfe-04e4be16505b"))
   (symbol
     (lib_id "power:+3V3")
     (at 180.34 100.33 0)
@@ -4729,7 +4785,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "2463a6ff-8ce1-4696-8aa8-d4e959ca5a0a")
+    (uuid "5725c9aa-b29d-48fc-b836-9d00dae9e4f7")
     (property "Reference" "#PWR21"
       (at 180.34 100.33 0)
       (effects
@@ -4754,10 +4810,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "72cb2ff3-16e7-415c-af72-2e15da6e06af"))
+      (uuid "a21349aa-a05f-48e6-8f80-f18f74174444"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR21")
           (unit 1)))))
   (wire
@@ -4767,7 +4823,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "975e9bbe-812c-4368-81bb-b9d852a02a1d"))
+    (uuid "fe2ecb41-25c1-49c9-be9a-a57ca983ab3f"))
   (symbol
     (lib_id "power:GND")
     (at 180.34 113.03 0)
@@ -4776,7 +4832,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "d57d4fde-4812-41d6-813d-c9bcf1b107e5")
+    (uuid "fe53de1d-0351-4184-a6aa-26284dccfdd0")
     (property "Reference" "#PWR22"
       (at 180.34 113.03 0)
       (effects
@@ -4801,10 +4857,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "cc1512df-1761-4312-98fb-a37ebb775114"))
+      (uuid "4d13ad2d-b45d-4d63-a8b7-2758086b3065"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR22")
           (unit 1)))))
   (symbol
@@ -4815,7 +4871,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c0e033bb-a57c-4186-b7ba-cd04adc98b92")
+    (uuid "fbcc493d-c703-4e52-b49c-1f1ecabb91e0")
     (property "Reference" "R6"
       (at 163.02 113.03 0)
       (effects
@@ -4847,12 +4903,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "e8190e52-295e-46d9-93c6-e196b04d7be8"))
+      (uuid "31a51930-1998-4baa-9076-a4117a18ad82"))
     (pin "2"
-      (uuid "f854cfac-2941-47d0-95bb-687636e3b59e"))
+      (uuid "250d8b4e-5a0d-4ce0-be18-e24ba3588fc3"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R6")
           (unit 1)))))
   (wire
@@ -4862,7 +4918,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "fe9fd397-213f-4f9e-b017-31488d63437a"))
+    (uuid "d52a5d4d-1ec4-4752-85f3-f81e394e5ddb"))
   (symbol
     (lib_id "power:+3V3")
     (at 160.02 107.95 0)
@@ -4871,7 +4927,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "99cd830f-5b3b-4a3f-bbc2-157f90607947")
+    (uuid "66f0ec7e-a6ab-420a-a8b7-8bd1a03f2378")
     (property "Reference" "#PWR23"
       (at 160.02 107.95 0)
       (effects
@@ -4896,10 +4952,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "e1db00f1-839c-4566-9cb8-177792967820"))
+      (uuid "528c3cd9-8d35-4f68-b05f-9b40b76a1b86"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR23")
           (unit 1)))))
   (wire
@@ -4909,7 +4965,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "0d81ce0c-2aaf-4ca0-bee3-a2083edecd4a"))
+    (uuid "529a8fee-cddf-4635-b90d-f2945e14400c"))
   (label "ESP_RST"
     (at 160.02 120.65 270)
     (fields_autoplaced yes)
@@ -4917,7 +4973,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "dcf776a1-82aa-4a07-9894-4a607d09c92b"))
+    (uuid "c473e301-eddc-4e92-9acc-cff5f59c2c28"))
   (symbol
     (lib_id "Device:R")
     (at 149.86 114.3 0)
@@ -4926,7 +4982,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "4d18b133-7274-4994-af2e-98c779b668c3")
+    (uuid "163e737d-5f62-4627-93a3-47a1554305a1")
     (property "Reference" "R7"
       (at 152.86 113.03 0)
       (effects
@@ -4958,12 +5014,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "0c6450c7-ed58-4781-afe9-230f42bd24ea"))
+      (uuid "5268b51a-80f3-487f-a156-416130273374"))
     (pin "2"
-      (uuid "f5d46392-2a1a-4e8a-8174-1ec41b2ea03d"))
+      (uuid "a49e2270-3832-4dd0-b313-74e241c6cb9e"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R7")
           (unit 1)))))
   (wire
@@ -4973,7 +5029,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "f2eda9aa-9f0a-407f-8bce-4c3283ebc571"))
+    (uuid "f181f8f6-7a01-422d-a171-71ccd3a3ea96"))
   (symbol
     (lib_id "power:+3V3")
     (at 149.86 107.95 0)
@@ -4982,7 +5038,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "bfd9c1b6-2f27-43e6-8990-52dec57b6a04")
+    (uuid "add266af-daff-423e-8515-f21d6696107f")
     (property "Reference" "#PWR24"
       (at 149.86 107.95 0)
       (effects
@@ -5007,10 +5063,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "0cc2b2a7-aa74-4ff5-9da8-5476ea992580"))
+      (uuid "eb384922-973f-482a-9427-826e228f099f"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR24")
           (unit 1)))))
   (wire
@@ -5020,7 +5076,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "81177e8c-0c13-48bd-9125-a9856bf6069b"))
+    (uuid "5f19089e-e4a9-48c6-bd03-6ee82941c83c"))
   (label "ESP_EN"
     (at 149.86 120.65 270)
     (fields_autoplaced yes)
@@ -5028,7 +5084,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "0c658df9-e5e2-44cc-b317-f307457b3a12"))
+    (uuid "a7fe2013-7ee7-4ee2-8181-58e3421e940e"))
   (symbol
     (lib_id "Device:R")
     (at 243.84 111.76 0)
@@ -5037,7 +5093,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "5219e618-2d92-4e80-ac69-68140c21a2ad")
+    (uuid "e7004ea9-c9f9-4a49-925a-1901738ad9b2")
     (property "Reference" "R8"
       (at 246.84 110.49 0)
       (effects
@@ -5069,12 +5125,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "4450dc55-2606-4950-b97c-dde629cb6269"))
+      (uuid "98a94730-58ef-4cd4-b6c8-10b358a00c52"))
     (pin "2"
-      (uuid "08247f74-341b-471c-a15d-93360deadf3f"))
+      (uuid "6fb064e2-deea-4418-9031-a31c8b96d3a4"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R8")
           (unit 1)))))
   (wire
@@ -5084,7 +5140,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "c6540006-f583-40f6-9e38-f57d690642ba"))
+    (uuid "f13c71e4-cb35-41a4-81ee-40d44e96dedf"))
   (symbol
     (lib_id "power:+3V3")
     (at 243.84 105.41 0)
@@ -5093,7 +5149,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "d2c95d83-f0bf-4540-8589-80fa863633f3")
+    (uuid "4919025d-db49-43b1-99f1-4b5cdb94f3d0")
     (property "Reference" "#PWR25"
       (at 243.84 105.41 0)
       (effects
@@ -5118,10 +5174,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "8d579b05-e67f-408b-8ac3-526208770cd4"))
+      (uuid "9173e60d-db4f-436a-81e9-84887da91fba"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR25")
           (unit 1)))))
   (wire
@@ -5131,7 +5187,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "b5f9e943-8db9-45ae-928e-4534a3168327"))
+    (uuid "dff62f73-4852-4537-8410-4a0b11569368"))
   (label "ESP_IO0"
     (at 243.84 118.11 270)
     (fields_autoplaced yes)
@@ -5139,7 +5195,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "e1fb90f7-7385-4dfb-bc29-9c7d4becd430"))
+    (uuid "446bbb50-0748-4872-b453-5817ce96d61b"))
   (symbol
     (lib_id "Device:R")
     (at 254 111.76 0)
@@ -5148,7 +5204,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "85838af5-e494-4161-a5a5-ec6022ad1541")
+    (uuid "e7780aea-e303-4c7a-859b-a3660413aa24")
     (property "Reference" "R9"
       (at 257 110.49 0)
       (effects
@@ -5186,12 +5242,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "448ee083-6186-42ef-be06-cde11f11deb3"))
+      (uuid "d58a6eb9-7bd9-45db-9c29-7e5f13790c0d"))
     (pin "2"
-      (uuid "fa0c57b8-2e0f-4bf8-a45e-ba4473f6ee74"))
+      (uuid "1c77ab82-5798-46c9-a522-fbfe500fa01d"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R9")
           (unit 1)))))
   (wire
@@ -5201,7 +5257,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "d25e0afd-5801-4a01-a9f2-9cf9a81420d4"))
+    (uuid "f03e3679-21d7-4552-9ee3-327d46e9dacd"))
   (symbol
     (lib_id "power:+3V3")
     (at 254 105.41 0)
@@ -5210,7 +5266,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "ab972484-617f-4efc-83e1-79a8364a0f25")
+    (uuid "8f46e84f-5e4d-4194-a948-e27386dc098e")
     (property "Reference" "#PWR26"
       (at 254 105.41 0)
       (effects
@@ -5235,10 +5291,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "a1653fe1-c547-4703-b59a-0f96e74ff0ce"))
+      (uuid "6267545d-a866-47ad-a967-297b4f5c3b78"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR26")
           (unit 1)))))
   (wire
@@ -5248,7 +5304,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "b28dd1f3-5f4d-4a79-8f2d-b8771301158d"))
+    (uuid "70c9cf7c-f9d7-4cfc-a4e7-0b81533d7328"))
   (label "ESP_IO2"
     (at 254 118.11 270)
     (fields_autoplaced yes)
@@ -5256,118 +5312,358 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "f752c704-4b72-4478-afcd-44328e051397"))
+    (uuid "5b17a7c7-8059-43f8-92c2-4943d9666430"))
   (symbol
     (lib_id "Device:R")
-    (at 259.08 175.26 0)
+    (at 254 175.26 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "641ef4ae-43bf-421d-a523-93d09b307f7d")
+    (uuid "5c7ecff7-24d8-410b-8843-2ade4f3f3767")
     (property "Reference" "R10"
-      (at 262.08 173.99 0)
+      (at 257 173.99 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "10k"
-      (at 262.08 176.53 0)
+      (at 257 176.53 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_1206_3216Metric"
-      (at 259.08 175.26 0)
+      (at 254 175.26 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Datasheet" "~"
-      (at 259.08 175.26 0)
+      (at 254 175.26 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "LCSC" "C17902"
-      (at 259.08 175.26 0)
+      (at 254 175.26 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Note" "ESP8266 only (then leave out R21)"
+      (at 254 175.26 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "771227a1-41b4-4ab9-a7ed-b89d513098bf"))
+      (uuid "3b20f811-da14-4c6e-82c3-eb045f46fe04"))
     (pin "2"
-      (uuid "d265d1fc-8c06-4511-a3fb-76d2d3491c7d"))
+      (uuid "a5bbfb0f-6555-4d14-b2cc-75d83d23b9a4"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R10")
           (unit 1)))))
   (wire
     (pts
-      (xy 259.08 171.45)
-      (xy 259.08 168.91))
+      (xy 254 171.45)
+      (xy 254 168.91))
     (stroke
       (width 0)
       (type default))
-    (uuid "9b725180-8166-4492-84e5-257ca470cb67"))
+    (uuid "5d9b8b74-1628-4fa6-b0e9-224d5e3d955d"))
   (label "ESP_IO15"
-    (at 259.08 168.91 90)
+    (at 254 168.91 90)
     (fields_autoplaced yes)
     (effects
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "9ab607f2-f542-445f-9da0-2e951dd699c1"))
+    (uuid "8eff978a-5225-4640-b71d-8e23b0d30faf"))
   (wire
     (pts
-      (xy 259.08 179.07)
-      (xy 259.08 181.61))
+      (xy 254 179.07)
+      (xy 254 181.61))
     (stroke
       (width 0)
       (type default))
-    (uuid "1af6d1f8-7f2c-45d0-aee6-805ee22c5dd0"))
+    (uuid "2cdc9686-debe-40e2-bb14-746684ac13a5"))
   (symbol
     (lib_id "power:GND")
-    (at 259.08 181.61 0)
+    (at 254 181.61 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "7e1d8d62-c57e-414b-8832-6a48b4f93007")
+    (uuid "cf9fb82d-f1ea-4965-8995-22005c04f96b")
     (property "Reference" "#PWR27"
-      (at 259.08 181.61 0)
+      (at 254 181.61 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Value" "GND"
-      (at 259.08 185.42 0)
+      (at 254 185.42 0)
       (effects
         (font
           (size 1.27 1.27))))
     (property "Footprint" ""
-      (at 259.08 181.61 0)
+      (at 254 181.61 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Datasheet" ""
-      (at 259.08 181.61 0)
+      (at 254 181.61 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "297b5680-9100-4edd-b281-6b4ee27d008c"))
+      (uuid "676f2b86-a78e-49c2-ab64-0d50c0045744"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#PWR27")
           (unit 1)))))
+  (symbol
+    (lib_id "Device:R")
+    (at 264.16 111.76 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "c449da29-a40b-4792-975b-8fd1edb2a9bc")
+    (property "Reference" "R21"
+      (at 267.16 110.49 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "10k"
+      (at 267.16 113.03 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+      (at 264.16 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 264.16 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C17902"
+      (at 264.16 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Note" "ESP32-C3 only (then leave out R10)"
+      (at 264.16 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "c87c5a1c-5bce-450c-ba21-6e7d5eaa8361"))
+    (pin "2"
+      (uuid "2c2dbb29-4971-4bb4-bc97-4a9d16e45009"))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "R21")
+          (unit 1)))))
+  (wire
+    (pts
+      (xy 264.16 107.95)
+      (xy 264.16 105.41))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid "87d9fa60-f66d-4387-af2c-0e6f7c2c477f"))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 264.16 105.41 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "c3f02ace-478e-4da7-b914-e4a0422adb07")
+    (property "Reference" "#PWR28"
+      (at 264.16 105.41 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 264.16 101.6 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 264.16 105.41 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" ""
+      (at 264.16 105.41 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "ea1a469f-eac5-422a-ad85-2ec18988b153"))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR28")
+          (unit 1)))))
+  (wire
+    (pts
+      (xy 264.16 115.57)
+      (xy 264.16 118.11))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid "3cf5a624-862b-41d2-8f8c-38df18401544"))
+  (label "ESP_IO15"
+    (at 264.16 118.11 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "2fda3512-e15f-45f7-a695-1b57fa273fca"))
+  (symbol
+    (lib_id "Device:R")
+    (at 274.32 111.76 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "503adfda-2025-4829-9cc1-d9cb6d141a67")
+    (property "Reference" "R22"
+      (at 277.32 110.49 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "10k"
+      (at 277.32 113.03 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+      (at 274.32 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 274.32 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C17902"
+      (at 274.32 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Note" "Holds LOAD high at boot; on the ESP32-C3 this is GPIO2, which should be pulled up"
+      (at 274.32 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "725c60c2-a623-4855-a9f6-bcd19ec343f0"))
+    (pin "2"
+      (uuid "d91e2405-8094-4b56-ba37-0cfaa7092abf"))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "R22")
+          (unit 1)))))
+  (wire
+    (pts
+      (xy 274.32 107.95)
+      (xy 274.32 105.41))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid "e9c59ef4-1416-4179-8238-447df2143442"))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 274.32 105.41 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "72d203a5-2107-4012-b0af-a49ec7fa6136")
+    (property "Reference" "#PWR29"
+      (at 274.32 105.41 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 274.32 101.6 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 274.32 105.41 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" ""
+      (at 274.32 105.41 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "bb5716bb-5924-4589-a4f2-1578ef5598cb"))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR29")
+          (unit 1)))))
+  (wire
+    (pts
+      (xy 274.32 115.57)
+      (xy 274.32 118.11))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid "2352db97-46be-48ae-adcc-03f6af1cda4a"))
+  (label "LOAD_3V3"
+    (at 274.32 118.11 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "a99bfc2c-b94c-4b9c-a844-6bafecfb1975"))
   (symbol
     (lib_id "Device:C")
     (at 139.7 114.3 0)
@@ -5376,7 +5672,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "2929d040-d095-4028-af2a-4cc8ec4d85a8")
+    (uuid "1c4f030c-2f26-46a0-831f-a2a83dfd58dc")
     (property "Reference" "C8"
       (at 142.7 113.03 0)
       (effects
@@ -5408,12 +5704,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "f66f19b5-a818-4455-8f70-cbc306a083cb"))
+      (uuid "b00fceb9-d63d-4756-a6f4-22df6bd19662"))
     (pin "2"
-      (uuid "65a7793c-e732-48b9-9517-c2a5322a7899"))
+      (uuid "8d71c611-ff03-4c6e-88c8-6b246125aeb3"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C8")
           (unit 1)))))
   (wire
@@ -5423,7 +5719,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "c8e9415f-cc39-4a37-9f9f-5bd69f3e2d58"))
+    (uuid "6f9f8903-c7e4-4c81-8e20-0a2c79d4f945"))
   (label "ESP_EN"
     (at 139.7 107.95 90)
     (fields_autoplaced yes)
@@ -5431,7 +5727,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "76d011e1-b86a-42f9-abae-8aa032902414"))
+    (uuid "8e928985-ec06-4aab-810f-5eedc77788f3"))
   (wire
     (pts
       (xy 139.7 118.11)
@@ -5439,7 +5735,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "1e890a83-a7ad-46ee-b945-8ffd3eba6851"))
+    (uuid "be327de5-2df5-408e-9c3d-a2ed5ee7814c"))
   (symbol
     (lib_id "power:GND")
     (at 139.7 120.65 0)
@@ -5448,8 +5744,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "9ee8ad5a-63d9-4632-9733-16806aa503e8")
-    (property "Reference" "#PWR28"
+    (uuid "3e84f3d0-9549-443b-87bf-946e79f9c925")
+    (property "Reference" "#PWR30"
       (at 139.7 120.65 0)
       (effects
         (font
@@ -5473,11 +5769,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "2aea0dc4-6441-44da-9803-aac089308405"))
+      (uuid "72ce2cc8-7de4-4a80-bc16-c6e192dc587a"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR28")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR30")
           (unit 1)))))
   (symbol
     (lib_id "Switch:SW_Push")
@@ -5487,7 +5783,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "4e7ae0a6-9671-4579-baf7-59cf639a59c0")
+    (uuid "8733559b-b04e-4a46-9430-0a55d53a0887")
     (property "Reference" "SW1"
       (at 155.4 176.53 270)
       (effects
@@ -5518,19 +5814,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "Note" "Back side: hot air, before the through-hole parts"
+    (property "Note" "Resets through EN, because the ESP32-C3 module has no RST pad. Back side: hot air, before the through-hole parts"
       (at 152.4 177.8 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "6cf372c3-f0e9-4aee-a3db-fc5c94d504bd"))
+      (uuid "5fee961d-6e7c-44cc-94ff-8ddafdfd99d2"))
     (pin "2"
-      (uuid "3fad753d-d0d2-43e3-9a90-1f90b6d2a5c9"))
+      (uuid "2ea2e8c7-33e4-4500-b01a-659933e994ec"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "SW1")
           (unit 1)))))
   (wire
@@ -5540,15 +5836,15 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "680cfa62-f000-41d6-9cc4-e05664237a58"))
-  (label "ESP_RST"
+    (uuid "cffe4325-c2b1-4d8e-bcba-c92853e78ec4"))
+  (label "ESP_EN"
     (at 152.4 185.42 270)
     (fields_autoplaced yes)
     (effects
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "e2ba134b-a91a-4608-bb62-843e3a53c6ad"))
+    (uuid "5aee457b-f802-4373-a0af-0651a86d1f5e"))
   (wire
     (pts
       (xy 152.4 172.72)
@@ -5556,7 +5852,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "9239d119-9ef3-49cb-8247-82dd23491344"))
+    (uuid "5cda6acd-5f45-4a16-8fba-7edbe98eade0"))
   (symbol
     (lib_id "power:GND")
     (at 152.4 170.18 180)
@@ -5565,8 +5861,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "3364b410-210b-4f1b-a30d-0a2f1ac5375e")
-    (property "Reference" "#PWR29"
+    (uuid "40ae0183-3dac-46c3-a3b4-497dbbb91b9f")
+    (property "Reference" "#PWR31"
       (at 152.4 170.18 0)
       (effects
         (font
@@ -5590,11 +5886,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "e196ae5b-c22d-4d10-8c2c-8ea0023e3b81"))
+      (uuid "31620c23-6a99-43c0-857a-94304744c878"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR29")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR31")
           (unit 1)))))
   (symbol
     (lib_id "Switch:SW_Push")
@@ -5604,7 +5900,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "39d5eefe-ae44-462e-b369-e918286a6172")
+    (uuid "1fc164d6-8988-44c0-bec0-af50fa7e0c1c")
     (property "Reference" "SW2"
       (at 274.78 138.43 270)
       (effects
@@ -5642,12 +5938,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "dbfad16e-58a5-4798-9973-02f0259d17be"))
+      (uuid "737a1ee8-cfb9-499a-a474-e0835b7b2092"))
     (pin "2"
-      (uuid "aeb331c5-6566-4c51-95b1-99299b787dd7"))
+      (uuid "60cee730-6aa2-4959-905b-990f8521403a"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "SW2")
           (unit 1)))))
   (wire
@@ -5657,7 +5953,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "eb12ef40-a04c-4cbe-b669-e130583bce1c"))
+    (uuid "48d4c701-0beb-4c8d-a607-c34641eb9389"))
   (label "ESP_IO0"
     (at 271.78 147.32 270)
     (fields_autoplaced yes)
@@ -5665,7 +5961,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "66b0549d-efea-4e8e-87ef-2e4ed942f614"))
+    (uuid "9b043687-f5bb-471a-9a07-41d0a9f1a662"))
   (wire
     (pts
       (xy 271.78 134.62)
@@ -5673,7 +5969,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "30c61af0-edce-46e3-bb8b-0de6485de1d1"))
+    (uuid "67d26192-29bb-4189-b6dd-c6ab8f27a273"))
   (symbol
     (lib_id "power:GND")
     (at 271.78 132.08 180)
@@ -5682,8 +5978,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "4c703e38-2c51-4ecd-b6af-6b44f8c3e1f8")
-    (property "Reference" "#PWR30"
+    (uuid "048761bd-154a-4701-9baa-425c8ad83204")
+    (property "Reference" "#PWR32"
       (at 271.78 132.08 0)
       (effects
         (font
@@ -5707,11 +6003,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "ea6d3ae8-9594-4078-a061-d1a41ae9b771"))
+      (uuid "af5c4ea6-677d-4061-863b-16a9164c2e74"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR30")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR32")
           (unit 1)))))
   (symbol
     (lib_id "Connector_Generic:Conn_01x07")
@@ -5721,7 +6017,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "6970ff7c-6453-4131-b453-0c4c2e1859b4")
+    (uuid "0d425998-06ad-4277-8d91-6dda2de3b7b5")
     (property "Reference" "J3"
       (at 43.64 72.39 0)
       (effects
@@ -5759,22 +6055,22 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "3d158302-34ba-4ac2-865f-2868dcdf19cd"))
+      (uuid "bf377e08-cbaf-4966-b775-3e535456516e"))
     (pin "2"
-      (uuid "64479558-636a-495c-b6cc-2b17f647d63a"))
+      (uuid "e4a02a55-c46f-4d67-87e2-598cb1a19997"))
     (pin "3"
-      (uuid "262be52d-709e-4bba-8fb9-381bef6c5f0a"))
+      (uuid "febc7658-038f-44be-9f8e-69847c37f5d6"))
     (pin "4"
-      (uuid "beb99bea-9e86-4de1-b5dd-8afe0d470556"))
+      (uuid "75069785-12d1-4f7b-bf18-11dc29324795"))
     (pin "5"
-      (uuid "dbda1044-b079-4736-b131-bd5c0441de45"))
+      (uuid "13c12a58-5cd1-4d09-9618-1c2627968347"))
     (pin "6"
-      (uuid "c5deab58-cd9d-4d8f-a937-498991bd8c1a"))
+      (uuid "ab7c40af-2862-4491-9904-7738a9b45933"))
     (pin "7"
-      (uuid "56bd039f-2834-4d4d-8fcb-7e426c825cf6"))
+      (uuid "2cae05b6-1eb7-4a41-be7e-5fadb3d0a0d1"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "J3")
           (unit 1)))))
   (wire
@@ -5784,7 +6080,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "3f32641b-dce8-49e9-90e8-d9987c3ef444"))
+    (uuid "063ffee2-0b57-4b48-8777-7b02ba8cc1eb"))
   (wire
     (pts
       (xy 33.02 66.04)
@@ -5792,7 +6088,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "6b664964-96a1-4ae6-9dff-fcd072c55069"))
+    (uuid "7e698ea2-0e41-4f8f-b731-2e32fac2a5ef"))
   (symbol
     (lib_id "power:GND")
     (at 33.02 63.5 180)
@@ -5801,8 +6097,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "8796db50-5027-4911-a761-db0d492c8fc2")
-    (property "Reference" "#PWR31"
+    (uuid "0def732f-86ae-4b43-a1f7-e8b2060bac2d")
+    (property "Reference" "#PWR33"
       (at 33.02 63.5 0)
       (effects
         (font
@@ -5826,11 +6122,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "db70096b-8c7e-4f21-b6c4-94e906bac94d"))
+      (uuid "0cb09747-62e9-46c9-a39f-6169fb7ec563"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR31")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR33")
           (unit 1)))))
   (wire
     (pts
@@ -5839,7 +6135,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "f1abd347-c5c5-4a57-baa8-3cefbb07c896"))
+    (uuid "abf02938-d6d9-49b8-9bc4-9f6366d3edad"))
   (label "ESP_IO0"
     (at 33.02 68.58 180)
     (fields_autoplaced yes)
@@ -5847,7 +6143,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "5ba73d4b-4637-43a0-9e15-c8e58209fa19"))
+    (uuid "c3f05226-5fc1-41e4-bfb9-aeb047a915a9"))
   (wire
     (pts
       (xy 35.56 71.12)
@@ -5855,7 +6151,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "cc1594ac-a3d1-4993-8c5c-3928111db648"))
+    (uuid "df91e067-ed48-4948-8eb5-dde20f931c4f"))
   (label "ESP_EN"
     (at 33.02 71.12 180)
     (fields_autoplaced yes)
@@ -5863,7 +6159,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "c49a8e65-7d34-401b-a730-4f0fa2f0288f"))
+    (uuid "c011697c-619b-4457-bb37-bd0075b6bbf7"))
   (wire
     (pts
       (xy 35.56 73.66)
@@ -5871,7 +6167,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "18a9b479-d371-4d84-8787-4fb100e98b40"))
+    (uuid "146cb942-363f-41a9-8095-322aec71c25c"))
   (label "ESP_RXD"
     (at 33.02 73.66 180)
     (fields_autoplaced yes)
@@ -5879,7 +6175,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "f9328bd9-57a7-417d-a429-5779c90e11c3"))
+    (uuid "403dd3d4-ed27-436d-afeb-18a259beeafb"))
   (wire
     (pts
       (xy 35.56 76.2)
@@ -5887,7 +6183,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "6e1ad9a2-1134-4a83-b434-22a9ffbf24a1"))
+    (uuid "dd6c3ef7-8b24-4ce5-8d07-0bda99124bf4"))
   (label "ESP_TXD"
     (at 33.02 76.2 180)
     (fields_autoplaced yes)
@@ -5895,10 +6191,10 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "bdf7071e-5856-4885-ae2a-93213d7c10ee"))
+    (uuid "5a76e186-f208-4cdd-a290-df96c3b0f898"))
   (no_connect
     (at 35.56 78.74)
-    (uuid "24cdc711-90cf-47f5-b4b4-ea64be8d0836"))
+    (uuid "f58fc16a-a516-4fe0-ae7d-1605a02b6482"))
   (wire
     (pts
       (xy 35.56 81.28)
@@ -5906,7 +6202,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "5d6bca83-001b-4e0e-a799-3c3fcf2b7446"))
+    (uuid "8391045a-b47e-4c86-866b-5a4e21503f61"))
   (label "EXT_5V"
     (at 33.02 81.28 180)
     (fields_autoplaced yes)
@@ -5914,7 +6210,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "90c6c033-c943-450c-a575-8faaf484806d"))
+    (uuid "a532b796-c9be-4054-8c0d-029178b9291f"))
   (symbol
     (lib_id "Comparator:LM339")
     (at 302.26 78.74 0)
@@ -5923,7 +6219,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "cb49fa86-4807-4b89-a917-841b5b2ab18d")
+    (uuid "108b29a3-7db1-4d41-8cd1-d33c200a1de4")
     (property "Reference" "U4"
       (at 294.64 72.4 0)
       (effects
@@ -5962,14 +6258,14 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "5"
-      (uuid "241e16b1-e19f-48d9-8de5-770e577cac3d"))
+      (uuid "215fc5ad-a909-418b-96b8-edb327ce06ae"))
     (pin "4"
-      (uuid "77ac4aac-78bf-40f8-acf4-274de971302d"))
+      (uuid "0d8b10a4-d3f9-4691-8030-b15e592b531d"))
     (pin "2"
-      (uuid "b4834757-a5dd-4327-8560-411e6eb4c386"))
+      (uuid "69a692b3-f46c-4bac-9b58-f4d14d88d3c3"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U4")
           (unit 1)))))
   (wire
@@ -5979,7 +6275,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "09a331f9-50c4-403f-9ddd-9b7fe9608cc6"))
+    (uuid "d89a91bc-91bf-42e8-8d9b-e35edd81dbed"))
   (label "LOAD_3V3"
     (at 292.1 76.2 180)
     (fields_autoplaced yes)
@@ -5987,7 +6283,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "434ee5fa-de43-447f-8234-372bb3483721"))
+    (uuid "a046ec5c-3ce9-470e-9b15-b6da4d119e07"))
   (wire
     (pts
       (xy 294.64 81.28)
@@ -5995,7 +6291,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "5d173bd7-b91d-407d-a63b-d053828d0c69"))
+    (uuid "93b20d53-b9da-4c9d-87b4-9dd5d942d2d8"))
   (label "VREF"
     (at 292.1 81.28 180)
     (fields_autoplaced yes)
@@ -6003,7 +6299,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "80a854e4-d75d-4aa2-8c2d-a99db66c77bb"))
+    (uuid "31ea5e48-45e6-4710-a3b5-44bddbc412fc"))
   (wire
     (pts
       (xy 309.88 78.74)
@@ -6011,7 +6307,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "72892d04-0a56-4f2a-a3c8-457bdcaa8d0f"))
+    (uuid "80fd08f9-004f-41b8-b248-df8b9a909532"))
   (label "TILE_LOAD"
     (at 312.42 78.74 0)
     (fields_autoplaced yes)
@@ -6019,7 +6315,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "aeef31c0-070f-496f-b68d-b1de576c5fb3"))
+    (uuid "4ccfd8d7-34df-47a4-92c2-cc77eaa0ff8a"))
   (symbol
     (lib_id "Comparator:LM339")
     (at 302.26 104.14 0)
@@ -6028,7 +6324,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "2c8ad924-1e91-4145-88bf-7a682446ef3b")
+    (uuid "08ddbd84-11aa-4243-ad78-2d49b2467c96")
     (property "Reference" "U4"
       (at 294.64 97.8 0)
       (effects
@@ -6067,14 +6363,14 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "7"
-      (uuid "7382de98-208e-4bf1-9740-a1e51fb1ea5f"))
+      (uuid "483f58ef-c8da-4cbd-98f4-53bb51349167"))
     (pin "6"
-      (uuid "0cf1c0db-4d8a-4d3c-ab08-19158adefd4d"))
+      (uuid "7451ed2f-8efa-43fb-86aa-cf74ff01d901"))
     (pin "1"
-      (uuid "c2badad9-a1f2-47f7-92b1-a80390840724"))
+      (uuid "fc37557f-9c2b-477c-bae4-f6566b50031b"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U4")
           (unit 2)))))
   (wire
@@ -6084,7 +6380,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "e280f2f5-21bd-4b75-9264-6981b0918cd8"))
+    (uuid "e20d29ae-a1a4-40b1-86e1-9f3973383918"))
   (label "DIN_3V3"
     (at 292.1 101.6 180)
     (fields_autoplaced yes)
@@ -6092,7 +6388,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "26943518-7e8f-4441-8752-4eddbd22cff2"))
+    (uuid "30a06dba-94c9-4e48-8ca7-a8619144a3b9"))
   (wire
     (pts
       (xy 294.64 106.68)
@@ -6100,7 +6396,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "dfdb4073-b0c3-4339-b5c4-5cb187f363b7"))
+    (uuid "f9861b29-5911-4f68-a497-596cb05cc65e"))
   (label "VREF"
     (at 292.1 106.68 180)
     (fields_autoplaced yes)
@@ -6108,7 +6404,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "11ad5f08-0204-4c56-a3ef-b05af9aa75a8"))
+    (uuid "5b010d36-afe4-418b-b641-429764ea0bdc"))
   (wire
     (pts
       (xy 309.88 104.14)
@@ -6116,7 +6412,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "cefe037e-4acd-4396-8177-f89ebd183445"))
+    (uuid "ed59ba9c-e865-4644-a279-31fad0ff8031"))
   (label "TILE_DIN"
     (at 312.42 104.14 0)
     (fields_autoplaced yes)
@@ -6124,7 +6420,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "8e79cd9d-f9e6-4a15-8a90-3ca358a20064"))
+    (uuid "8419b034-1fbb-4343-99b4-dd90e3f8a9cf"))
   (symbol
     (lib_id "Comparator:LM339")
     (at 302.26 154.94 0)
@@ -6133,7 +6429,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "44600418-2d2e-49ca-970d-4ab5ecb2eb8b")
+    (uuid "9bc14410-459a-4a99-957e-571ce62bb43d")
     (property "Reference" "U4"
       (at 294.64 148.6 0)
       (effects
@@ -6172,14 +6468,14 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "11"
-      (uuid "d4f81756-e14b-4098-af39-58bb9e898fe9"))
+      (uuid "5484fba4-622e-4162-a94f-bda8526811ae"))
     (pin "10"
-      (uuid "c34d38f3-c3f1-4ad6-9c32-926888fff1c2"))
+      (uuid "037dfc7c-4c64-4db5-b4a1-6d5488bee62e"))
     (pin "13"
-      (uuid "b5344a08-da34-4b66-908c-e6d681ddd7f6"))
+      (uuid "7bbbf12f-4430-476b-87b3-a733d75076fb"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U4")
           (unit 3)))))
   (wire
@@ -6189,7 +6485,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "267c88ca-e9ce-4964-8df1-4d4404d5042e"))
+    (uuid "846a577d-18c4-44aa-a810-5caa2d1d99b5"))
   (symbol
     (lib_id "power:GND")
     (at 292.1 152.4 270)
@@ -6198,8 +6494,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "47e5bf10-252d-4b04-906a-5f9c7587ae77")
-    (property "Reference" "#PWR32"
+    (uuid "c3f09b1c-5004-4e4c-be0f-8fedf1e4b959")
+    (property "Reference" "#PWR34"
       (at 292.1 152.4 0)
       (effects
         (font
@@ -6223,11 +6519,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "c508f656-922f-427c-a5f1-848e02440054"))
+      (uuid "ed74df6e-e547-4208-8320-493d228e8843"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR32")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR34")
           (unit 1)))))
   (wire
     (pts
@@ -6236,7 +6532,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "287ab1e7-7ce1-4628-bd22-1358013af329"))
+    (uuid "d86f14b4-1e5f-4ca9-be6a-f1bad69b6872"))
   (label "VREF"
     (at 292.1 157.48 180)
     (fields_autoplaced yes)
@@ -6244,10 +6540,10 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "3fd00db3-b3b8-45d5-b1cb-7232ebbab3ac"))
+    (uuid "a8e35153-aaff-4326-beda-57544d065a67"))
   (no_connect
     (at 309.88 154.94)
-    (uuid "ee8bf920-3d42-4857-944a-a4a942084662"))
+    (uuid "2e0023ad-fcb2-4ffa-bad9-0ebc85525fbf"))
   (symbol
     (lib_id "Comparator:LM339")
     (at 302.26 129.54 0)
@@ -6256,7 +6552,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "9dc5a0d7-3693-46e3-8720-0c7cc1b5a019")
+    (uuid "e1dcbf76-edee-4781-bfbd-2dc92473914f")
     (property "Reference" "U4"
       (at 294.64 123.2 0)
       (effects
@@ -6295,14 +6591,14 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "9"
-      (uuid "0ebb4278-a39b-41e8-8c5a-a4f492cd2c2b"))
+      (uuid "ff220729-4dfc-469c-a122-f9dceb777180"))
     (pin "8"
-      (uuid "da47aa94-fc00-4c4b-9a38-bc351bc55327"))
+      (uuid "99488865-89d3-4c96-979c-1e3e5375ad95"))
     (pin "14"
-      (uuid "1c5c26b6-1585-4b6c-bad9-98bbee3ca714"))
+      (uuid "31f7762d-8ea3-44bd-88a4-6323225060f0"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U4")
           (unit 4)))))
   (wire
@@ -6312,7 +6608,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "46dc800c-e7d1-410e-a9dd-f410ba21180c"))
+    (uuid "68cf4a27-12f4-4a3f-81f4-eca46d2c88e0"))
   (label "CLK_3V3"
     (at 292.1 127 180)
     (fields_autoplaced yes)
@@ -6320,7 +6616,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "9b968897-0524-4fc7-bcfb-de73999cf675"))
+    (uuid "9b7e259a-fc10-421c-9825-5a8d2f60bfd8"))
   (wire
     (pts
       (xy 294.64 132.08)
@@ -6328,7 +6624,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "40a25d76-3a35-4363-9785-b7948697e88e"))
+    (uuid "cbb07fac-c62d-4436-9a04-2ff1281fb6e2"))
   (label "VREF"
     (at 292.1 132.08 180)
     (fields_autoplaced yes)
@@ -6336,7 +6632,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "d2dbf1e5-3ed8-4412-b671-78f296a130b0"))
+    (uuid "74a807af-16bc-4942-aa21-88866605792c"))
   (wire
     (pts
       (xy 309.88 129.54)
@@ -6344,7 +6640,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "e4cb0361-80cd-4b8d-9576-a84455ac01af"))
+    (uuid "d9528032-a28c-465f-b5b7-c63b109429b7"))
   (label "TILE_CLK"
     (at 312.42 129.54 0)
     (fields_autoplaced yes)
@@ -6352,7 +6648,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "1b710c7b-e4cd-42ea-8080-ed5d99d104e5"))
+    (uuid "7c97c95e-d7ab-4a8a-9e6a-83a6ebe2c525"))
   (symbol
     (lib_id "Comparator:LM339")
     (at 309.88 198.12 0)
@@ -6361,7 +6657,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "0f95b941-ac06-42bd-ae83-6b66b4cb6925")
+    (uuid "a425be7c-e4a9-4727-a46f-6e46040f8d7f")
     (property "Reference" "U4"
       (at 312.88 196.85 0)
       (effects
@@ -6399,12 +6695,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "3"
-      (uuid "0e841b2e-1915-43dd-8fb5-0dcbccf96de8"))
+      (uuid "a5eec9cc-71ba-4bb9-82f3-1c5b4032ee54"))
     (pin "12"
-      (uuid "6f6bd6f7-8fd2-4a63-8a28-dab7cbd510c0"))
+      (uuid "e1719e63-ed13-4e65-af49-b56fd2441b0c"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U4")
           (unit 5)))))
   (wire
@@ -6414,7 +6710,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "fd222ef5-4a44-4e39-8eba-961fc0621065"))
+    (uuid "f2204391-a89a-46b5-9d1f-43efe698239f"))
   (symbol
     (lib_id "power:+5V")
     (at 307.34 187.96 0)
@@ -6423,8 +6719,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "51296741-150b-4e1a-b6c7-78d1dbc639e2")
-    (property "Reference" "#PWR33"
+    (uuid "57790789-b986-4323-96a0-2e4d8aad2eed")
+    (property "Reference" "#PWR35"
       (at 307.34 187.96 0)
       (effects
         (font
@@ -6448,11 +6744,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "d55e9e5d-afa7-458b-8e7a-2e66392e3981"))
+      (uuid "5ad1d8b1-7cd1-47da-98c5-2a6767a0686a"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR33")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR35")
           (unit 1)))))
   (wire
     (pts
@@ -6461,7 +6757,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "2a98cb0a-b2d2-4408-9669-9e6210f2d623"))
+    (uuid "7ba329ca-056e-4b59-8632-d1d405b70c7a"))
   (symbol
     (lib_id "power:GND")
     (at 307.34 208.28 0)
@@ -6470,8 +6766,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "b50d1355-2034-490d-bd1f-a7df9b513203")
-    (property "Reference" "#PWR34"
+    (uuid "d6ce42ff-7bf7-4b9e-9b68-396aebc8921e")
+    (property "Reference" "#PWR36"
       (at 307.34 208.28 0)
       (effects
         (font
@@ -6495,11 +6791,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "335fe30f-5156-49b9-b7b5-6c0def0f89e3"))
+      (uuid "32b5110f-a71f-44a1-9462-2a242118e168"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR34")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR36")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -6509,7 +6805,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "7771a16a-7872-48d9-a41e-1343f5a1d70f")
+    (uuid "70009583-1168-4913-9134-8568b0bd8ca0")
     (property "Reference" "R11"
       (at 321.31 64.78 270)
       (effects
@@ -6541,12 +6837,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "79291905-9343-4f52-9148-03d186656c22"))
+      (uuid "2ce342f1-2548-412a-a174-9d5acde000db"))
     (pin "2"
-      (uuid "0a20e8b3-566f-4768-becf-afe1eeb27ae4"))
+      (uuid "31bf860e-a851-4599-ade7-94ac40430e6e"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R11")
           (unit 1)))))
   (wire
@@ -6556,7 +6852,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "d0d8248d-6782-4fed-a0f6-35984d0ada44"))
+    (uuid "3226f7cb-2455-4c9e-b45c-91b5c3bd71bb"))
   (symbol
     (lib_id "power:+5V")
     (at 318.77 71.12 90)
@@ -6565,8 +6861,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "ab91afe4-9b56-4717-9a20-ef97e50dae87")
-    (property "Reference" "#PWR35"
+    (uuid "e07d982d-5aed-492a-8750-a2258ceee43e")
+    (property "Reference" "#PWR37"
       (at 318.77 71.12 0)
       (effects
         (font
@@ -6590,11 +6886,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "1d710c19-96d4-4b9f-90b2-f381f7467782"))
+      (uuid "451d7849-6956-49fc-ad8a-bb1235717735"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR35")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR37")
           (unit 1)))))
   (wire
     (pts
@@ -6603,7 +6899,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "32776929-1af7-4c91-aa9a-6de81bb019e1"))
+    (uuid "28ef8421-2c48-4a5b-a35e-d632bd6efe1d"))
   (label "TILE_LOAD"
     (at 331.47 71.12 0)
     (fields_autoplaced yes)
@@ -6611,7 +6907,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "235ca0a5-3685-47e1-a36b-252a4169d00c"))
+    (uuid "c5d1a899-b948-409f-ad77-e515ffb71ea9"))
   (symbol
     (lib_id "Device:R")
     (at 325.12 96.52 90)
@@ -6620,7 +6916,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "b9bd5910-3eb9-4799-a736-b83409271358")
+    (uuid "8ce6c16c-f656-4952-ad45-ca262bb6440a")
     (property "Reference" "R12"
       (at 321.31 90.18 270)
       (effects
@@ -6652,12 +6948,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "a9148f0b-f6ca-4479-beec-0cbf7a8ffe67"))
+      (uuid "7abf62f5-347d-4794-a1fe-0b7a58a8c5a6"))
     (pin "2"
-      (uuid "2eca95ef-b207-4f94-a66f-2129db08f1db"))
+      (uuid "7aebfe61-054a-4df2-85bf-9fbbd8f2f227"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R12")
           (unit 1)))))
   (wire
@@ -6667,7 +6963,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "399ea3f3-db7b-4025-9485-11ec4d2df9c3"))
+    (uuid "9fa258e2-7edd-4d6d-9d9d-bad84f1f57e3"))
   (symbol
     (lib_id "power:+5V")
     (at 318.77 96.52 90)
@@ -6676,8 +6972,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "88ea524e-47f2-43a0-bd2c-bd506a9f0c3d")
-    (property "Reference" "#PWR36"
+    (uuid "8fa8ae34-c072-4910-b525-d0511d8899c3")
+    (property "Reference" "#PWR38"
       (at 318.77 96.52 0)
       (effects
         (font
@@ -6701,11 +6997,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "f519fc86-5580-4b95-a0cb-721108047b18"))
+      (uuid "bc0997b7-3de9-4246-9f9b-6c4f178e5c51"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR36")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR38")
           (unit 1)))))
   (wire
     (pts
@@ -6714,7 +7010,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "0a305360-aa86-4410-90ff-d67922434b69"))
+    (uuid "8059f637-93eb-4226-a1c2-f863e43be985"))
   (label "TILE_DIN"
     (at 331.47 96.52 0)
     (fields_autoplaced yes)
@@ -6722,7 +7018,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "34c18df6-f7e4-4412-a8d6-68f8218f4f4d"))
+    (uuid "d2c12fe4-1876-4ebd-97ed-dca49c7a1e6d"))
   (symbol
     (lib_id "Device:R")
     (at 325.12 121.92 90)
@@ -6731,7 +7027,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "19142015-738b-4990-bf23-3f544b610b37")
+    (uuid "d4a31f9d-f00c-4b86-99dc-64b41d1390b9")
     (property "Reference" "R13"
       (at 321.31 115.58 270)
       (effects
@@ -6763,12 +7059,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "a17bd8fb-13ad-4a52-9644-6e741c2f5a38"))
+      (uuid "5cc58d7f-376f-486b-a6f9-3beb24d4721e"))
     (pin "2"
-      (uuid "e8477ae7-5a19-4fca-881e-6faf90136eee"))
+      (uuid "2b529d4e-85d3-4158-a558-0a7cf8d9dce0"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R13")
           (unit 1)))))
   (wire
@@ -6778,7 +7074,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "39d817cd-76f9-4d9e-9ac0-b890fc69cd4b"))
+    (uuid "1a3f383c-8e8d-4cc6-905f-d7d666325b47"))
   (symbol
     (lib_id "power:+5V")
     (at 318.77 121.92 90)
@@ -6787,8 +7083,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "cfed14a5-fbb9-478d-b8f3-0c96bde560aa")
-    (property "Reference" "#PWR37"
+    (uuid "274f3873-789e-4673-a01f-f67a190196db")
+    (property "Reference" "#PWR39"
       (at 318.77 121.92 0)
       (effects
         (font
@@ -6812,11 +7108,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "07f4ac81-2340-4fba-9c95-31c715ba9630"))
+      (uuid "9f8bdcbf-4a54-467f-af9b-2584c4e0e217"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR37")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR39")
           (unit 1)))))
   (wire
     (pts
@@ -6825,7 +7121,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "78fddf73-2c6d-4f11-b96c-9c479c0ecb55"))
+    (uuid "2dca46de-5d61-4453-bdc6-c85f2e374739"))
   (label "TILE_CLK"
     (at 331.47 121.92 0)
     (fields_autoplaced yes)
@@ -6833,7 +7129,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "c86eba49-440c-4641-8d73-8cfe86059821"))
+    (uuid "9acd9d44-bb8a-40fc-9a33-d0e877e99ea1"))
   (symbol
     (lib_id "Device:R")
     (at 266.7 175.26 0)
@@ -6842,7 +7138,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "1a394898-7fe8-4290-a1fe-5dcc0abf6481")
+    (uuid "19a5b716-7da2-44ec-abcf-90403c9b8891")
     (property "Reference" "R16"
       (at 269.7 173.99 0)
       (effects
@@ -6874,12 +7170,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "238a9d94-0986-4ab6-b643-9920aa06a36c"))
+      (uuid "86bc1f20-4df3-41be-996a-57bd3b9f8433"))
     (pin "2"
-      (uuid "cf8577fd-769f-43ea-b005-b0121da19302"))
+      (uuid "001c0252-80cb-4850-83a4-05aeadb6ae45"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R16")
           (unit 1)))))
   (wire
@@ -6889,7 +7185,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "eef4b1cd-f22a-4e46-9146-03ef4088a81d"))
+    (uuid "9cade4e7-888a-488b-b6a2-838032ae2a6b"))
   (symbol
     (lib_id "power:+3V3")
     (at 266.7 168.91 0)
@@ -6898,8 +7194,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "29d6e175-9474-4fda-a848-d67daf194ff4")
-    (property "Reference" "#PWR38"
+    (uuid "519a664d-4d47-4cb1-8529-013e9ccfe7f7")
+    (property "Reference" "#PWR40"
       (at 266.7 168.91 0)
       (effects
         (font
@@ -6923,11 +7219,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "c2d98568-6407-4391-a80c-ddd690e0a111"))
+      (uuid "bfedeb94-d55d-4db9-8355-12792187d4c1"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR38")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR40")
           (unit 1)))))
   (wire
     (pts
@@ -6936,7 +7232,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "813bd2a8-9dc8-4742-a310-73ebe7062af7"))
+    (uuid "868d61cd-4027-441e-83b7-5de37ce7f09f"))
   (label "VREF"
     (at 266.7 181.61 270)
     (fields_autoplaced yes)
@@ -6944,7 +7240,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "4e18245c-6231-4e92-8b07-5be3bd170d74"))
+    (uuid "3e10b058-c9a4-4b38-8fca-d7ffb4f3d6e0"))
   (symbol
     (lib_id "Device:R")
     (at 276.86 175.26 0)
@@ -6953,7 +7249,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "b6afdbcc-2d4c-41ad-a66b-bf24dfb9685e")
+    (uuid "eadc672a-99cc-45b7-90fd-3b088f35beaa")
     (property "Reference" "R17"
       (at 279.86 173.99 0)
       (effects
@@ -6985,12 +7281,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "f1b12c68-343d-429d-8bd5-f5556a4b9c08"))
+      (uuid "a91bc1d9-7507-4532-b977-18ead11eada8"))
     (pin "2"
-      (uuid "acd17393-9407-410d-a9c3-9f9474c9320c"))
+      (uuid "ecf46be9-75c0-47ec-bf92-ce3480b803ed"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R17")
           (unit 1)))))
   (wire
@@ -7000,7 +7296,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "67aa84fd-97a2-4e3f-9777-80ab9e1aef00"))
+    (uuid "400bc7a3-c8d4-47e5-bb13-ae3ebdb9a426"))
   (label "VREF"
     (at 276.86 168.91 90)
     (fields_autoplaced yes)
@@ -7008,7 +7304,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "64af407f-37ab-41ef-8093-118a7965c2cf"))
+    (uuid "0d54d961-c32b-4447-bcb6-544e8f7bd534"))
   (wire
     (pts
       (xy 276.86 179.07)
@@ -7016,7 +7312,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "70c74b4e-59a7-4559-9b43-cab89eec80c9"))
+    (uuid "4aed0bce-3021-42fd-9a1c-a98cdd7ba75a"))
   (symbol
     (lib_id "power:GND")
     (at 276.86 181.61 0)
@@ -7025,8 +7321,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "44d06547-f148-4ed0-8cce-5fb58ed5bb78")
-    (property "Reference" "#PWR39"
+    (uuid "0ce2c208-320e-4601-99ca-5c82d033afc9")
+    (property "Reference" "#PWR41"
       (at 276.86 181.61 0)
       (effects
         (font
@@ -7050,11 +7346,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "df09a3c9-fb34-46b5-86ba-da19e2ea72b7"))
+      (uuid "a81d6b70-061e-47a9-b937-4c6264d7920c"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR39")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR41")
           (unit 1)))))
   (symbol
     (lib_id "Device:C")
@@ -7064,7 +7360,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "8381f38e-646b-407d-9fa8-c4fbf4e9c95e")
+    (uuid "7f918969-1982-4cef-8621-38101646d5bb")
     (property "Reference" "C9"
       (at 328.12 196.85 0)
       (effects
@@ -7096,12 +7392,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "689cfbc3-e7be-462b-88cb-a7856e45a5fe"))
+      (uuid "4c98b861-ea82-4ea1-8cc5-c6e41d660ecf"))
     (pin "2"
-      (uuid "2b766e49-ff37-410b-ac1c-5838167cfc7d"))
+      (uuid "f108807e-97b8-4e1e-a3fa-098c895cb61f"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C9")
           (unit 1)))))
   (wire
@@ -7111,7 +7407,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "43a9b476-eaae-4ae7-96f8-a8aeccf4193c"))
+    (uuid "61d52310-d59e-4381-b330-6336bca485a6"))
   (symbol
     (lib_id "power:+5V")
     (at 325.12 191.77 0)
@@ -7120,8 +7416,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "ea2f2b6d-fc17-4a60-9297-632569a11084")
-    (property "Reference" "#PWR40"
+    (uuid "02e4ab06-860b-40ba-bba0-fd6d60174857")
+    (property "Reference" "#PWR42"
       (at 325.12 191.77 0)
       (effects
         (font
@@ -7145,11 +7441,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "003e55c7-a5a6-4791-b0a3-d539ec46d19c"))
+      (uuid "1298f742-6924-4c93-9f65-f04212ee7a16"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR40")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR42")
           (unit 1)))))
   (wire
     (pts
@@ -7158,7 +7454,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "4053ebfe-298f-48d7-a761-6a05e30cc4ac"))
+    (uuid "b019f7c8-6cac-4547-ab3d-e4deeb98e27a"))
   (symbol
     (lib_id "power:GND")
     (at 325.12 204.47 0)
@@ -7167,8 +7463,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "0c2775fc-4b7c-4b40-b1d5-0766cfe1e765")
-    (property "Reference" "#PWR41"
+    (uuid "c1166232-6a1e-4aec-85c9-8a753eb50673")
+    (property "Reference" "#PWR43"
       (at 325.12 204.47 0)
       (effects
         (font
@@ -7192,11 +7488,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "c5004f6f-9dad-48a6-ace7-4bf5f43aadcd"))
+      (uuid "a1fb4003-1024-48ab-a53f-f89375cf573f"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR41")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR43")
           (unit 1)))))
   (symbol
     (lib_id "Sensor_Temperature:DS18B20Z")
@@ -7206,7 +7502,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "98ed7b16-8b67-4be9-bdcb-64a3816ac71a")
+    (uuid "655b5f96-1fa1-4fb8-882d-82e0cea07612")
     (property "Reference" "U3"
       (at 87.9 115.34 0)
       (effects
@@ -7244,24 +7540,24 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "769896d9-2cdf-4805-afe5-795b3b0e77ff"))
+      (uuid "05744ab7-322e-4a8d-9748-41e43b0af0d5"))
     (pin "2"
-      (uuid "815a6620-aeac-4b72-a43a-3202ec06a37d"))
+      (uuid "1e37bc6b-5fe0-4bbf-a248-58eeab3e5741"))
     (pin "6"
-      (uuid "40a9c513-a694-4bab-96c2-50a53677fff4"))
+      (uuid "127eb41b-041a-445e-8c6a-261a7c0ae8c4"))
     (pin "3"
-      (uuid "637c32a9-3523-4846-9a79-44fa61d85e06"))
+      (uuid "e9861a4e-f558-489a-919b-34247752f884"))
     (pin "5"
-      (uuid "86122f3c-e93f-4b6f-84a0-89336ea3db53"))
+      (uuid "f382f624-6c17-4485-8f1e-1ad5513f06e7"))
     (pin "7"
-      (uuid "226524a1-60c5-471a-b605-011f8f7040cc"))
+      (uuid "dcc91477-91b5-4dce-a2c6-00132cda4580"))
     (pin "8"
-      (uuid "2c4ba5fd-6f3e-4ba5-b986-13ed1319db3e"))
+      (uuid "9758c653-eb0d-43dd-841e-6e8b13608855"))
     (pin "4"
-      (uuid "f708c124-5133-4f26-ab46-aecb2fb1056a"))
+      (uuid "b49e17e1-d3cf-49a6-bf02-f389110894db"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U3")
           (unit 1)))))
   (wire
@@ -7271,7 +7567,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "59876715-d8a1-4107-958d-feaf81acf4d6"))
+    (uuid "5545fdc7-8bf8-4146-81c3-8f6c8f34979c"))
   (symbol
     (lib_id "power:+3V3")
     (at 93.98 114.3 0)
@@ -7280,8 +7576,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "731b31c4-7684-447f-88fe-6f4eac247c1b")
-    (property "Reference" "#PWR42"
+    (uuid "e5a1d88f-580c-497f-b49b-9acc505371a6")
+    (property "Reference" "#PWR44"
       (at 93.98 114.3 0)
       (effects
         (font
@@ -7305,11 +7601,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "948917da-a505-43b7-8af5-19dbc8419216"))
+      (uuid "2d3b3f93-fd3a-4918-9098-ee923f2384cc"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR42")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR44")
           (unit 1)))))
   (wire
     (pts
@@ -7318,7 +7614,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "6b6ed5c2-06a1-4ccc-bc79-67f840efb8c2"))
+    (uuid "005abc43-d77f-45eb-82c2-35d4f7a73cc4"))
   (symbol
     (lib_id "power:GND")
     (at 93.98 134.62 0)
@@ -7327,8 +7623,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "84f4d0fa-1590-4dc8-97ca-65c82c875aab")
-    (property "Reference" "#PWR43"
+    (uuid "f07ea3a3-15b9-45b9-878f-3601ae11f074")
+    (property "Reference" "#PWR45"
       (at 93.98 134.62 0)
       (effects
         (font
@@ -7352,11 +7648,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "134c9d6a-704b-4cec-ae43-80ecb412116c"))
+      (uuid "3a13fbb4-30e7-46d3-8058-bf04b6b6e692"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR43")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR45")
           (unit 1)))))
   (wire
     (pts
@@ -7365,7 +7661,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "8a413443-6f84-4423-b603-1e9de93b8b60"))
+    (uuid "17988134-6836-4dbf-b075-f518e84072e2"))
   (label "ESP_IO2"
     (at 104.14 124.46 0)
     (fields_autoplaced yes)
@@ -7373,7 +7669,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "4057c702-c1b5-40e4-8294-3949c04a4806"))
+    (uuid "fff3da73-031e-453c-961a-201030c9fade"))
   (symbol
     (lib_id "Device:C")
     (at 71.12 124.46 0)
@@ -7382,7 +7678,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "75fad11f-b713-4cf2-9f80-bcf6dc54059e")
+    (uuid "3fd467e5-ae46-4e1f-8a47-a41c2e501bfd")
     (property "Reference" "C10"
       (at 74.12 123.19 0)
       (effects
@@ -7414,12 +7710,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "cac2244c-a3fd-4d70-9d8d-a9ea17d41ef2"))
+      (uuid "49dd4327-64c6-46fd-8ac6-2a167f876bd0"))
     (pin "2"
-      (uuid "4db7559f-8987-4b10-9134-ae7a26f411d4"))
+      (uuid "e22ee597-7c7b-4d62-a1f2-4d16dfa3a3db"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C10")
           (unit 1)))))
   (wire
@@ -7429,7 +7725,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "6b2973e5-5d59-4faf-ac4e-8b63310ff87c"))
+    (uuid "ff147223-7965-4e3b-b7f7-42c67e320e5e"))
   (symbol
     (lib_id "power:+3V3")
     (at 71.12 118.11 0)
@@ -7438,8 +7734,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "d09cdb47-d49c-479e-b476-e9198683513a")
-    (property "Reference" "#PWR44"
+    (uuid "e174e094-13e9-43a0-a73b-941e8520f6b0")
+    (property "Reference" "#PWR46"
       (at 71.12 118.11 0)
       (effects
         (font
@@ -7463,11 +7759,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "78f9dddf-97cc-4a11-a122-f7f2b1948f22"))
+      (uuid "10865f13-87c4-4a78-8a1b-a6ecc3367d0d"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR44")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR46")
           (unit 1)))))
   (wire
     (pts
@@ -7476,7 +7772,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "82598f02-8159-467d-ae25-75e9b2a3c7c6"))
+    (uuid "f1b64a2d-37c8-4d6d-8738-cc7d06c8a30d"))
   (symbol
     (lib_id "power:GND")
     (at 71.12 130.81 0)
@@ -7485,8 +7781,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "7dd78bf8-535f-4fe6-932e-a6f16f6f1d0f")
-    (property "Reference" "#PWR45"
+    (uuid "1596ce26-ce79-4a65-9abf-1bb5bcb2eceb")
+    (property "Reference" "#PWR47"
       (at 71.12 130.81 0)
       (effects
         (font
@@ -7510,11 +7806,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "0562ba7f-af2e-48e8-ac1d-23782b927faa"))
+      (uuid "10952ffb-7c19-4d9f-9399-cf91f632b3ce"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR45")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR47")
           (unit 1)))))
   (symbol
     (lib_id "Device:R_Shunt")
@@ -7524,7 +7820,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "b0408bfc-d914-42e3-9ded-ebb503307598")
+    (uuid "f54eb277-918f-41bd-b51c-cfe3975a6b1c")
     (property "Reference" "R20"
       (at 73.7 158.75 0)
       (effects
@@ -7562,16 +7858,16 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "fe0e16b0-10f5-4d93-b353-f914bcda3846"))
+      (uuid "4eaed0bc-8d1b-4ad7-b4f0-99829146938a"))
     (pin "4"
-      (uuid "5cb8f40c-7b12-479c-a348-2a4a2fc81a11"))
+      (uuid "4e9b51fe-3428-40ed-be64-6a75a57bd79c"))
     (pin "2"
-      (uuid "39683877-6e58-4791-bb15-0f2b49c1b441"))
+      (uuid "153c61d6-8c93-4e92-b0e0-4328a93b8ea9"))
     (pin "3"
-      (uuid "044bf927-997a-4f31-aae8-28f65cb3545b"))
+      (uuid "240d84c9-b1a0-4a9f-b87e-412d47d530b3"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R20")
           (unit 1)))))
   (wire
@@ -7581,7 +7877,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "88a0dda4-48b5-457f-b29b-f190563c41be"))
+    (uuid "1b63776b-2b68-4d81-b86c-6bb3cdcca3b9"))
   (symbol
     (lib_id "power:+5V")
     (at 76.2 152.4 0)
@@ -7590,8 +7886,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "48b347ae-bacc-4475-bd11-42aa8eca750f")
-    (property "Reference" "#PWR46"
+    (uuid "c8e9e1b0-ca65-4099-bc5e-650a19d68adf")
+    (property "Reference" "#PWR48"
       (at 76.2 152.4 0)
       (effects
         (font
@@ -7615,11 +7911,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "0668614c-2a64-48a2-b083-5a6772756da8"))
+      (uuid "9b2c69bc-6099-4bd5-883e-5a23873e1e3a"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR46")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR48")
           (unit 1)))))
   (wire
     (pts
@@ -7628,7 +7924,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "e1e67be0-135d-4a5a-9e40-86c865213d2c"))
+    (uuid "141a9051-d288-4423-866d-bf17b7998aac"))
   (label "TILE_5V"
     (at 76.2 167.64 270)
     (fields_autoplaced yes)
@@ -7636,7 +7932,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "e6888d95-15f0-4fa6-b813-9a64e74e9642"))
+    (uuid "a43c9e04-e698-4776-a1c0-82e3a3922928"))
   (wire
     (pts
       (xy 78.74 157.48)
@@ -7644,7 +7940,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "50eef004-bd5f-4937-ba45-4e1532a8f429"))
+    (uuid "5ec639b3-ad31-4011-8fd4-c3de4c0e1976"))
   (label "ISENSE_P"
     (at 81.28 157.48 0)
     (fields_autoplaced yes)
@@ -7652,7 +7948,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "63dccb29-30b0-4b36-a31e-8f845499d74d"))
+    (uuid "ac4bec4f-2e1c-4441-a2da-888324e5ac55"))
   (wire
     (pts
       (xy 78.74 162.56)
@@ -7660,7 +7956,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "598caeac-08bb-40a8-9ec7-ceadc2d10689"))
+    (uuid "3cf244d6-60ae-4cbc-884a-1065332fd2da"))
   (label "ISENSE_N"
     (at 81.28 162.56 0)
     (fields_autoplaced yes)
@@ -7668,7 +7964,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "4fd2b86e-cb36-4b7f-8ebb-16a03b06dc34"))
+    (uuid "ec1186b4-7609-401d-a93a-94f48c95b758"))
   (symbol
     (lib_id "Sensor_Energy:INA226")
     (at 116.84 167.64 0)
@@ -7677,7 +7973,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "2b47b5c1-af82-427b-89b6-e91bd4f277e2")
+    (uuid "b7d22986-55a4-409c-b4b4-324b08f83ab2")
     (property "Reference" "U5"
       (at 109.22 153.44 0)
       (effects
@@ -7715,28 +8011,28 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "8"
-      (uuid "f6675824-d79d-4c4c-8431-74c3e1068f90"))
+      (uuid "3c70b574-07b3-47e8-ac84-abe756087879"))
     (pin "10"
-      (uuid "1956bbb5-d04f-4c17-af21-d08b1dd7f498"))
+      (uuid "b1bc3fa2-7aa8-40ed-ac4c-cf913dbd99b8"))
     (pin "9"
-      (uuid "0a996b76-f923-4a60-a237-c2301052ba0f"))
+      (uuid "ddb80e72-2aae-463a-bcf0-59e4c5770901"))
     (pin "6"
-      (uuid "a98a5a84-af97-4fd9-9503-4e361e3969b3"))
+      (uuid "227113a9-8f1a-4185-9171-395ec95c5f61"))
     (pin "7"
-      (uuid "85dbb09f-d4ed-4d0f-bf22-573ca18c8ca8"))
+      (uuid "e6431d01-fb68-43ea-b37c-aeae7be7d7d1"))
     (pin "1"
-      (uuid "83ab39a4-7765-4318-bd79-543bac6557b1"))
+      (uuid "1ec994ec-85d5-43c1-ba24-35de8861fe64"))
     (pin "2"
-      (uuid "9b5e9d23-2a87-4807-a772-1e2238ab05c4"))
+      (uuid "5c5ef335-0812-412e-afc0-937b03af5501"))
     (pin "4"
-      (uuid "ef741d51-d883-4d59-a034-f0a823e31731"))
+      (uuid "e8894279-ae01-4c06-a600-99d78836be29"))
     (pin "5"
-      (uuid "acc1dfb8-3c9f-4a57-9695-defa53082bd3"))
+      (uuid "537c9aad-0683-45ec-a71e-0a74cfa1a017"))
     (pin "3"
-      (uuid "434860f9-2343-4830-89e9-8f7520f13d90"))
+      (uuid "485ea8bb-dad6-477c-8d72-d335217f30ab"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "U5")
           (unit 1)))))
   (wire
@@ -7746,7 +8042,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "d52c7395-1e85-4a2b-b4f3-97340e94df29"))
+    (uuid "13266390-7496-482e-8766-0b1f72356b4a"))
   (label "ISENSE_N"
     (at 104.14 160.02 180)
     (fields_autoplaced yes)
@@ -7754,7 +8050,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "43f18cec-2d77-4594-8ea0-7db530a01d4e"))
+    (uuid "30dc2b20-d0e4-4352-87d3-c0fb596ed6c2"))
   (wire
     (pts
       (xy 106.68 170.18)
@@ -7762,7 +8058,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "9aa112cb-68e8-491a-a607-a886893e5fad"))
+    (uuid "ca1982a5-b134-4898-9573-a2ad2e16de5c"))
   (label "ISENSE_P"
     (at 104.14 170.18 180)
     (fields_autoplaced yes)
@@ -7770,7 +8066,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "7e0e38b3-951a-493c-bcb2-648fa4abd6e6"))
+    (uuid "9341e340-3a8e-46e2-89e9-a41b94ae8346"))
   (wire
     (pts
       (xy 106.68 172.72)
@@ -7778,7 +8074,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "d210712d-96d5-4e35-b72d-b78f746e1bbd"))
+    (uuid "bbe2fa6a-5538-494d-a42b-261fbad9bc79"))
   (label "ISENSE_N"
     (at 104.14 172.72 180)
     (fields_autoplaced yes)
@@ -7786,7 +8082,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "05d8bebb-e4fd-4652-b1f9-2d5bc6be2e1d"))
+    (uuid "c11a1299-c3b3-4013-8664-a34b8d21d1e1"))
   (wire
     (pts
       (xy 116.84 154.94)
@@ -7794,7 +8090,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "99da5fec-b380-42d2-8427-65c1df5f4b9c"))
+    (uuid "0474ced5-eebe-48cc-8474-7e6364ae5d6d"))
   (symbol
     (lib_id "power:+3V3")
     (at 116.84 152.4 0)
@@ -7803,8 +8099,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "553e9d32-ca27-4f75-baf6-2529a5fa4d4a")
-    (property "Reference" "#PWR47"
+    (uuid "72c305bc-4872-4ab5-812b-732c55caee3e")
+    (property "Reference" "#PWR49"
       (at 116.84 152.4 0)
       (effects
         (font
@@ -7828,11 +8124,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "38b4de03-668b-4e02-85bc-ac5e65019897"))
+      (uuid "bcc8a8a5-7c0b-4bec-9220-e252accfef3b"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR47")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR49")
           (unit 1)))))
   (wire
     (pts
@@ -7841,7 +8137,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "1a03e53f-9e4e-4576-a04e-7fd8e007dcad"))
+    (uuid "e61eedf9-8f01-4c8d-965c-2fa079784ecc"))
   (symbol
     (lib_id "power:GND")
     (at 116.84 182.88 0)
@@ -7850,8 +8146,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "6e275662-a751-4709-a3e0-e6c3ae682602")
-    (property "Reference" "#PWR48"
+    (uuid "b70c7cd5-6b66-48f5-88c8-cafabac24bb9")
+    (property "Reference" "#PWR50"
       (at 116.84 182.88 0)
       (effects
         (font
@@ -7875,11 +8171,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "d9298673-c84c-40bd-a5b5-3831ec95cb00"))
+      (uuid "3fafacb4-a3aa-4e38-8a72-69c3ccedda1a"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR48")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR50")
           (unit 1)))))
   (wire
     (pts
@@ -7888,7 +8184,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "ac7c9c44-588e-47b8-81f6-ad6fe8287b1d"))
+    (uuid "d95a84b1-b565-45a4-a6ea-d9353dfe2668"))
   (wire
     (pts
       (xy 129.54 160.02)
@@ -7896,7 +8192,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "34078e17-33b8-4969-a5c7-f5912bdb7fad"))
+    (uuid "52dadb34-57e4-40a7-91d8-7cc8180d51c4"))
   (wire
     (pts
       (xy 127 162.56)
@@ -7904,7 +8200,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "67d6b32d-e39b-48e4-b0fe-7b0dc57fee3c"))
+    (uuid "649d543d-9db0-479a-b282-9a5e2c7714ac"))
   (symbol
     (lib_id "power:GND")
     (at 129.54 162.56 90)
@@ -7913,8 +8209,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "17d32ffa-325b-4bdc-ac99-791488943f8c")
-    (property "Reference" "#PWR49"
+    (uuid "2d1e9ea9-547c-459f-99b7-d74efda7485d")
+    (property "Reference" "#PWR51"
       (at 129.54 162.56 0)
       (effects
         (font
@@ -7938,11 +8234,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "03be8b38-7df7-4f9f-a306-ce7c4435df86"))
+      (uuid "a121d69a-bea6-4583-ba0c-63932f864d87"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR49")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR51")
           (unit 1)))))
   (wire
     (pts
@@ -7951,7 +8247,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "808a2d32-60f0-489d-bf08-eec6fafde60d"))
+    (uuid "75b561a2-d8bd-4b1d-894e-96dceff16ffa"))
   (label "SDA"
     (at 129.54 167.64 0)
     (fields_autoplaced yes)
@@ -7959,7 +8255,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "5d00763c-f6b8-4de1-b1ba-81d01f8d5054"))
+    (uuid "06505184-3b81-42ec-b268-963317410e3b"))
   (wire
     (pts
       (xy 127 170.18)
@@ -7967,7 +8263,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "24280422-7743-4518-b6d2-5ce134f4445a"))
+    (uuid "dfe45ab2-4d1d-416f-b1c6-ee9612502375"))
   (label "SCL"
     (at 129.54 170.18 0)
     (fields_autoplaced yes)
@@ -7975,10 +8271,10 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "c2b04b6f-876c-46f9-a37c-e00dc5cda272"))
+    (uuid "10ca7caf-bfbf-435f-8dd6-5c689187849b"))
   (no_connect
     (at 127 175.26)
-    (uuid "1b9e35a1-567d-4e60-8061-8fa81f10d976"))
+    (uuid "5aac5d3e-3a4a-4696-943c-6fad22049ab8"))
   (symbol
     (lib_id "Device:C")
     (at 138.43 167.64 0)
@@ -7987,7 +8283,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "55bc9d21-8381-4bc5-a9dd-ea23038285c8")
+    (uuid "ac43d1b3-362b-41f5-a714-b6c7ac68b150")
     (property "Reference" "C11"
       (at 141.43 166.37 0)
       (effects
@@ -8019,12 +8315,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "d08c533d-9537-4e2e-9c91-7a074b9b9874"))
+      (uuid "a4489819-23d7-4c68-9a71-c7b4969c12d0"))
     (pin "2"
-      (uuid "7b31fe55-bfaf-4451-b451-2c6584e7a27d"))
+      (uuid "372bd6c9-b0a7-481a-9b49-2d8119f9ee62"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "C11")
           (unit 1)))))
   (wire
@@ -8034,7 +8330,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "ca846728-3aef-4f5b-b211-3b8b99432c0b"))
+    (uuid "58e229ab-d7e7-4878-9eac-7cf4e6432ca5"))
   (symbol
     (lib_id "power:+3V3")
     (at 138.43 161.29 0)
@@ -8043,8 +8339,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c7cda619-b5ec-4fda-8ba2-6bef692030db")
-    (property "Reference" "#PWR50"
+    (uuid "cffd1f9d-5a71-46af-ab43-1f86b185ecab")
+    (property "Reference" "#PWR52"
       (at 138.43 161.29 0)
       (effects
         (font
@@ -8068,11 +8364,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "57604129-d4a6-4805-97b5-9ebff61c3156"))
+      (uuid "4e3f5629-c07d-4e97-9e49-1944b395264f"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR50")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR52")
           (unit 1)))))
   (wire
     (pts
@@ -8081,7 +8377,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "7d78fd1c-cacc-4bb7-82c5-60140ae5f785"))
+    (uuid "7d4c34c7-5372-4ca4-8d42-24d01ed31d7b"))
   (symbol
     (lib_id "power:GND")
     (at 138.43 173.99 0)
@@ -8090,8 +8386,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "841d216c-b76d-408a-83c0-187eb5787005")
-    (property "Reference" "#PWR51"
+    (uuid "764ec642-d885-4d6e-9053-00b969403bd5")
+    (property "Reference" "#PWR53"
       (at 138.43 173.99 0)
       (effects
         (font
@@ -8115,11 +8411,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "834421e1-60cb-4e25-b073-5d012fe28d71"))
+      (uuid "bb29795b-5136-4167-bf37-45f4d282a047"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR51")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR53")
           (unit 1)))))
   (symbol
     (lib_id "Connector_Generic:Conn_02x03_Odd_Even")
@@ -8129,7 +8425,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c71003cb-a33c-4458-94bb-b311ddc486d2")
+    (uuid "9a98c7ff-0302-472e-800b-ef8f6efc6167")
     (property "Reference" "J1"
       (at 381 92.72 0)
       (effects
@@ -8167,20 +8463,20 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "60a383b3-35d3-4d11-8698-92eb4a0de5c1"))
+      (uuid "78e0e7fc-e033-4cf3-b6fd-f8d10de2a6f1"))
     (pin "3"
-      (uuid "ec8adc7d-f96b-4a17-a33b-45322a60a761"))
+      (uuid "09ef1010-806d-46e1-8b6f-e2f61c76367f"))
     (pin "5"
-      (uuid "325e60e9-3e3c-49c4-8755-36a0a3527568"))
+      (uuid "75eaff78-6a37-4d2f-93e2-3225e8edd373"))
     (pin "2"
-      (uuid "c39877d5-f2c9-485a-9e9f-be1d089f063c"))
+      (uuid "e372571f-9a34-4f92-829b-6f806d577c8c"))
     (pin "4"
-      (uuid "6fde565e-fbdc-43df-b84e-768e25de8c50"))
+      (uuid "b932ae56-4b10-49e7-9309-e252013df986"))
     (pin "6"
-      (uuid "01cc045a-96d1-4608-b69f-160952b744a1"))
+      (uuid "e7410ca1-b5a1-4a2e-961d-899e450442aa"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "J1")
           (unit 1)))))
   (wire
@@ -8190,7 +8486,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "2895ef65-7424-4896-ba90-e1a6775fb5d1"))
+    (uuid "f5497512-4216-4362-b79f-f0aef9229472"))
   (label "TILE_5V"
     (at 378.46 96.52 180)
     (fields_autoplaced yes)
@@ -8198,7 +8494,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "15e65dde-3baa-4d6e-b9f5-ef2af476390b"))
+    (uuid "603aff05-256d-4976-abe4-b6fb488ad74b"))
   (wire
     (pts
       (xy 381 99.06)
@@ -8206,7 +8502,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "dfb448f2-04f6-4a95-a0f9-d0370b2a5a74"))
+    (uuid "51d30779-09e2-4717-b5b7-28bc3f1d134a"))
   (label "TILE_DIN"
     (at 378.46 99.06 180)
     (fields_autoplaced yes)
@@ -8214,7 +8510,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "0bbbdaba-d361-4ece-a027-a32d29079eef"))
+    (uuid "21297203-2ba3-473f-a368-e5d2e2133cd1"))
   (wire
     (pts
       (xy 381 101.6)
@@ -8222,7 +8518,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "f56587e1-1460-4075-81f2-668603747ff7"))
+    (uuid "70f341c4-18f4-45ae-8f1c-a662630a8b69"))
   (label "TILE_CLK"
     (at 378.46 101.6 180)
     (fields_autoplaced yes)
@@ -8230,7 +8526,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "2e4b494c-7ed0-403d-aba9-ce541e300bd2"))
+    (uuid "c26d051e-2e41-4561-924d-f9542b5efb0f"))
   (wire
     (pts
       (xy 393.7 96.52)
@@ -8238,7 +8534,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "c24ea711-f4b4-4f06-8d07-9800579e4cf9"))
+    (uuid "58992e5d-3178-4aa0-b188-6ae251c994ed"))
   (label "TILE_LOAD"
     (at 396.24 96.52 0)
     (fields_autoplaced yes)
@@ -8246,10 +8542,10 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "35817a26-06c3-4aca-9646-e6be9258b35d"))
+    (uuid "3af52599-59bd-44b5-b6f2-337958b78f4e"))
   (no_connect
     (at 393.7 99.06)
-    (uuid "c614a3a9-676a-45ef-b119-d90205b092b3"))
+    (uuid "264b325b-0263-423f-8966-57084d027100"))
   (wire
     (pts
       (xy 393.7 101.6)
@@ -8257,7 +8553,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "077bf7c7-0a43-442c-99c9-c7e79343eb51"))
+    (uuid "f1f54a3e-357b-4617-a6cc-ca224779b826"))
   (wire
     (pts
       (xy 396.24 101.6)
@@ -8265,7 +8561,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "f6d70e57-cd39-4306-bf30-2a4c1e33d008"))
+    (uuid "4c8f5e5d-4ae4-4dca-9deb-ead7cdf78c19"))
   (symbol
     (lib_id "power:GND")
     (at 396.24 104.14 0)
@@ -8274,8 +8570,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "bad2d8ce-6988-48f5-9608-90268dbe8e2d")
-    (property "Reference" "#PWR52"
+    (uuid "51980c1f-c5d0-4e74-a61c-ee98271a4d22")
+    (property "Reference" "#PWR54"
       (at 396.24 104.14 0)
       (effects
         (font
@@ -8299,11 +8595,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "57d6b13c-a52f-4670-8d25-ec7b8a6793ae"))
+      (uuid "1ec705a5-4b1a-4023-b6b2-a4311c4b4cc2"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR52")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR54")
           (unit 1)))))
   (symbol
     (lib_id "Connector_Generic:Conn_02x03_Odd_Even")
@@ -8313,7 +8609,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "34dc0a8a-194c-4f49-bf02-fb1694758052")
+    (uuid "b6eb286a-59c9-4537-8d13-a5f205dd8b7b")
     (property "Reference" "J2"
       (at 381 135.9 0)
       (effects
@@ -8351,20 +8647,20 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "7d4d9720-7e26-4f3a-9835-0801634ee97d"))
+      (uuid "17121f9e-5b83-4408-bef0-11ffde35d6f8"))
     (pin "3"
-      (uuid "487c9b89-40cf-492e-8a1e-63a9ea05f9aa"))
+      (uuid "423901c0-5036-4fb8-9fbe-ee42ce75eca8"))
     (pin "5"
-      (uuid "31658052-0e4a-40f4-966a-85be1c56a61f"))
+      (uuid "e02817a7-1c60-439a-a7d6-50d852860689"))
     (pin "2"
-      (uuid "ba558cff-be46-46b5-843e-b4a8f014b02e"))
+      (uuid "24cb7030-29ed-48a3-b1ae-53888aa87c1e"))
     (pin "4"
-      (uuid "332fadbd-1310-49df-a413-42efc64d3e46"))
+      (uuid "9d783dc8-cb87-4a9d-95ee-b87f7959acb0"))
     (pin "6"
-      (uuid "1531ae21-4e01-4c2c-88f3-ebe24a42de04"))
+      (uuid "1e21f33a-6f8d-428a-a02c-49921bf449d2"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "J2")
           (unit 1)))))
   (wire
@@ -8374,7 +8670,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "421a1cea-f65a-4a92-a349-e48ab38d075f"))
+    (uuid "4f12be3c-d235-436b-aa3b-6efa62d1767f"))
   (label "TILE_5V"
     (at 378.46 139.7 180)
     (fields_autoplaced yes)
@@ -8382,7 +8678,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "ca09a835-e472-4992-aa29-ce510b03eb2d"))
+    (uuid "b82d4984-802b-4f3c-9915-ff634b234542"))
   (wire
     (pts
       (xy 381 142.24)
@@ -8390,7 +8686,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "c186d494-8d17-4123-b32e-7046667f4a4c"))
+    (uuid "ace7896c-d534-4f4b-b12a-c7e9a592bc46"))
   (label "SCL"
     (at 378.46 142.24 180)
     (fields_autoplaced yes)
@@ -8398,13 +8694,13 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "33a30958-0d8d-4758-8c84-723dd6bd9f38"))
+    (uuid "609e2bc0-f6f8-48f3-9856-cfed3ae8884b"))
   (no_connect
     (at 381 144.78)
-    (uuid "a6a590ad-5362-4863-9469-6ef6fbe7f72a"))
+    (uuid "769e8c87-dd5a-4976-83de-91f64ce61f74"))
   (no_connect
     (at 393.7 139.7)
-    (uuid "d0b365b5-5712-48e1-867b-274fa83fb5e2"))
+    (uuid "157344ca-c8a0-4c85-a93b-c78448405e59"))
   (wire
     (pts
       (xy 393.7 142.24)
@@ -8412,7 +8708,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "cc4d7d8c-6eb0-47d8-ab51-22d5c6fb4659"))
+    (uuid "93500357-8d27-4815-9d14-bbedf9f9bbcb"))
   (label "SDA"
     (at 396.24 142.24 0)
     (fields_autoplaced yes)
@@ -8420,7 +8716,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "d7988c7b-7630-41bc-a933-0e037bcd07aa"))
+    (uuid "9e8feb48-3584-4c8f-b33f-837e516a184d"))
   (wire
     (pts
       (xy 393.7 144.78)
@@ -8428,7 +8724,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "8044c742-4f5f-49ce-9a16-92cb066ebe39"))
+    (uuid "e7d55585-d135-4b7f-a6c5-e0d8cd52f5bd"))
   (wire
     (pts
       (xy 396.24 144.78)
@@ -8436,7 +8732,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "a2546935-ffb8-4a87-a934-bb071ea44d3c"))
+    (uuid "8264b9df-ea4a-47d9-b4a0-3a2cee111fe6"))
   (symbol
     (lib_id "power:GND")
     (at 396.24 147.32 0)
@@ -8445,8 +8741,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "d7fced8f-b476-417e-9c83-793ecf843503")
-    (property "Reference" "#PWR53"
+    (uuid "263d93ab-9077-4a25-91a1-8511261f46ef")
+    (property "Reference" "#PWR55"
       (at 396.24 147.32 0)
       (effects
         (font
@@ -8470,11 +8766,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "80c62753-dde9-453a-82d2-aee628b32346"))
+      (uuid "1b43d29c-d3b7-4bd3-b4b5-e356ad70f3f4"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR53")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR55")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -8484,7 +8780,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "680c0ce6-94a8-4420-8c31-6a556456f3cd")
+    (uuid "0e4eacab-1664-4471-a1f0-a7d81ed33d58")
     (property "Reference" "R14"
       (at 358.6 229.87 0)
       (effects
@@ -8516,12 +8812,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "d93e5ba0-6e76-4d4d-97ac-c9fd718489ca"))
+      (uuid "3476d289-43ae-4111-8f7d-ab6da75e3778"))
     (pin "2"
-      (uuid "512f758c-61bc-436d-959f-b1db9d5a0c9d"))
+      (uuid "326e8c8b-7629-423b-891a-99ae57be8a73"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R14")
           (unit 1)))))
   (wire
@@ -8531,7 +8827,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "54edefad-0d6e-4b50-9f5c-ce9ec734d128"))
+    (uuid "cdc92930-dad6-47e5-9e08-9369af96a602"))
   (symbol
     (lib_id "power:+3V3")
     (at 355.6 224.79 0)
@@ -8540,8 +8836,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "e2140a35-403e-4dcd-84cc-ee2e042aa3d0")
-    (property "Reference" "#PWR54"
+    (uuid "2b11479e-9886-41bc-b187-59c6704638cc")
+    (property "Reference" "#PWR56"
       (at 355.6 224.79 0)
       (effects
         (font
@@ -8565,11 +8861,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "5d58d1b9-22f6-469a-ad13-ba3d5b0df3a9"))
+      (uuid "a53f8598-913e-449c-b131-db2d1f7b7e99"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR54")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR56")
           (unit 1)))))
   (wire
     (pts
@@ -8578,7 +8874,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "08a1eeb1-d46d-4e06-96fd-cdce069c0404"))
+    (uuid "ed465fb9-c1b6-4f66-bef5-71b27e6a63bf"))
   (label "SCL"
     (at 355.6 237.49 270)
     (fields_autoplaced yes)
@@ -8586,7 +8882,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "f757115b-1895-4163-96c7-0c2093abc7d6"))
+    (uuid "375c7a12-f831-4fe3-957a-ff3398f2aeaa"))
   (symbol
     (lib_id "Device:R")
     (at 365.76 231.14 0)
@@ -8595,7 +8891,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "7befa036-e463-4128-8cae-4f5075c4dc97")
+    (uuid "a4dcf9cb-4c89-41fb-8449-09d10b43b758")
     (property "Reference" "R15"
       (at 368.76 229.87 0)
       (effects
@@ -8627,12 +8923,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "cc57f973-57f3-48d8-9f08-ea16b5650083"))
+      (uuid "c497e04f-23a4-439a-8645-919ddae8a59a"))
     (pin "2"
-      (uuid "b92bed18-9c72-41f8-9a2c-76e30b5fbb48"))
+      (uuid "1aac1df5-edbd-498d-9dc9-11c005d026b9"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R15")
           (unit 1)))))
   (wire
@@ -8642,7 +8938,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "b3a9bc1c-9ec2-4c77-9f9e-91bffc659a2c"))
+    (uuid "f7a1a969-a136-48ce-b7e1-c103444dfed0"))
   (symbol
     (lib_id "power:+3V3")
     (at 365.76 224.79 0)
@@ -8651,8 +8947,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "cd6a4a12-8fe0-431e-8358-df6620ceba29")
-    (property "Reference" "#PWR55"
+    (uuid "e98ebc3d-3613-4e0d-a84e-b2af31d2e10b")
+    (property "Reference" "#PWR57"
       (at 365.76 224.79 0)
       (effects
         (font
@@ -8676,11 +8972,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "3476c44e-e154-41e4-94e0-6756d79b7bf1"))
+      (uuid "59ff254f-3c35-439f-bad9-13fa468f602f"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR55")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR57")
           (unit 1)))))
   (wire
     (pts
@@ -8689,7 +8985,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "4e5ade15-5d49-4065-924c-8f556edbbf64"))
+    (uuid "56fbb055-f2f9-4609-adf7-3f84a5467677"))
   (label "SDA"
     (at 365.76 237.49 270)
     (fields_autoplaced yes)
@@ -8697,7 +8993,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "35085759-7307-4227-8ca0-6d66945155a8"))
+    (uuid "3632b9c1-4aab-46be-a834-5c97b0655e4e"))
   (symbol
     (lib_id "Connector_Generic:Conn_01x04")
     (at 386.08 190.5 0)
@@ -8706,7 +9002,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "e2c61970-f0a0-4f84-b645-3d687a30a85a")
+    (uuid "7de5536f-e3f3-40e0-8a6c-a969d6707625")
     (property "Reference" "J5"
       (at 389.08 189.23 0)
       (effects
@@ -8744,16 +9040,16 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "af738d72-c78a-46cf-94eb-80350d742285"))
+      (uuid "a618fbf4-7eb5-4629-bc0d-9752d0bc2fd3"))
     (pin "2"
-      (uuid "9477d4ba-0394-40d6-b2c4-113a3891e9d3"))
+      (uuid "152ef306-5f67-4540-9b9c-f0e8df37b279"))
     (pin "3"
-      (uuid "fe9227e8-dbd6-4018-9e0a-40a890178c6b"))
+      (uuid "ae605258-0999-4075-bfd3-aa87a66eae50"))
     (pin "4"
-      (uuid "41642e82-a9f9-40c3-b3d3-c6b94f61f1d8"))
+      (uuid "07d88e17-61b3-4161-8317-b71e17c8d1e6"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "J5")
           (unit 1)))))
   (wire
@@ -8763,7 +9059,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "aebb1c96-b259-4b1f-b047-1b7cbc0f8cf4"))
+    (uuid "b543fa20-9c70-4f03-b68d-520b2d563c58"))
   (wire
     (pts
       (xy 378.46 187.96)
@@ -8771,7 +9067,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "8d92cec9-e3aa-4691-bb56-e7548f53b621"))
+    (uuid "7b8fc7af-2cd4-4802-84a8-ab681a8d6456"))
   (symbol
     (lib_id "power:+3V3")
     (at 378.46 185.42 0)
@@ -8780,8 +9076,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "ec74c4f9-d2d2-4a1a-ae70-0757b45d5070")
-    (property "Reference" "#PWR56"
+    (uuid "f1f1db3f-0b91-4583-b7a0-e930aecf3205")
+    (property "Reference" "#PWR58"
       (at 378.46 185.42 0)
       (effects
         (font
@@ -8805,11 +9101,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "f6a352d8-cd95-4e6f-b9b1-f775f99600d4"))
+      (uuid "a9f1c4a7-134a-480e-9747-0d374daa3622"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR56")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR58")
           (unit 1)))))
   (wire
     (pts
@@ -8818,7 +9114,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "efebca89-a431-421a-aba5-7905df20a628"))
+    (uuid "f8ca9397-e602-4ba9-853e-bc8bfcd63236"))
   (label "LDR"
     (at 378.46 190.5 180)
     (fields_autoplaced yes)
@@ -8826,7 +9122,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "bb9518db-cb00-4f37-9406-da9eb147d1f4"))
+    (uuid "a0e798aa-5443-452e-87fd-017f21065930"))
   (wire
     (pts
       (xy 381 193.04)
@@ -8834,7 +9130,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "6b042f23-83b0-483e-8935-4e0c8e9fc8e1"))
+    (uuid "0d1241ab-d6bf-4caa-8b1b-8a27a7a9dcd2"))
   (label "IO12"
     (at 378.46 193.04 180)
     (fields_autoplaced yes)
@@ -8842,7 +9138,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "17fbe00e-d173-4b6c-968a-570f141589e1"))
+    (uuid "592ccd10-42bb-497f-920d-2c8458791052"))
   (wire
     (pts
       (xy 381 195.58)
@@ -8850,7 +9146,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "8ce81f8a-2e8d-422c-aaae-a4af39509017"))
+    (uuid "0237a091-dd1e-4957-9677-7bd55391aa7e"))
   (wire
     (pts
       (xy 378.46 195.58)
@@ -8858,7 +9154,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "1be5a53e-8385-4d31-a00b-3d80e5242f1c"))
+    (uuid "93a07533-39b4-4cd6-adb6-bb860306e7f7"))
   (symbol
     (lib_id "power:GND")
     (at 378.46 198.12 0)
@@ -8867,8 +9163,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "32c2d3fd-2426-4539-8e4e-43a5ad3455e0")
-    (property "Reference" "#PWR57"
+    (uuid "95da4379-8829-4485-8171-f65ea89651ef")
+    (property "Reference" "#PWR59"
       (at 378.46 198.12 0)
       (effects
         (font
@@ -8892,11 +9188,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "9925859c-dc4d-419d-8956-d5f746142503"))
+      (uuid "29fae7fa-593c-41df-ab6e-597a56ac15fb"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR57")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR59")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -8906,7 +9202,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "20607bfb-af68-47a4-8c71-9b39e93b8f9a")
+    (uuid "b2a21e87-e54d-4b75-ae7c-83348575cb2e")
     (property "Reference" "R18"
       (at 358.6 189.23 0)
       (effects
@@ -8938,12 +9234,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "9d8c6f64-4ab6-4850-93c0-0408f6a8c25b"))
+      (uuid "d0fd42c9-21c5-4abe-adf7-9041c13129c9"))
     (pin "2"
-      (uuid "e580dc44-e630-426a-97e1-d6a09f75202e"))
+      (uuid "060e185f-5e93-4d4f-bb83-6cd5e945eb1b"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R18")
           (unit 1)))))
   (wire
@@ -8953,7 +9249,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "db62534d-ac3f-4de9-8380-b7582834db41"))
+    (uuid "90bcf56a-7569-48d6-9df0-46c1304e97d9"))
   (label "LDR"
     (at 355.6 184.15 90)
     (fields_autoplaced yes)
@@ -8961,7 +9257,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "84a086eb-96bb-4770-816f-cecb82d3a500"))
+    (uuid "7824126a-ad86-44bd-89e5-cd50e3bf3df6"))
   (wire
     (pts
       (xy 355.6 194.31)
@@ -8969,7 +9265,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "94ff44b2-25b6-428b-97f6-b8ce94cb5a25"))
+    (uuid "b8b0fde7-12c3-4702-aaf2-a287195c6e68"))
   (label "ADC"
     (at 355.6 196.85 270)
     (fields_autoplaced yes)
@@ -8977,7 +9273,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "c421cd2a-ee5b-4167-b868-18a4459162dc"))
+    (uuid "3a3080d6-8786-4f4b-a789-94d7b8ba387c"))
   (symbol
     (lib_id "Device:R")
     (at 365.76 190.5 0)
@@ -8986,7 +9282,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c9636dd7-f38c-4539-983c-6ee9a825d1d6")
+    (uuid "b9734b07-04bc-4470-b0e4-72d7c8d188f0")
     (property "Reference" "R19"
       (at 368.76 189.23 0)
       (effects
@@ -9018,12 +9314,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "d2ddb7e9-d52e-445a-890e-ef81a408f609"))
+      (uuid "7f9e25b2-d498-40da-b4b0-e025d1e6d656"))
     (pin "2"
-      (uuid "32a308ca-ea06-4b5f-a35f-431b44542cc5"))
+      (uuid "3e51260a-000c-4250-8526-5fc115834f89"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "R19")
           (unit 1)))))
   (wire
@@ -9033,7 +9329,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "32e64a6a-7275-4120-a743-4790ee11502e"))
+    (uuid "995f660f-26e6-47a4-8c68-4080fc0d3807"))
   (label "ADC"
     (at 365.76 184.15 90)
     (fields_autoplaced yes)
@@ -9041,7 +9337,7 @@
       (font
         (size 1.27 1.27))
       (justify left bottom))
-    (uuid "7856b06a-826f-43bb-8527-b4d1393d81d0"))
+    (uuid "f0ec30f5-1265-4a08-b777-1ab00eaa8d68"))
   (wire
     (pts
       (xy 365.76 194.31)
@@ -9049,7 +9345,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "7281736d-1d5b-4289-a558-1424e2376993"))
+    (uuid "1a272977-1bd4-43a2-91db-bd9434b86837"))
   (symbol
     (lib_id "power:GND")
     (at 365.76 196.85 0)
@@ -9058,8 +9354,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "a8916811-256f-4182-b299-273dac74459b")
-    (property "Reference" "#PWR58"
+    (uuid "53b510e0-5482-4abe-aae6-91a73aae6665")
+    (property "Reference" "#PWR60"
       (at 365.76 196.85 0)
       (effects
         (font
@@ -9083,11 +9379,187 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "0d57860b-788e-48b7-a39c-3777fc760d39"))
+      (uuid "7d17c512-085c-48f6-b736-a2be64d1fb70"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR58")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR60")
+          (unit 1)))))
+  (symbol
+    (lib_id "Mechanical:MountingHole")
+    (at 76.2 58.42 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "426bb42c-2105-46df-b6fc-5312749bcfc8")
+    (property "Reference" "H1"
+      (at 79.2 57.15 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "M3"
+      (at 79.2 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+      (at 76.2 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 76.2 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" ""
+      (at 76.2 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "H1")
+          (unit 1)))))
+  (symbol
+    (lib_id "Mechanical:MountingHole")
+    (at 88.9 58.42 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "82bcc5c6-652b-46e4-ab01-d6fc29d5549c")
+    (property "Reference" "H2"
+      (at 91.9 57.15 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "M3"
+      (at 91.9 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+      (at 88.9 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 88.9 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" ""
+      (at 88.9 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "H2")
+          (unit 1)))))
+  (symbol
+    (lib_id "Mechanical:MountingHole")
+    (at 101.6 58.42 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "c2cd0c56-5cd7-4bf1-908f-568ea0218938")
+    (property "Reference" "H3"
+      (at 104.6 57.15 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "M3"
+      (at 104.6 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+      (at 101.6 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 101.6 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" ""
+      (at 101.6 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "H3")
+          (unit 1)))))
+  (symbol
+    (lib_id "Mechanical:MountingHole")
+    (at 114.3 58.42 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "01d8d62e-a260-4b98-b17d-19a892f5748b")
+    (property "Reference" "H4"
+      (at 117.3 57.15 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "M3"
+      (at 117.3 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+      (at 114.3 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 114.3 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" ""
+      (at 114.3 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (instances
+      (project "marvin2_esp_carrier"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "H4")
           (unit 1)))))
   (symbol
     (lib_id "power:PWR_FLAG")
@@ -9097,7 +9569,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c875a698-7df1-49b2-bdaf-1e12443d1496")
+    (uuid "402f23ab-05c2-48a4-9acc-bdaaae558a8a")
     (property "Reference" "#FLG01"
       (at 20.32 175.34 0)
       (effects
@@ -9122,10 +9594,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "306bad1a-9b7a-4964-8ea3-5c63a09d2425"))
+      (uuid "90d850ed-d05e-4761-a340-b3abe049c69c"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#FLG01")
           (unit 1)))))
   (wire
@@ -9135,7 +9607,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "9a9462dc-aab2-4c07-bdaa-c63665ab1114"))
+    (uuid "05982c3c-ccdb-4cd8-83e6-550ec0f35bb6"))
   (symbol
     (lib_id "power:+5V")
     (at 20.32 182.88 180)
@@ -9144,8 +9616,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "158f8198-de52-4c1b-9ab8-e4da3c231443")
-    (property "Reference" "#PWR59"
+    (uuid "d09d21f2-2b23-462c-87fc-f103531d97cd")
+    (property "Reference" "#PWR61"
       (at 20.32 182.88 0)
       (effects
         (font
@@ -9169,11 +9641,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "16ab57bd-45d7-424d-8ed2-9e1aed5fd17e"))
+      (uuid "5821240d-1cff-48bb-988f-421f90b038bf"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR59")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR61")
           (unit 1)))))
   (symbol
     (lib_id "power:PWR_FLAG")
@@ -9183,7 +9655,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "ab434a99-95e7-473c-9aa5-a6213454bfed")
+    (uuid "b589000f-cc85-4f1a-9ca9-e8698032515a")
     (property "Reference" "#FLG02"
       (at 35.56 175.34 0)
       (effects
@@ -9208,10 +9680,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "5113e6cf-4494-40cc-97ba-49a232faeb21"))
+      (uuid "250353a5-31bf-41ea-8151-999559048849"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#FLG02")
           (unit 1)))))
   (wire
@@ -9221,7 +9693,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "73966460-f7df-4c2a-b5b5-430e0862f866"))
+    (uuid "6ffd666e-9f70-440e-bbd6-ce1e60fa3801"))
   (symbol
     (lib_id "power:GND")
     (at 35.56 182.88 0)
@@ -9230,8 +9702,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "7620d065-abc4-4bee-98fe-a56d48c3ec93")
-    (property "Reference" "#PWR60"
+    (uuid "3043e915-60be-497b-b079-e9eef6e4e276")
+    (property "Reference" "#PWR62"
       (at 35.56 182.88 0)
       (effects
         (font
@@ -9255,11 +9727,11 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "db648a11-7425-4d76-aec9-7a298486af87"))
+      (uuid "a093ac97-ea82-4c05-8d93-553fd2d2074d"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
-          (reference "#PWR60")
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
+          (reference "#PWR62")
           (unit 1)))))
   (symbol
     (lib_id "power:PWR_FLAG")
@@ -9269,7 +9741,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "e5080ee2-4bc4-42fa-9908-a40f70ebae51")
+    (uuid "477ec7d4-bb87-40a6-ae20-1674dbc5106e")
     (property "Reference" "#FLG03"
       (at 50.8 175.34 0)
       (effects
@@ -9294,10 +9766,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "8d6e007f-6d4b-4b5a-bb9c-b4b896f2a231"))
+      (uuid "ca5015aa-10b4-48b7-aae0-261f53098758"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#FLG03")
           (unit 1)))))
   (wire
@@ -9307,7 +9779,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "c12d8f2d-046f-4458-bee3-0f6500717c54"))
+    (uuid "f6b706eb-9ade-4881-8667-3b3d3e0da526"))
   (label "EXT_5V"
     (at 50.8 182.88 270)
     (fields_autoplaced yes)
@@ -9315,7 +9787,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "45217176-a1bd-4bf4-8a30-73db7ea5ab4b"))
+    (uuid "a7cf6ffa-5566-412e-9170-82d471348eef"))
   (symbol
     (lib_id "power:PWR_FLAG")
     (at 66.04 180.34 0)
@@ -9324,7 +9796,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "c7fd16f2-6b46-4a3e-a057-3011563f1032")
+    (uuid "7edfc53f-658a-414d-8a1c-c4bfc27ff0a4")
     (property "Reference" "#FLG04"
       (at 66.04 175.34 0)
       (effects
@@ -9349,10 +9821,10 @@
           (size 1.27 1.27))
         (hide yes)))
     (pin "1"
-      (uuid "4c49d5ed-dc87-4e82-ac83-7182cdd841c3"))
+      (uuid "eeafd6d9-7cf5-4809-91c9-de30ffa5ad76"))
     (instances
       (project "marvin2_esp_carrier"
-        (path "/200bdeec-77ad-423f-ba59-38bc97a3b935"
+        (path "/15386b3a-4c3b-4d91-a115-c619762bee46"
           (reference "#FLG04")
           (unit 1)))))
   (wire
@@ -9362,7 +9834,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid "c9342e12-c1de-446b-a744-a0ab0e7b6c5f"))
+    (uuid "a52e0272-6021-450b-8cab-b28755a6cb9c"))
   (label "VBUS_F"
     (at 66.04 182.88 270)
     (fields_autoplaced yes)
@@ -9370,7 +9842,7 @@
       (font
         (size 1.27 1.27))
       (justify right bottom))
-    (uuid "616868a9-6d30-4cf2-8f8f-62d712b44ad9"))
+    (uuid "524edffa-d1f2-40aa-b0f8-70e95a2dd810"))
   (text "CH9102F USB-C module socket (module has its own auto-reset), fuse, diode"
     (exclude_from_sim no)
     (at 20.32 33.02 0)
@@ -9379,7 +9851,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "3281b03d-6c2c-4117-87ef-5e00b4350a0c"))
+    (uuid "38a12086-eb98-46d0-b56a-475794c007c1"))
   (text "5 V bus and 3.3 V regulator (power LED fed from 5 V)"
     (exclude_from_sim no)
     (at 165.1 33.02 0)
@@ -9388,8 +9860,8 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "460d4ef0-f6f9-4d43-9c1f-327502d1eacd"))
-  (text "ESP-12F with boot straps"
+    (uuid "e43e80ba-b2ff-40e1-9fa5-e2674fab42bb"))
+  (text "ESP-12F (ESP8266) or ESPC3-12 (ESP32-C3, for Bluetooth), same footprint"
     (exclude_from_sim no)
     (at 165.1 93.98 0)
     (effects
@@ -9397,7 +9869,16 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "a4e455e1-f07e-46fe-97dc-7b54666cdeba"))
+    (uuid "043b34e1-024e-4b83-baba-8944db3a1e57"))
+  (text "Mounting holes, 67.5 x 27 mm"
+    (exclude_from_sim no)
+    (at 71.12 48.26 0)
+    (effects
+      (font
+        (size 2 2)
+        (bold yes))
+      (justify left bottom))
+    (uuid "336e225c-a30b-4239-b4a7-cb05dc3db299"))
   (text "Level shifter 3.3 V -> 5 V (LM339, Vref 1.65 V, 1k pull-ups)"
     (exclude_from_sim no)
     (at 280 55.88 0)
@@ -9406,7 +9887,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "dc05e354-1cb3-4a94-bc8e-3f1ac1798a21"))
+    (uuid "7867fdf4-87b0-48e7-9d9a-7c99475ba456"))
   (text "Tile headers"
     (exclude_from_sim no)
     (at 375.92 86.36 0)
@@ -9415,7 +9896,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "918e68a6-b085-4aab-9c7d-5c1c48875fb0"))
+    (uuid "52139e21-ae0d-4901-93a7-de8003f21d69"))
   (text "RTC I2C pull-ups (tile has none)"
     (exclude_from_sim no)
     (at 340.36 215.9 0)
@@ -9424,7 +9905,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "3f7aed14-0933-4b19-a27a-c1e6d33d3994"))
+    (uuid "6a6ba8a2-ec8b-4a77-99af-3f4f1bbab00b"))
   (text "Light sensor (LDR on J5 pins 1-2)"
     (exclude_from_sim no)
     (at 340.36 177.8 0)
@@ -9433,7 +9914,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "170e003f-1be3-4a63-8a63-c33382156f0b"))
+    (uuid "d05f627e-2c8a-4a5f-8b91-cedd141db3a5"))
   (text "Temperature sensor (1-Wire on GPIO2)"
     (exclude_from_sim no)
     (at 55.88 106.68 0)
@@ -9442,7 +9923,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "09962f44-6f63-42f0-a921-00fdfb74bd0e"))
+    (uuid "e33d3d28-696e-42d6-9d9b-e9a5521c3694"))
   (text "Tile current sensing (INA226, I2C address 0x40)"
     (exclude_from_sim no)
     (at 71.12 144.78 0)
@@ -9451,7 +9932,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "43543ff5-01bb-4167-bcd9-755a09c8f45a"))
+    (uuid "fc5a8ab8-9dfe-4e9b-9e4d-8528f7b041e0"))
   (text "Notes"
     (exclude_from_sim no)
     (at 20.32 203.2 0)
@@ -9460,7 +9941,7 @@
         (size 2 2)
         (bold yes))
       (justify left bottom))
-    (uuid "a22cd45a-b7e2-475a-aa70-068143135b19"))
+    (uuid "a8106ba9-990c-4672-8a3a-e0163ea48b6e"))
   (text "1. Tile IN: 1 TILE_5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 TILE_5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND."
     (exclude_from_sim no)
     (at 20.32 210.82 0)
@@ -9468,15 +9949,15 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "a4dda6ed-b087-4f90-8ba8-3858551d2b47"))
-  (text "2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5."
+    (uuid "dec0e119-d33d-4da7-8598-be8fd0755de8"))
+  (text "2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5. ESP32-C3: LOAD=GPIO2, DIN=GPIO5, CLK=GPIO3, SDA=GPIO18, SCL=GPIO19, 1-Wire=GPIO10, LDR=GPIO1, J5.3=GPIO4."
     (exclude_from_sim no)
     (at 20.32 215.9 0)
     (effects
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "ace932e0-1cf8-4c7b-9817-522d0abbf3f4"))
+    (uuid "0c094669-c349-4e70-a28a-a535d7c4511d"))
   (text "3. Power: 5 V from the external board (J3 pin 7) via 2 A polyfuse + SS34, or J4 5V IN (>= 2 A for full brightness). Tile: ~190 mA all on if its R1-R3 are 74k (calculated), ~1 A if they are ~10k or less."
     (exclude_from_sim no)
     (at 20.32 220.98 0)
@@ -9484,7 +9965,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "14f00c23-9d06-4c5d-8864-24a7a6d3d4c9"))
+    (uuid "187d718f-67af-4815-a3ec-da5d0eeed0e7"))
   (text "4. J1/J2 are 2x3 male headers on the carrier top side; they plug into the tile's 2x3 female sockets (back side of the tile)."
     (exclude_from_sim no)
     (at 20.32 226.06 0)
@@ -9492,7 +9973,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "91047421-5490-4212-9d96-546cb8f85ef8"))
+    (uuid "3e9bf833-ab45-46ff-a065-9c6eb3bd0d2f"))
   (text "5. LM339 (DIP-14) is open-collector: output high = 1k pull-up to 5 V. Unused comparator: IN+ to GND, IN- to Vref, output open. ~1 us edges: fine for the 100 kHz SPI clock."
     (exclude_from_sim no)
     (at 20.32 231.14 0)
@@ -9500,7 +9981,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "dc4a4791-4197-4762-bad1-b3db3ea29d54"))
+    (uuid "b35f2e68-89f7-456b-912d-3089edd18553"))
   (text "PWR_FLAG markers for ERC"
     (exclude_from_sim no)
     (at 20.32 172.72 0)
@@ -9509,7 +9990,7 @@
         (size 1.5 1.5)
         (bold yes))
       (justify left bottom))
-    (uuid "f8e7ddc1-11a3-4011-84c6-22d262b6fd65"))
+    (uuid "fa97cc0c-bedc-44f8-8147-3dd1a04fdd3b"))
   (text "6. J3 = CH9102F USB-C module: 1 GND, 2 GO (GPIO0), 3 EN, 4 TXD (module out -> ESP RX), 5 RXD (module in <- ESP TX), 6 3.3V (n.c., carrier has its own regulator), 7 5V. Fit J3/J4/J5 on the back side."
     (exclude_from_sim no)
     (at 20.32 236.22 0)
@@ -9517,7 +9998,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "4d1a9e54-acc5-485f-bbe0-7f0684b7c005"))
+    (uuid "14cdf804-0899-47dd-80d2-da7f559eac1c"))
   (text "7. J5: 1 3V3, 2 LDR, 3 GPIO12, 4 GND. Plug the LDR into pins 1-2. A0 = 3.3 V * 10k / (R_LDR + 37k): ~0.9 V bright, ~0 V dark. All R/C are 1206 for easy hand soldering."
     (exclude_from_sim no)
     (at 20.32 241.3 0)
@@ -9525,7 +10006,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "ffe2fc34-1a2c-4654-b7b9-8f366467192d"))
+    (uuid "e6d682ec-775e-4572-bed2-27f3e4b25104"))
   (text "8. SMD parts are on the top side (hot plate), except SW1, SW2 and D2 on the back (hot air). Through-hole, by hand afterwards: J1, J2, U4 on the top; J3, J4, J5 on the back. U4 LM339N without a socket (height clearance to the tile)."
     (exclude_from_sim no)
     (at 20.32 246.38 0)
@@ -9533,7 +10014,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "6f20f3fc-8e88-4678-83ba-bc93f194c900"))
+    (uuid "e6f719f6-b676-4b83-8564-d0496d1fcde0"))
   (text "9. U3 DS18B20Z on GPIO2 (1-Wire, R9 4.7k pull-up also holds the GPIO2 boot strap high). On the top side, between the boards, so it reads warmer than the room: correct the offset in firmware. The ESP-12F blue LED (GPIO2) blinks during reads."
     (exclude_from_sim no)
     (at 20.32 251.46 0)
@@ -9541,7 +10022,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "d27bd042-e487-433d-bf20-198887376c66"))
+    (uuid "99dd6788-29af-4e9d-921e-9bb621d33910"))
   (text "10. R20 carries the tile current only: ESP, regulator, LM339, R11-R13 and the power LED stay on +5V. Never tie TILE_5V to +5V: the tile joins J1.1 and J2.1, so either one would bypass R20."
     (exclude_from_sim no)
     (at 20.32 256.54 0)
@@ -9549,7 +10030,15 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "c19fafaf-3003-496a-a523-5bee948d553a"))
+    (uuid "59394a59-cded-4d22-b39f-844925282795"))
+  (text "12. ESP8266: fit R10, leave out R21. ESP32-C3: fit R21, leave out R10. Never fit both."
+    (exclude_from_sim no)
+    (at 20.32 266.7 0)
+    (effects
+      (font
+        (size 1.5 1.5))
+      (justify left bottom))
+    (uuid "340bc84a-0807-4301-8929-2157d63a5297"))
   (text "11. INA226: 25 uA per bit across 0.1 ohm, +/-819 mA full scale. One LED at intensity 15 is about 0.9 mA average, so measure on minus off (see README)."
     (exclude_from_sim no)
     (at 20.32 261.62 0)
@@ -9557,7 +10046,7 @@
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid "e56d31c4-5899-4b55-9193-2ecb5aca00c0"))
+    (uuid "bf7998a3-6564-44b8-882b-28e199477de4"))
   (sheet_instances
     (path "/"
       (page "1")))
