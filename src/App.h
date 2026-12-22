@@ -9,6 +9,10 @@ void stopMessage();
 void setBrightness(int level);                  // 0..15, persisted
 void setTimezone(const char* posixTz);          // persisted
 
+// Firmware update feedback on the display.
+void updateProgress(int percent);
+void updateFailed();
+
 // Current state as a JSON object, for the web UI.
 String statusJson();
 

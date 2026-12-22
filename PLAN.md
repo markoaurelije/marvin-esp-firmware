@@ -26,7 +26,8 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
 - **Flashing and the serial monitor run on macOS** with the pyenv virtualenv `marvin2-esp` (esptool, pyserial). Docker on macOS can't reach USB serial devices.
 - Commands:
   - `./build.sh` builds.
-  - `./build.sh flash` builds and flashes.
+  - `./build.sh flash` builds and flashes over USB.
+  - `./build.sh ota` builds and flashes over Wi-Fi (see stage 7).
   - `./build.sh monitor` opens the serial monitor.
   - `./build.sh all` does all three.
 - The port is auto-detected (`/dev/cu.usbserial-*`). Override it with `PORT=...`.
@@ -99,7 +100,7 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
 - **After connecting:** the AP stays up 30 s (`AP_LINGER_MS`), then closes.
 - Code: `src/WifiSetup.cpp`.
 
-### Stage 6: PCF8563 RTC (built 2026-12-12, not yet tested on hardware)
+### Stage 6: PCF8563 RTC (done, tested on hardware)
 - **Wiring:** bridge J_RTC to SDA, then OUT.3 (SCL) → D1/GPIO5 and OUT.4 (SDA) → D2/GPIO4, with 4.7 kΩ pull-ups to 3.3 V on both lines (the tile has none). IN.4 is not connected, so the RTC is only reachable on OUT. With J_RTC on SDA, tiles can't be chained.
 - **At boot:** probe address 0x51. The RTC time is used only if the chip ACKs, the read succeeds, the oscillator isn't stopped, the VL (low-voltage) flag is clear and the date is sane (year ≥ `RTC_MIN_YEAR`). Otherwise boot continues exactly as before (`--:--` until NTP).
 - **After every NTP sync** (hourly, the ESP8266 core's SNTP default), the time is written to the RTC as UTC. The write happens in `loop()`, not in the SNTP callback. The time zone stays in firmware.
@@ -107,5 +108,16 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
 - Serial: `rtc` (status, time, offset from the system clock), `rtc sync` (write now). `/api/status` adds `timeSource` (`rtc`/`ntp`/`none`) and `rtc` (chip answered).
 - Code: `src/Rtc.cpp`, pins in `include/config.h`.
 
+### Stage 7: updates over Wi-Fi (done 2026-12-22)
+- **Once per device, over USB:** `./build.sh ota-setup` generates a random password, keeps it in `.ota-password` (not in git) and stores a hash of it on the device.
+- **Then:** `./build.sh ota` builds, uploads to `marvin2.local` (or `HOST=...`) and waits until the device reports the new firmware. Or open `http://marvin2.local/update` in a browser and upload `firmware.bin` (user `ota`).
+- Updates are refused until a password is set, and it can only be set over USB: `ota`, `ota password <pw>`, `ota off`.
+- The password is never sent in the clear (HTTP digest auth), but the firmware is.
+- A damaged, incomplete or wrong file is rejected and the running firmware stays. `ota` always sends an MD5; the browser form doesn't, so there only the image header is checked.
+- **No automatic rollback:** a firmware that is intact but broken (crashes, no Wi-Fi) has to be replaced over USB.
+- The display shows a progress bar while the update arrives.
+- `/api/status` adds `fw` (MD5 of the running `firmware.bin`) and `ota` (updates on/off).
+- Code: `src/Ota.cpp`.
+
 ### Later (optional)
-- OTA updates, an auto-brightness schedule.
+- An auto-brightness schedule.

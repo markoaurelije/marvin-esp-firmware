@@ -13,6 +13,7 @@
 #include "App.h"
 #include "Console.h"
 #include "Max7221Chain.h"
+#include "Ota.h"
 #include "Rtc.h"
 #include "Settings.h"
 #include "TextRenderer.h"
@@ -297,6 +298,23 @@ void setTimezone(const char* tz) {
   if (face != Face::Message) face = Face::None;  // force clock redraw
 }
 
+// The main loop is blocked while firmware arrives, so draw directly.
+void updateProgress(int percent) {
+  static int lastFilled = -1;
+  int filled = constrain(percent, 0, 100) * NUM_COLS / 100;
+  if (percent == 0) resumeAuto();
+  else if (filled == lastFilled) return;
+  lastFilled = filled;
+  display.clear();
+  for (int c = 0; c < NUM_COLS; c++) {
+    bool solid = c < filled || c == 0 || c == NUM_COLS - 1;
+    display.setColumn(c, solid ? 0x3C : 0x24);  // 4 rows high, outlined
+  }
+  display.flush();
+}
+
+void updateFailed() { showMessage("Update failed", false); }
+
 String statusJson() {
   char timeBuf[24] = "";
   if (timeValid) {
@@ -318,6 +336,8 @@ String statusJson() {
   j += ",\"wifi\":\"" + String(wifiStatusName(WiFi.status())) + "\"";
   j += ",\"ap\":" + String(wifisetup::apActive() ? "true" : "false");
   j += ",\"apSsid\":\"" + jsonEscape(wifisetup::apSsid()) + "\"";
+  j += ",\"ota\":" + String(ota::enabled() ? "true" : "false");
+  j += ",\"fw\":\"" + ESP.getSketchMD5() + "\"";  // MD5 of the running firmware.bin
   j += ",\"uptime\":" + String(millis() / 1000);
   j += "}";
   return j;
@@ -343,6 +363,9 @@ static void help() {
       "  rtc sync                  write the current time to the RTC\n"
       "  tz [<POSIX TZ>]           show/set time zone, e.g. CET-1CEST,M3.5.0,M10.5.0/3\n"
       "  bright [<0-15>]           show/set brightness\n"
+      "  ota                       show whether updates over Wi-Fi are on\n"
+      "  ota password <pw>         allow updates with this password (8+ characters)\n"
+      "  ota off                   refuse updates\n"
       "  reboot\n"
       "debug:\n"
       "  test on|off | fill | clear | sweep | pin load|din|clk|off\n"
@@ -421,6 +444,18 @@ static void onCommand(int argc, char* argv[]) {
   } else if (cmd == "bright") {
     if (argc >= 2) app::setBrightness(atoi(argv[1]));
     Serial.printf("brightness: %u\n", settings.intensity);
+  } else if (cmd == "ota") {
+    if (sub == "password" && argc >= 3) {
+      if (!ota::setPassword(argv[2])) {
+        Serial.printf("password must have at least %u characters\n", ota::MIN_PASSWORD);
+        return;
+      }
+      Serial.println(F("ota: password saved"));
+    } else if (sub == "off") {
+      ota::disable();
+    }
+    Serial.printf("ota: %s\n", ota::enabled() ? "on" : "off");
+    Serial.printf("firmware: %s, %u bytes\n", ESP.getSketchMD5().c_str(), ESP.getSketchSize());
   } else if (cmd == "reboot") {
     Serial.println(F("rebooting"));
     delay(100);

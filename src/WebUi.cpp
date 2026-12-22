@@ -2,6 +2,7 @@
 #include <ESP8266WebServer.h>
 #include <ESP8266mDNS.h>
 #include "App.h"
+#include "Ota.h"
 #include "WifiSetup.h"
 #include "config.h"
 
@@ -77,6 +78,7 @@ input[type=password]{width:100%;box-sizing:border-box;margin-top:.5rem}
 <div class="muted" id="joinmsg"></div>
 </fieldset>
 <div id="toast"></div>
+<p class="muted"><a href="/update" style="color:inherit">Firmware update</a></p>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -219,6 +221,8 @@ void begin() {
     wifisetup::connect(ssid.c_str(), pass.c_str());
   });
 
+  ota::attach(server);
+
   server.onNotFound([] {
     // Captive portal: in setup mode, send any other host/path to the setup page
     // so phones pop it up automatically after joining the network.
@@ -235,6 +239,7 @@ void begin() {
 
 void loop() {
   server.handleClient();
+  ota::loop();
   MDNS.update();
 }
 
