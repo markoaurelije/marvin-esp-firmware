@@ -1,5 +1,5 @@
 import sys, uuid, math
-sys.path.insert(0,'/home/user/gen')
+sys.path.insert(0,'/g')
 from sexp import parse, dump, find, find1, Sym
 from symlib import get_symbol, pins as sympins
 import design as D
@@ -72,6 +72,7 @@ def place(p):
         if len(upins)>8:
             rx,ry,vx,vy,just=sx+minx+2.54,sy+top-1.5,sx+minx+2.54,sy+bot+3.5,['left']
             if 90 in dirs: rx,ry=sx+minx+2.54,sy+top-1.5
+            if maxx-minx<25: vx=sx+minx
         elif 0 not in dirs:
             rx,ry,vx,vy,just=sx+max(maxx,1.5)+1.5,sy-1.27,sx+max(maxx,1.5)+1.5,sy+1.27,['left']
         elif 90 not in dirs:
@@ -81,6 +82,7 @@ def place(p):
             rx,ry,vx,vy,just=sx+minx,sy+max(bot,2.54)+2.5,sx+minx,sy+max(bot,2.54)+4.9,['left']
         else:
             rx,ry,vx,vy,just=sx+minx-1,sy+top-1.5,sx+minx-1,sy+bot+3,['right']
+        if p['lib']=='Device:R_Shunt': rx,ry,vx,vy,just=sx-2.5,sy-1.27,sx-2.5,sy+1.27,['right']
         pa=(360-rot)%360 if rot in (90,270) else 0
         f=lambda k,v,x,y,h,j=None:[S('property'),k,v,[S('at'),r2(x),r2(y),pa if not h else 0],eff(just=j,hide=h)]
         props.append(f('Reference',p['ref'],rx,ry,False,just))
@@ -118,6 +120,8 @@ def place(p):
             L=2.54
             ex,ey=ax+dvec[0]*L,ay+dvec[1]*L
             wire(ax,ay,ex,ey)
+            if net in D.POWER_NETS and dvec[1]==0 and any(p['pins'].get(q2['num'])==net and abs(sx+xf(q2['x'],q2['y'],rot)[0]-ax)<.01 and abs(sy+xf(q2['x'],q2['y'],rot)[1]-ay-2.54)<.01 for q2 in upins):
+                wire(ex,ey,ex,ey+2.54); continue   # same power net on the next pin down: one symbol for both
             if net in D.POWER_NETS:
                 if p['lib'].startswith('Connector_Generic') and dvec[2] in ('left','right'):
                     allys=[sy+xf(qq['x'],qq['y'],rot)[1] for qq in upins]
@@ -149,5 +153,5 @@ doc=[S('kicad_sch'),[S('version'),20250114],[S('generator'),'eeschema'],[S('gene
    [S('comment'),2,'Tile: bridge J_RTC to SDA so OUT.4 carries RTC SDA. Fab: JLCPCB 2-layer 1.6 mm']],
   [S('lib_symbols')]+list(libsyms.values())]+out_items+[[S('sheet_instances'),[S('path'),'/',[S('page'),'1']]],[S('embedded_fonts'),S('no')]]
 open(sys.argv[1],'w').write(dump(doc)+'\n')
-import json; json.dump({'root':ROOT,'refs':REFU},open('/home/user/proj/refuuid.json','w'))
+import json; json.dump({'root':ROOT,'refs':REFU},open('/t/refuuid.json','w'))
 print('symbols',len(D.parts),'items',len(out_items))

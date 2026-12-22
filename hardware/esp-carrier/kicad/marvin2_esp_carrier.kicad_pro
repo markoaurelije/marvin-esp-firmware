@@ -357,6 +357,10 @@
         "pattern": "+5V"
       },
       {
+        "netclass": "Power5V",
+        "pattern": "/TILE_5V"
+      },
+      {
         "netclass": "VBUS",
         "pattern": "/EXT_5V"
       },

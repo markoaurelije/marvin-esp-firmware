@@ -11,6 +11,6 @@ ds['via_dimensions']=[{"diameter":0.0,"drill":0.0},{"diameter":0.6,"drill":0.3},
 ns=pro.setdefault('net_settings',{})
 ns['classes']=[nc("Default",0.2,0.25,0.6,0.3,2147483647),nc("Power5V",0.2,0.8,0.8,0.4,0),nc("Power3V3",0.2,0.5,0.6,0.3,1),nc("VBUS",0.2,1.0,0.8,0.4,0),nc("GND",0.2,0.4,0.6,0.3,0)]
 ns['meta']={"version":4}
-ns['netclass_patterns']=[{"netclass":"Power5V","pattern":p} for p in ["+5V"]]+[{"netclass":"VBUS","pattern":p} for p in ["/EXT_5V","/VBUS_F"]]+[{"netclass":"GND","pattern":"GND"}]+[{"netclass":"Power3V3","pattern":"+3V3"}]
+ns['netclass_patterns']=[{"netclass":"Power5V","pattern":p} for p in ["+5V","/TILE_5V"]]+[{"netclass":"VBUS","pattern":p} for p in ["/EXT_5V","/VBUS_F"]]+[{"netclass":"GND","pattern":"GND"}]+[{"netclass":"Power3V3","pattern":"+3V3"}]
 pro.setdefault('meta',{"filename":"marvin2_esp_carrier.kicad_pro","version":3})
 json.dump(pro,open(path,'w'),indent=2)

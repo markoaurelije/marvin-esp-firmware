@@ -4,8 +4,8 @@
 #   which is the same viewing direction as the tile's front view (no mirror).
 #   X = 100 + eagle_x, Y = 100 + (100 - eagle_y)  (tile bottom edge eagle_y=50 -> Y=150)
 PROJECT='marvin2_esp_carrier'
-REV='1.4'
-DATE='2026-12-12'
+REV='1.5'
+DATE='2026-12-22'
 
 FP_R='Resistor_SMD:R_1206_3216Metric'
 FP_C='Capacitor_SMD:C_1206_3216Metric'
@@ -64,11 +64,20 @@ P('C9','Device:C','100nF',FP_C,'C24497',(325.12,198.12,0),(114.0,121.0,90),{'1':
 P('U3','Sensor_Temperature:DS18B20Z','DS18B20Z','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm','',(93.98,124.46,0),(160.0,119.5,0),
   {'3':'+3V3','4':'ESP_IO2','5':'GND'},note='DS18B20Z+ (SO-8), user-supplied, back side, hand solder')
 P('C10','Device:C','100nF',FP_C,'C24497',(71.12,124.46,0),(160.0,120.0,0),{'1':'+3V3','2':'GND'})
+# ---------- tile current sensing: +5V -> R20 (0.1 ohm, Kelvin) -> TILE_5V -> J1.1 and J2.1 ----------
+# Only the tile may be downstream of R20. The tile joins J1.1 and J2.1 internally, so BOTH must be on TILE_5V.
+# The four pads of R20 are two solder lands; the sense pads (2, 3) are net-tied to the inner edges of the lands.
+P('R20','Device:R_Shunt','0.1R 1%','MarVin2:R_1206_Shunt_Kelvin','C188071',(76.2,160.02,0),(170.6,137.2,270),
+  {'1':'+5V','2':'ISENSE_P','3':'ISENSE_N','4':'TILE_5V'},note='Tile supply shunt, 1206, 1 %, 0.5 W')
+P('U5','Sensor_Energy:INA226','INA226','Package_SO:VSSOP-10_3x3mm_P0.5mm','C49851',(116.84,167.64,0),(167.4,134.4,270),
+  {'10':'ISENSE_P','9':'ISENSE_N','8':'ISENSE_N','6':'+3V3','7':'GND','1':'GND','2':'GND','4':'SDA','5':'SCL','3':None},
+  note='I2C address 0x40 (A0 = A1 = GND). The INA228 (VSSOP-10) has the same pinout')
+P('C11','Device:C','100nF',FP_C,'C24497',(138.43,167.64,0),(167.1,139.0,0),{'1':'+3V3','2':'GND'})
 # ---------- tile headers ----------
 P('J1','Connector_Generic:Conn_02x03_Odd_Even','TILE IN','MarVin2:Tile_Header_2x03_Mirrored','',(386.08,99.06,0),(107.246,142.5,0),
-  {'1':'+5V','2':'TILE_LOAD','3':'TILE_DIN','4':None,'5':'TILE_CLK','6':'GND'},note='2x3 male 2.54 mm, hand solder')
+  {'1':'TILE_5V','2':'TILE_LOAD','3':'TILE_DIN','4':None,'5':'TILE_CLK','6':'GND'},note='2x3 male 2.54 mm, hand solder')
 P('J2','Connector_Generic:Conn_02x03_Odd_Even','TILE OUT','MarVin2:Tile_Header_2x03_Mirrored','',(386.08,142.24,0),(170.246,142.5,0),
-  {'1':'+5V','2':None,'3':'SCL','4':'SDA','5':None,'6':'GND'},note='2x3 male 2.54 mm, hand solder')
+  {'1':'TILE_5V','2':None,'3':'SCL','4':'SDA','5':None,'6':'GND'},note='2x3 male 2.54 mm, hand solder')
 P('R14','Device:R','4.7k',FP_R,'C17936',(355.6,231.14,0),(174.5,141.0,0),{'1':'+3V3','2':'SCL'})
 P('R15','Device:R','4.7k',FP_R,'C17936',(365.76,231.14,0),(174.5,143.5,0),{'1':'+3V3','2':'SDA'})
 # ---------- expansion ----------
@@ -90,10 +99,11 @@ SCH_TEXT=[
  ('RTC I2C pull-ups (tile has none)',340.36,215.9,2.0,True),
  ('Light sensor (LDR on J5 pins 1-2)',340.36,177.8,2.0,True),
  ('Temperature sensor (1-Wire on GPIO2)',55.88,106.68,2.0,True),
+ ('Tile current sensing (INA226, I2C address 0x40)',71.12,144.78,2.0,True),
  ('Notes',20.32,203.2,2.0,True),
- ('1. Tile IN: 1 +5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 +5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
+ ('1. Tile IN: 1 TILE_5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 TILE_5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
  ('2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5.',20.32,215.9,1.5,False),
- ('3. Power: 5 V from the external board (J3 pin 7) via 2 A polyfuse + SS34, or J4 5V IN (>= 2 A for full brightness). Tile draws up to ~1 A. ',20.32,220.98,1.5,False),
+ ('3. Power: 5 V from the external board (J3 pin 7) via 2 A polyfuse + SS34, or J4 5V IN (>= 2 A for full brightness). Tile: ~190 mA all on if its R1-R3 are 74k (calculated), ~1 A if they are ~10k or less.',20.32,220.98,1.5,False),
  ('4. J1/J2 are 2x3 male headers on the carrier top side; they plug into the tile\'s 2x3 female sockets (back side of the tile).',20.32,226.06,1.5,False),
  ('5. LM339 (DIP-14) is open-collector: output high = 1k pull-up to 5 V. Unused comparator: IN+ to GND, IN- to Vref, output open. ~1 us edges: fine for the 100 kHz SPI clock.',20.32,231.14,1.5,False),
  ('PWR_FLAG markers for ERC',20.32,172.72,1.5,True),
@@ -101,4 +111,6 @@ SCH_TEXT=[
  ('7. J5: 1 3V3, 2 LDR, 3 GPIO12, 4 GND. Plug the LDR into pins 1-2. A0 = 3.3 V * 10k / (R_LDR + 37k): ~0.9 V bright, ~0 V dark. All R/C are 1206 for easy hand soldering.',20.32,241.3,1.5,False),
  ('8. Back side (hand solder): U3 DS18B20Z, SW1 RST, SW2 FLASH, D2 + R3 power LED, J3, J4, J5. U4 LM339N is soldered directly without a socket (height clearance to the tile).',20.32,246.38,1.5,False),
  ('9. U3 DS18B20Z on GPIO2 (1-Wire, R9 4.7k pull-up also holds the GPIO2 boot strap high). On the back side, away from U1/U2, so it reads room air. The ESP-12F blue LED (GPIO2) blinks during reads.',20.32,251.46,1.5,False),
+ ('10. R20 carries the tile current only: ESP, regulator, LM339, R11-R13 and the power LED stay on +5V. Never tie TILE_5V to +5V: the tile joins J1.1 and J2.1, so either one would bypass R20.',20.32,256.54,1.5,False),
+ ('11. INA226: 25 uA per bit across 0.1 ohm, +/-819 mA full scale. One LED at intensity 15 is about 0.9 mA average, so measure on minus off (see README).',20.32,261.62,1.5,False),
 ]

@@ -6,8 +6,8 @@ import design as D
 from placement import PCB
 OUT=sys.argv[1]
 BOTTOM={'J3','J4','J5','SW1','SW2','D2','R3','U3'}
-ref_u=json.load(open('/w/refuuid.json'))
-PN=json.load(open('/w/padnets.json'))
+ref_u=json.load(open('/t/refuuid.json'))
+PN=json.load(open('/t/padnets.json'))
 b=pcbnew.BOARD()
 b.SetCopperLayerCount(2)
 FPDIR='/usr/share/kicad/footprints/'
@@ -36,7 +36,9 @@ for p in D.parts:
     for pad in fp.Pads():
         n=pad.GetNumber()
         if n in PN.get(p['ref'],{}): pad.SetNet(net(PN[p['ref']][n]))
-    if p['ref'] in ('J1','J2','J4','J5'): pass
+    if p['ref']=='U5':   # KiCad 9 ships no VSSOP-10 body; MSOP-10 is the same 3x3 mm, 0.5 mm pitch outline
+        o=fp.Models()[0]; m=pcbnew.FP_3DMODEL(); m.m_Filename=o.m_Filename.replace('VSSOP-10','MSOP-10')
+        fp.Models().clear(); fp.Add3DModel(m)
 # outline
 # outline kept >=0.5 mm inside the tile outline (tile: x=102.746/105.746 left, sawtooth inner corners at x=184 right, y=150 bottom)
 pts=[(106.5,116),(127.5,116),(127.5,123.5),(146.5,123.5),(146.5,116),(183.5,116),(183.5,149.5),(103.5,149.5),(103.5,141.5),(106.5,138.5)]
