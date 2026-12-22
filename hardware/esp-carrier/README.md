@@ -1,8 +1,16 @@
-# MarVin2 ESP Carrier, rev 1.5 (KiCad 9)
+# MarVin2 ESP Carrier, rev 1.6 (KiCad 9)
 
 This is a 2-layer, 1.6 mm board (80 x 33.5 mm) that carries an ESP-12F.
 It plugs into the MarVin2 LED tile's IN and OUT 2x3 sockets, so the two boards form a sandwich.
 The whole board, every part included, stays at least 0.5 mm inside the tile's outline.
+
+## Changes from rev 1.5
+- **SMD parts are on the top side for the hot plate**, except SW1, SW2 and D2, which you solder on the back with hot air. See "Assembly: hot plate, then hot air" below.
+- **Temperature sensor (U3)** moved from the back to the top, next to its capacitor C10. It now sits between the two boards, so it **reads warmer than the room** (see "Temperature sensor").
+- **R3** (power LED resistor) moved to the top.
+- **D2** (power LED) is now a green **0805** (C2297) next to the 5 V input, still on the back. The old 0603 part (C72043) was out of stock. "K" on the silkscreen marks the cathode side.
+- SW1 (RST) and SW2 (FLASH) are unchanged.
+- **Silkscreen fix:** every top-side part now has its label. A script error had left several of them out of earlier revisions.
 
 ## Changes from rev 1.4
 - **Tile current sensing:**
@@ -92,7 +100,9 @@ The whole board, every part included, stays at least 0.5 mm inside the tile's ou
 ## Temperature sensor (U3)
 - U3 is a 1-Wire DS18B20 on GPIO2, used with the OneWire and DallasTemperature libraries.
 - 12-bit conversions take 750 ms, so read it every few seconds rather than continuously.
-- Expect it to read a little above room temperature while the display is bright. If it does, add a fixed offset in the firmware.
+- It sits on the top side, in the gap between the boards, and the tile's third MAX7221 is below it. Expect it to read above room temperature, and more so while the display is bright. This hasn't been measured.
+- To correct it, compare it with a thermometer after about an hour at your usual brightness and subtract the difference in the firmware. The difference changes with brightness, so one fixed offset is only approximate.
+- There is still no ground pour around it, and its tracks are thin, to keep the board's heat away.
 
 ## Tile current sensing and LED scan (U5, R20)
 
@@ -149,28 +159,38 @@ If the current is normal but the LED looks dark, it is probably shorted.
   - The tile's MAX7221s on that side are up to 2.65 mm tall.
   - **Do not use a socket.** It would add about 3–4 mm and hit IC1.
 - The new parts U5, R20 and C11 are on the side facing the tile. They are lower than the ESP module and the DIP-14, and about 19 mm or more from the antenna notch.
-- On the back side: U3 (DS18B20Z), J3, J4 (5V IN), J5 (LIGHT SENSOR / EXP), SW1 (RST), SW2 (FLASH), and the power LED D2 with R3.
+- On the back side: J3, J4 (5V IN), J5 (LIGHT SENSOR / EXP), and the SMD parts SW1 (RST), SW2 (FLASH) and D2 (power LED).
+
+## Assembly: hot plate, then hot air
+1. Order the PCB with a **top-side stencil** (0.1–0.12 mm). The back has only three SMD parts, so put paste on their pads by hand.
+2. **Top, hot plate:** print the paste and place 32 SMD parts: the ones in `fab/JLCPCB_BOM.csv` plus your own U3 (DS18B20Z). Every part has its label on the board, and `fab/assembly_top.pdf` shows them with their values.
+   - Check the direction of U1, U2, U3, U5 (pin 1 at the small triangle) and D1 (cathode band toward U5).
+   - Do this before fitting anything on the back, because the board has to lie flat.
+3. Check U5 with a magnifier for solder bridges. Its pins are only 0.5 mm apart.
+4. **Back, hot air:** solder SW1, SW2 and D2 **before the through-hole headers**, so the air can't melt their plastic.
+   - D2's cathode (green corner mark on the LED) goes to the pad marked "K".
+   - Support the board by its edges, use low airflow and stop once the solder flows. Soldered parts sit on the other side: U5 and C11 behind SW2, R19 behind SW1, and R3 next to D2.
+5. **By hand:** solder the through-hole parts in `fab/hand_solder_parts.csv`:
+   - Top side: U4 (LM339N, directly, with **no socket**), J1 and J2.
+   - Back side: J3, and J4 and J5 if you want them.
 
 ## Ordering at JLCPCB
 1. PCB: upload `fab/marvin2_esp_carrier_gerbers_JLCPCB.zip`. Use 2 layers, 1.6 mm.
-2. Assembly (top side): upload `fab/JLCPCB_BOM.csv` and `fab/JLCPCB_CPL.csv`. I checked every LCSC number on lcsc.com on 2026-12-22. The 1206 parts are C17902 10k, C4410 1k, C17936 4.7k, C17943 27k, C188071 0.1 ohm 1 %, C24497 100nF and C12891 22uF. U5 is C49851. Check part rotation in JLC's placement preview.
-   - JLC places 30 parts, all on the top side.
+2. Parts: `fab/JLCPCB_BOM.csv` lists every top-side SMD part except U3 with its LCSC number. The 1206 parts are C17902 10k, C4410 1k, C17936 4.7k, C17943 27k, C188071 0.1 ohm 1 %, C24497 100nF and C12891 22uF. U5 is C49851.
+   - Back side, not in that file: SW1 and SW2 are C318884 (TS-1187A), D2 is C2297 (KT-0805G).
+   - I checked these numbers on lcsc.com on 2026-12-22, and all of them were in stock.
+3. If you want JLC to place the SMD parts instead, also upload `fab/JLCPCB_CPL.csv`. JLC then places 31 parts, all on the top side, and you add U3, SW1, SW2 and D2 yourself. Check part rotation in the placement preview.
    - C49851, C188071 and C17943 are "Extended" parts at JLC, which usually adds a small fee for each.
-3. Solder the parts in `fab/hand_solder_parts.csv` by hand:
-   - U4, the LM339N, soldered directly with **no socket**
-   - J1 and J2, 2x3 male headers
-   - on the back: U3 (DS18B20Z, pin 1 dot as on the silkscreen), J3 (1x7 female socket), SW1 and SW2 (TS-1187A, LCSC C318884), D2 (green 0603 LED, C72043, **out of stock** at LCSC on 2026-12-22; any green 0603 LED works) and R3 (1k 1206, C4410)
-   - J4, and J5 for the LDR, if you want them
 
 ## Before ordering
 - **Wi-Fi:** hold an ESP board about 1 cm behind a lit tile and check `WiFi.RSSI()` at the clock's real location.
-- **Placement preview:** in JLC's preview, check D1's cathode band (at the +5V/U2 end), U1's antenna (pointing into the notch), U2's tab, and **U5's pin 1**, which must be at the silkscreen triangle next to D1. U5's rotation in the CPL comes from a public JLC rotation table and hasn't been confirmed in JLC's preview.
+- **Placement preview (only if JLC places the parts):** check D1's cathode band (at the +5V/U2 end), U1's antenna (pointing into the notch), U2's tab, and **U5's pin 1**, which must be at the silkscreen triangle next to D1. U5's rotation in the CPL comes from a public JLC rotation table and hasn't been confirmed in JLC's preview.
 
 ## Checks
 - ERC: 0 errors, 0 warnings.
 - DRC with schematic parity: 0 errors. Two cosmetic warnings remain. Both come from the ESP module's own outline crossing the antenna notch.
 - R20's sense pads (2 and 3) are joined to its main pads on purpose, inside the custom footprint `MarVin2:R_1206_Shunt_Kelvin`.
-- R6, R12, R17 and R18 have their labels between their pads. You can read them on the bare board, but the part covers them once it's soldered.
+- R6, R12, R17 and R18 have their labels between their pads. You can read them while placing parts, but the part covers them afterwards.
 
 ## Rebuilding
 `generator/` holds the scripts that make the schematic, board, fab files and renders. They run in Docker with KiCad 9.0.9, so nothing is installed on the Mac.

@@ -3,9 +3,8 @@ sys.path.insert(0,'/g')
 import pcbnew
 from pcbnew import VECTOR2I_MM as V, FromMM as MM
 import design as D
-from placement import PCB
+from placement import PCB, BOTTOM
 OUT=sys.argv[1]
-BOTTOM={'J3','J4','J5','SW1','SW2','D2','R3','U3'}
 ref_u=json.load(open('/t/refuuid.json'))
 PN=json.load(open('/t/padnets.json'))
 b=pcbnew.BOARD()
@@ -118,7 +117,7 @@ for pad in fpd['J5'].Pads():
     p=pad.GetPosition(); T({'1':'3V3','2':'LDR','3':'IO12','4':'GND'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)+2.0,0.8,0.15,layer=B,w=0.62)
 T('LIGHT SENSOR',112.8,122.9,0.9,0.16,layer=B)
 # back-side buttons / LED
-T('RST',124.5,140.1,1.0,0.16,layer=B); T('FLASH',164.0,140.7,1.0,0.16,layer=B); T('PWR',174.6,135.2,1.0,0.16,layer=B); T('R3 1k',176.6,138.2,0.9,0.15,layer=B); T('TEMP DS18B20',160.0,123.7,0.9,0.15,layer=B)
+T('RST',124.5,140.1,1.0,0.16,layer=B); T('FLASH',164.0,140.7,1.0,0.16,layer=B); T('PWR',168.8,121.1,1.0,0.16,layer=B); T('K',171.35,118.3,0.8,0.15,layer=B)
 T('ESP antenna',137.0,124.9,0.8,0.15,layer=B)
 T('keep metal away',137.0,126.1,0.8,0.15,layer=B)
 place_refs(b,(106.7,116.2,183.3,149.3),[o for o in obst])

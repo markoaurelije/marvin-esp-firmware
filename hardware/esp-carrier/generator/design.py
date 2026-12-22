@@ -4,12 +4,13 @@
 #   which is the same viewing direction as the tile's front view (no mirror).
 #   X = 100 + eagle_x, Y = 100 + (100 - eagle_y)  (tile bottom edge eagle_y=50 -> Y=150)
 PROJECT='marvin2_esp_carrier'
-REV='1.5'
+REV='1.6'
 DATE='2026-12-22'
 
 FP_R='Resistor_SMD:R_1206_3216Metric'
 FP_C='Capacitor_SMD:C_1206_3216Metric'
 FP_C8='Capacitor_SMD:C_1206_3216Metric'
+FP_SW='Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A'
 
 parts=[]
 def P(ref,lib,val,fp,lcsc,sch,pcb,pins,units=None,note=''):
@@ -27,8 +28,8 @@ P('U2','Regulator_Linear:AMS1117-3.3','AMS1117-3.3','Package_TO_SOT_SMD:SOT-223-
   (210.82,45.72,0),(176.0,137.0,90),{'3':'+5V','1':'GND','2':'+3V3'})
 P('C3','Device:C','22uF',FP_C8,'C12891',(223.52,50.8,0),(181.5,130.0,90),{'1':'+3V3','2':'GND'})
 P('C4','Device:C','100nF',FP_C,'C24497',(233.68,50.8,0),(181.5,126.5,90),{'1':'+3V3','2':'GND'})
-P('R3','Device:R','1k',FP_R,'C4410',(254.0,43.18,0),(169.0,131.5,0),{'1':'+5V','2':'LED_PWR'},note='Back side, hand solder')
-P('D2','Device:LED','green',  'LED_SMD:LED_0603_1608Metric','C72043',(254.0,78.74,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'},note='Back side, hand solder')
+P('R3','Device:R','1k',FP_R,'C4410',(254.0,43.18,0),(169.0,131.5,0),{'1':'+5V','2':'LED_PWR'})
+P('D2','Device:LED','green',  'LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder','C2297',(254.0,78.74,90),(169.0,134.0,0),{'2':'LED_PWR','1':'GND'},note='0805 LED, back side: hot air, before the through-hole parts')
 # ---------- USB-UART ----------
 # ---------- ESP ----------
 P('U1','RF_Module:ESP-12F','ESP-12F','RF_Module:ESP-12E','C82891',(205.74,142.24,0),(137.0,137.6,180),
@@ -43,8 +44,8 @@ P('R8','Device:R','10k',FP_R,'C17902',(243.84,111.76,0),(148.0,135.0,90),{'1':'+
 P('R9','Device:R','4.7k',FP_R,'C17936',(254.0,111.76,0),(148.0,138.5,90),{'1':'+3V3','2':'ESP_IO2'},note='GPIO2 boot pull-up and 1-Wire pull-up for U3')
 P('R10','Device:R','10k',FP_R,'C17902',(259.08,175.26,0),(148.0,142.0,90),{'1':'ESP_IO15','2':'GND'})
 P('C8','Device:C','100nF',FP_C,'C24497',(139.7,114.3,0),(126.0,137.0,90),{'1':'ESP_EN','2':'GND'})
-P('SW1','Switch:SW_Push','RST','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_RST','2':'GND'},note='Back side, hand solder')
-P('SW2','Switch:SW_Push','FLASH','Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A','C318884',(271.78,139.7,90),(124.5,145.5,0),{'1':'ESP_IO0','2':'GND'},note='Back side, hand solder')
+P('SW1','Switch:SW_Push','RST',FP_SW,'C318884',(152.4,177.8,90),(115.5,145.5,0),{'1':'ESP_RST','2':'GND'},note='Back side: hot air, before the through-hole parts')
+P('SW2','Switch:SW_Push','FLASH',FP_SW,'C318884',(271.78,139.7,90),(124.5,145.5,0),{'1':'ESP_IO0','2':'GND'},note='Back side: hot air, before the through-hole parts')
 # ---------- external USB/serial board header ----------
 P('J3','Connector_Generic:Conn_01x07','USB-C MODULE','Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical','',(40.64,73.66,0),(146.0,147.0,90),
   {'1':'GND','2':'ESP_IO0','3':'ESP_EN','4':'ESP_RXD','5':'ESP_TXD','6':None,'7':'EXT_5V'},note='1x7 female socket for the CH9102F USB-C module (GND GO EN TXD RXD 3V3 5V), back side, hand solder')
@@ -60,9 +61,9 @@ P('R16','Device:R','10k',FP_R,'C17902',(266.7,175.26,0),(124.0,137.0,90),{'1':'+
 P('R17','Device:R','10k',FP_R,'C17902',(276.86,175.26,0),(124.0,140.5,90),{'1':'VREF','2':'GND'})
 
 P('C9','Device:C','100nF',FP_C,'C24497',(325.12,198.12,0),(114.0,121.0,90),{'1':'+5V','2':'GND'})
-# ---------- temperature sensor (1-Wire on GPIO2, user-supplied DS18B20Z, back side) ----------
+# ---------- temperature sensor (1-Wire on GPIO2, user-supplied DS18B20Z, top side) ----------
 P('U3','Sensor_Temperature:DS18B20Z','DS18B20Z','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm','',(93.98,124.46,0),(160.0,119.5,0),
-  {'3':'+3V3','4':'ESP_IO2','5':'GND'},note='DS18B20Z+ (SO-8), user-supplied, back side, hand solder')
+  {'3':'+3V3','4':'ESP_IO2','5':'GND'},note='DS18B20Z+ (SO-8), user-supplied, top side, reflow with the other SMD parts')
 P('C10','Device:C','100nF',FP_C,'C24497',(71.12,124.46,0),(160.0,120.0,0),{'1':'+3V3','2':'GND'})
 # ---------- tile current sensing: +5V -> R20 (0.1 ohm, Kelvin) -> TILE_5V -> J1.1 and J2.1 ----------
 # Only the tile may be downstream of R20. The tile joins J1.1 and J2.1 internally, so BOTH must be on TILE_5V.
@@ -109,8 +110,8 @@ SCH_TEXT=[
  ('PWR_FLAG markers for ERC',20.32,172.72,1.5,True),
  ('6. J3 = CH9102F USB-C module: 1 GND, 2 GO (GPIO0), 3 EN, 4 TXD (module out -> ESP RX), 5 RXD (module in <- ESP TX), 6 3.3V (n.c., carrier has its own regulator), 7 5V. Fit J3/J4/J5 on the back side.',20.32,236.22,1.5,False),
  ('7. J5: 1 3V3, 2 LDR, 3 GPIO12, 4 GND. Plug the LDR into pins 1-2. A0 = 3.3 V * 10k / (R_LDR + 37k): ~0.9 V bright, ~0 V dark. All R/C are 1206 for easy hand soldering.',20.32,241.3,1.5,False),
- ('8. Back side (hand solder): U3 DS18B20Z, SW1 RST, SW2 FLASH, D2 + R3 power LED, J3, J4, J5. U4 LM339N is soldered directly without a socket (height clearance to the tile).',20.32,246.38,1.5,False),
- ('9. U3 DS18B20Z on GPIO2 (1-Wire, R9 4.7k pull-up also holds the GPIO2 boot strap high). On the back side, away from U1/U2, so it reads room air. The ESP-12F blue LED (GPIO2) blinks during reads.',20.32,251.46,1.5,False),
+ ('8. SMD parts are on the top side (hot plate), except SW1, SW2 and D2 on the back (hot air). Through-hole, by hand afterwards: J1, J2, U4 on the top; J3, J4, J5 on the back. U4 LM339N without a socket (height clearance to the tile).',20.32,246.38,1.5,False),
+ ('9. U3 DS18B20Z on GPIO2 (1-Wire, R9 4.7k pull-up also holds the GPIO2 boot strap high). On the top side, between the boards, so it reads warmer than the room: correct the offset in firmware. The ESP-12F blue LED (GPIO2) blinks during reads.',20.32,251.46,1.5,False),
  ('10. R20 carries the tile current only: ESP, regulator, LM339, R11-R13 and the power LED stay on +5V. Never tie TILE_5V to +5V: the tile joins J1.1 and J2.1, so either one would bypass R20.',20.32,256.54,1.5,False),
  ('11. INA226: 25 uA per bit across 0.1 ohm, +/-819 mA full scale. One LED at intensity 15 is about 0.9 mA average, so measure on minus off (see README).',20.32,261.62,1.5,False),
 ]
