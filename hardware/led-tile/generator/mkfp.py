@@ -17,20 +17,20 @@ n='LED_1206_Tile'; b=head(n,'1206 LED, lands of the old MarVin2 tile, pad 1 = ca
 b+=[pad('1',-1.5,0,1.2,1.4),pad('2',1.5,0,1.2,1.4),rect(-1.6,-.8,1.6,.8,'F.Fab',.1),line(-1.3,-.8,-1.3,.8,'F.Fab',.2),rect(-2.2,-.95,2.2,.95,'F.CrtYd',.05),
     poly([(.45,-.5),(.45,.5),(-.3,0)],'F.SilkS'),line(-.42,-.5,-.42,.5,'F.SilkS',.15),model('LED_SMD.3dshapes/LED_1206_3216Metric.step')]
 save(n,b)
-# Driver: land pattern of the Lumissil datasheet (Rev. E, page 30): 7.07 mm between the lands, 0.30 x 1.17 mm lands, 4.11 mm thermal land
-n='eTQFP-48_7x7mm_P0.5mm_EP4.11mm_Lumissil'; b=head(n,'Lumissil eTQFP-48, land pattern of the IS31FL3733B datasheet Rev. E','smd',rat=(0,-5.6),vat=(0,5.6))
-r=7.07/2+1.17/2
+# Driver: QFN-48 land pattern of the Lumissil datasheet (IS31FL3733 Rev. G, page 30): 5.1 mm between the lands, 0.20 x 0.75 mm lands, 0.40 mm pitch, 4.6 mm thermal land
+# The thermal land is open in four windows. The mask between them covers the nine vias, so they can't draw solder away or lift the chip.
+n='QFN-48_6x6mm_P0.4mm_EP4.6mm_Lumissil'; b=head(n,'Lumissil QFN-48, land pattern of the IS31FL3733 datasheet Rev. G, thermal land with mask windows','smd',rat=(0,-4.4),vat=(0,4.4))
+r=5.1/2+.75/2
 for i in range(12):
-    a=-2.75+.5*i
-    pm='(solder_paste_margin -0.03)'      # paste 0.24 mm wide on the 0.30 mm lands, against bridges
-    b+=[pad(i+1,-r,a,1.17,.3,extra=pm),pad(i+13,a,r,.3,1.17,extra=pm),pad(i+25,r,-a,1.17,.3,extra=pm),pad(i+37,-a,-r,.3,1.17,extra=pm)]
-b.append(pad(49,0,0,4.11,4.11,'"F.Cu" "F.Mask"',extra='(property pad_prop_heatsink) (zone_connect 2)'))
-for x in(-1,1):
-    for y in(-1,1): b.append(pad('',x*1.05,y*1.05,1.9,1.9,'"F.Paste"'))      # 85 % paste on the thermal land: its vias take some, and the body stands 0.05-0.15 mm off the board
+    a=-2.2+.4*i
+    b+=[pad(i+1,-r,a,.75,.2),pad(i+13,a,r,.2,.75),pad(i+25,r,-a,.75,.2),pad(i+37,-a,-r,.2,.75)]
+b.append(pad(49,0,0,4.6,4.6,'"F.Cu"',extra='(property pad_prop_heatsink) (zone_connect 2)'))
+for x in(-1.2,1.2):
+    for y in(-1.2,1.2): b+=[pad('',x,y,1.8,1.8,'"F.Mask"'),pad('',x,y,1.5,1.5,'"F.Paste"')]      # paste on 70 % of the open copper
 for sx in(-1,1):
-    for sy in(-1,1): b+=[line(sx*3.6,sy*3.6,sx*3.1,sy*3.6,'F.SilkS',.15),line(sx*3.6,sy*3.6,sx*3.6,sy*3.1,'F.SilkS',.15)]
-b+=[poly([(-4.6,-3.15),(-4.0,-3.15),(-4.3,-3.65)],'F.SilkS'),rect(-3.5,-3.5,3.5,3.5,'F.Fab',.1),'(fp_poly (pts %s) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))'%' '.join('(xy %g %g)'%(sx*x,sy*y) for sx,sy,q in [(-1,-1,0),(1,-1,1),(1,1,0),(-1,1,1)] for x,y in ([(4.85,3.1),(3.75,3.1),(3.75,3.75),(3.1,3.75),(3.1,4.85)][::-1 if q else 1])),
-    '(fp_circle (center -2.6 -2.6) (end -2.2 -2.6) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))',model('Package_QFP.3dshapes/TQFP-48-1EP_7x7mm_P0.5mm_EP5x5mm.step')]
+    for sy in(-1,1): b+=[line(sx*3.2,sy*3.2,sx*2.65,sy*3.2,'F.SilkS',.15),line(sx*3.2,sy*3.2,sx*3.2,sy*2.65,'F.SilkS',.15)]
+b+=[poly([(-4.1,-2.6),(-3.5,-2.6),(-3.8,-3.1)],'F.SilkS'),rect(-3,-3,3,3,'F.Fab',.1),'(fp_poly (pts %s) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))'%' '.join('(xy %g %g)'%(sx*x,sy*y) for sx,sy,q in [(-1,-1,0),(1,-1,1),(1,1,0),(-1,1,1)] for x,y in ([(3.55,2.55),(3.15,2.55),(3.15,3.15),(2.55,3.15),(2.55,3.55)][::-1 if q else 1])),
+    '(fp_circle (center -2.3 -2.3) (end -2.0 -2.3) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))',model('Package_DFN_QFN.3dshapes/UQFN-48-1EP_6x6mm_P0.4mm_EP4.45x4.45mm.step')]
 save(n,b)
 # Socket on the back. Drawn as a front footprint and flipped: then pin 2 is left of pin 1 seen from the front, as on the old tile.
 n='Tile_Socket_2x03_Back'; b=head(n,'2x3 female socket 2.54 mm for the carrier, fit on the back','through_hole','F.Fab',(1.27,-2.6),(1.27,7.7))

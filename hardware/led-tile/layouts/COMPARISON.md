@@ -5,6 +5,8 @@ This replaces the earlier comparison with 3x MAX7221.
 
 **Decision: C was chosen**, for fixing points at the top. The finished board is described in [../README.md](../README.md); where the two differ, the README is right. Changes while routing: the upper right hole lines up with the lower one (X 180.3), the upper holes sit 0.2 mm higher, the top strip is 1.6 mm wider, and the CS numbers of the right half are different.
 
+**Rev 2.1:** layout C now carries the QFN-48 chip of column B (IS31FL3733-QFLS4-TR), because the eTQFP-48 was out of stock at LCSC. The board size did not change.
+
 | | A: eTQFP-48 | B: QFN-48 | C: A plus a top strip | Today |
 |---|---|---|---|---|
 | Size (height x width) | **39.5 x 85.75 mm** | 38 x 85.75 mm | 45.6 x 85.75 mm | 50 x 89.25 mm |

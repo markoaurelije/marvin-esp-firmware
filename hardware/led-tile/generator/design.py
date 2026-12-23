@@ -1,7 +1,7 @@
 # Single source of truth: parts, nets, positions of the schematic symbols. Board positions are in placement.py.
 # Board coordinates: KiCad mm, seen from the front (LED side). X = 100 + eagle_x, Y = 200 - eagle_y of the old tile.
 PROJECT='marvin2_led_tile'
-REV='2.0'
+REV='2.1'
 DATE='2026-12-22'
 FP_R='Resistor_SMD:R_0805_2012Metric'
 FP_C='Capacitor_SMD:C_0805_2012Metric'
@@ -9,7 +9,7 @@ FP_JP='Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm'
 COLS,ROWS=24,8
 
 def led_map(c,r):
-    """Display column c (0 = left), row r (0 = top), seen from the front -> (SW, CS) of the IS31FL3733B."""
+    """Display column c (0 = left), row r (0 = top), seen from the front -> (SW, CS) of the IS31FL3733."""
     return (c+1,r+9) if c<12 else (24-c,(r+4)%8+1)
 def led_ref(c,r): return 'D%d'%(r*COLS+c+1)
 
@@ -22,8 +22,8 @@ u1={'20':'+5V','29':'+5V','37':'+5V','38':'+5V','39':'+3V3','46':'SDB','47':'GND
     '41':'SDA','42':'SCL','34':'GND','48':'GND','49':'GND','5':'GND','12':'GND'}
 u1.update({str(p):'CS%d'%(i+1) for i,p in enumerate([16,17,18,19,21,22,23,24,25,26,27,28,30,31,32,33])})
 u1.update({str(p):'SW%d'%(i+1) for i,p in enumerate([2,3,4,6,7,8,9,10,11,13,14,15])})
-P('U1','Driver_LED:IS31FL3733-TQ','IS31FL3733B-TQLS4-TR','MarVin2:eTQFP-48_7x7mm_P0.5mm_EP4.11mm_Lumissil','C17348851',(208.28,223.52,0),u1,
-  note='eTQFP-48. The 3733B, not the 3733: some registers differ')
+P('U1','Driver_LED:IS31FL3733-QF','IS31FL3733-QFLS4-TR','MarVin2:QFN-48_6x6mm_P0.4mm_EP4.6mm_Lumissil','C506251',(208.28,223.52,0),u1,
+  note='QFN-48. The 3733 without B: some registers of the 3733B differ')
 P('R1','Device:R','47k 1%',FP_R,'C17713',(170.18,213.36,0),{'1':'ISET','2':'GND'},note='LED current: 840 / 47k = 17.9 mA peak per LED')
 P('R2','Device:R','100k',FP_R,'C149504',(157.48,195.58,0),{'1':'+3V3','2':'SDB'},note='Enables the chip')
 P('R3','Device:R','100k',FP_R,'C149504',(157.48,223.52,0),{'1':'ADDR1','2':'GND'},note='ADDR1 = GND (address 0x50) while JP1-JP3 are open')

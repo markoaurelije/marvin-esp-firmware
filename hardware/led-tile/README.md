@@ -1,6 +1,6 @@
-# MarVin2 LED tile, rev 2.0
+# MarVin2 LED tile, rev 2.1
 
-24 x 8 white 1206 LEDs, driven by one IS31FL3733**B** over I2C. It replaces the old tile with three MAX7221. The ESP carrier rev 1.7 plugs into the back, unchanged.
+24 x 8 white 1206 LEDs, driven by one IS31FL3733 over I2C. It replaces the old tile with three MAX7221. The ESP carrier rev 1.7 plugs into the back, unchanged.
 
 **Status: designed and checked on the computer, never built.** What was not tested is listed at the end.
 
@@ -12,10 +12,12 @@
 | Size (width x height) | 85.75 x 45.6 mm | 89.25 x 50 mm |
 | SMD parts | all on the front | both sides |
 | M3 holes | 4 | none |
-| Driver | 1x IS31FL3733B (I2C) | 3x MAX7221 (SPI) |
+| Driver | 1x IS31FL3733 (I2C) | 3x MAX7221 (SPI) |
 | Clock chip, supercap | none (the firmware uses NTP) | PCF8563, 0.22 F |
 
 **The current firmware can't drive this tile.** It needs a new display driver, see [Firmware](#firmware).
+
+**New in rev 2.1:** the driver is the IS31FL3733-QFLS4-TR (QFN-48), because LCSC had it in stock. Rev 2.0 used the IS31FL3733B in eTQFP-48. Only the area around the chip changed. LEDs, outline, holes, sockets, wire pads and the LED mapping are the same.
 
 ## Files
 - `kicad/`: KiCad 9 project
@@ -45,14 +47,18 @@ Compared with the old Eagle file by `generator/check.py`:
 
 ## Ordering
 - **Board:** 2 layers, 1.6 mm, 1 oz. Smallest features: 0.2 mm tracks, 0.145 mm spacing, vias 0.55 mm with a 0.3 mm hole. JLCPCB lists 0.10 mm tracks and spacing and 0.25/0.15 mm vias (checked 2026-12-22).
-- **Stencil:** order one for the front. The driver has 0.5 mm pitch.
-- **Driver U1: IS31FL3733B-TQLS4-TR**, eTQFP-48. LCSC C17348851 was **out of stock** on 2026-12-22. DigiKey had 2,942 at $2.81.
-  - Don't buy the version without B: some registers differ. Don't buy the QFN (-QFLS4): it doesn't fit.
+- **Surface finish:** ENIG (gold) is better than HASL here. U1 has 0.4 mm pitch, and JLCPCB calls HASL not flat enough for fine pitch. HASL can work, but expect more bridges.
+- **Solder mask:** the gaps between U1's lands are 0.20 mm wide. JLCPCB needs 0.13 mm for a mask bridge in black (0.10 mm in green), checked 2026-12-22. Openings are drawn 1:1. Order the vias **tented** (covered with mask), so none of the vias under U1 is open.
+- **Stencil:** order one for the front, **0.10 mm** thick. 0.12 mm is at the limit for U1's narrow openings (area ratio 0.66, 0.10 mm gives 0.79). Keep the openings 1:1 to the paste layer.
+- **Driver U1: IS31FL3733-QFLS4-TR**, QFN-48, 6 x 6 mm. LCSC C506251.
+  - The IS31FL3733**B**-QFLS4-TR (C5362338) has the same pins and lands, so it fits too. It needs other register values, see [Firmware](#firmware).
+  - Don't buy a -TQLS4 (eTQFP-48): it doesn't fit rev 2.1.
 
 LCSC stock on 2026-12-22:
 
 | Ref | Part | LCSC | Per tile | In stock |
 |---|---|---|---|---|
+| U1 | IS31FL3733-QFLS4-TR | C506251 | 1 | 2,072 |
 | D1-D192 | White LED 1206, XL-3216UWC, 20 mA | C965828 | 192 | 202,900 |
 | C1 | 22 uF 25 V, 1206 | C12891 | 1 | 648,120 |
 | C2, C4, C6, C10 | 470 nF, 0805 | C13967 | 4 | 201,840 |
@@ -67,12 +73,14 @@ By hand: two 2x3 female sockets, 2.54 mm, 8.5 mm high, for IN and OUT. They have
 The CPL rotations of U1, U2 and the LEDs match LCSC's own footprints (checked 2026-12-22). JLCPCB's preview was not tried: look at pin 1 of U1 and the LED polarity there if they assemble the board.
 
 ## Assembly
-1. Print paste with a 0.12 mm stencil and place all front parts. `fab/assembly_front.pdf` shows every reference and value.
+1. Print paste with the 0.10 mm stencil and place all front parts. `fab/assembly_front.pdf` shows every reference and value.
    - LEDs: cathode to the lower right, where the bar of the small symbol on the board is. Check the cathode mark in the LED's datasheet, it differs between makers.
-   - U1: pin 1 is at the lower right, at the triangle.
+   - U1: pin 1 is at the lower right, at the triangle. The white corners on the board show where the body goes.
+   - Check the paste on U1's lands with a magnifier before placing it. If it touches between lands, wipe it off and print again.
 2. Solder on the hot plate. U1 allows 260 °C at most and wants 60-150 s above 217 °C (lead-free paste). Check the LED's own limit, it may be lower.
    - The XL-3216UWC has moisture level 3. Use a freshly opened bag or dry the LEDs first.
-3. Check U1's legs for bridges and fix them with an iron. The LEDs don't need to be reheated for that.
+   - U1 pulls itself straight when the solder melts. If it doesn't, nudge it gently with tweezers while the solder is liquid.
+3. Check U1 for bridges with a magnifier. 0.3 mm of each land is visible outside the body: remove bridges there with flux and a fine iron. Joints under the body can't be seen, so run the self-test in [Firmware](#firmware). Removing U1 needs hot air.
 4. Solder IN and OUT on the **back**, by hand.
 5. Before plugging in the carrier, check that 5 V and GND are not shorted.
 
@@ -118,7 +126,7 @@ I2C address **0x50** (7 bit). Use 400 kHz at most: the chip can do 1 MHz, but th
 
 Before every page change write 0xC5 to register 0xFE, then the page number to 0xFD.
 
-Start-up (from the 3733B datasheet, Rev. E):
+Start-up (from the IS31FL3733 datasheet, Rev. G):
 
 | Step | Page | Register | Value | Meaning |
 |---|---|---|---|---|
@@ -127,11 +135,23 @@ Start-up (from the 3733B datasheet, Rev. E):
 | 3 | 1 | 0x00-0xBF | image | PWM, 0-255 per LED |
 | 4 | 0 | 0x00-0x17 | 0xFF | all LEDs enabled |
 | 5 | 3 | 0x01 | 0xA1 | GCC 161 = brightness of the old tile |
-| 6 | 3 | 0x00 | 0x11 | PWM at 26.7 kHz (above hearing), normal operation |
+| 6 | 3 | 0x00 | 0x01 | normal operation |
 
-- If unlit LEDs glow, write 0x01 to registers 0x0F and 0x10 (0.5k), or 0x01 to register 0x00 (PWM at 8.4 kHz, may be audible).
+- The PWM rate is fixed: the chip shows the whole matrix about 610 times per second (calculated from the scan times). That is an audible frequency, so the capacitors may hum quietly.
+- If unlit LEDs glow, try smaller values in registers 0x0F and 0x10: 0x06 is 16k, 0x05 8k, 0x04 4k, 0x03 2k, 0x02 1k, 0x01 0.5k.
+- **Never write other values than 0x00 to 0xE1-0xE3 on page 3.** They are test registers, and the datasheet warns of permanent changes.
 - For each new image write only page 1. Write 0x00 to register 0x01 on page 3 for a dark display.
-- **Self-test after soldering:** all LEDs enabled, GCC = 0x01, then register 0x00 on page 3 from 0x11 to 0x15. Wait 4 ms and read page 0: 0x18-0x2F shows open LEDs, 0x30-0x47 shorted ones. Clear the bit (0x11) before the next test.
+- **Self-test after soldering:** all LEDs enabled, GCC = 0x01, then register 0x00 on page 3 from 0x01 to 0x05. Wait 4 ms and read page 0: 0x18-0x2F shows open LEDs, 0x30-0x47 shorted ones. Clear the bit (0x01) before the next test.
+
+Differences with the 3733**B**, if you ever fit that one:
+
+| | 3733 (this tile) | 3733B |
+|---|---|---|
+| Register 0x00 on page 3 | bits 3-5 unused, write 0 | bits 3-5 set the PWM rate. 0x11 is the fastest and can't be heard as easily |
+| Registers 0x0F and 0x10 | 0.5k to 32k, active only between two rows | other values, some active all the time |
+| Test registers 0xE0-0xE3 | documented | not in its datasheet |
+
+Pins, addresses, LED current, PWM and open/short registers are the same.
 
 ## More panels
 - Join four pads on the back: GND, 5V, SDA and SCL of NEXT PANEL to the same names on PREV PANEL of the next tile. Only the first tile gets a carrier.
@@ -155,12 +175,13 @@ Nothing has to change. Its level shifter (U4, R11-R13, R16, R17, C9) has no job 
 - Carrier against tile: all 12 socket pins and both shared holes meet.
 - Around all four holes: no copper other than ground within 3.7 mm of the centre.
 - CPL: pins of U1, U2 and all LEDs land on their pads with the pin positions of LCSC's footprints.
-- 192 different SW/CS pairs, traced from each LED pad to the pins of U1.
+- 192 different SW/CS pairs, traced from each LED pad to the pins of U1. Its supply, ground, bus and setting pins match the pin table of the datasheet.
+- The nine vias under U1 are covered by solder mask.
 
 ## Not tested, or assumed
 - **No hardware was built.** Brightness, heat, ghosting, soldering and Wi-Fi range are untested.
 - Heat was calculated for LEDs of about 3 V. The simulation was rough and is not in this folder.
-- Paste covers 85 % of U1's thermal pad. The 16 vias in the pad can still draw solder away, so part of it may stay unsoldered. U1 then runs hotter, but its ground pins still connect it.
-- Some capacitors are far from U1's supply pins, because all parts are on the front: about 3 mm for pins 29, 37 and 38, but 9 mm of copper for pin 20 and 10 mm for pin 39. The datasheet wants them close.
+- **Soldering U1 by hand** is the biggest risk: 0.4 mm pitch and joints you can't see. Its thermal pad has four openings, with paste on 70 % of each. The vias sit between them under solder mask, so they can't draw solder away.
+- Some capacitors are not right at U1's supply pins, because all parts are on the front. Copper length: about 2 mm for pins 29, 37 and 38, 6 mm for pin 39 and 7 mm for pin 20. The datasheet wants them close.
 - SDA and SCL run between the LEDs to the pads at the left edge. If the bus has errors with several panels, use a lower I2C speed.
-- The body height in the 3D model of U1 comes from a similar TQFP-48.
+- The 3D model of U1 is a similar, slightly thinner QFN-48.

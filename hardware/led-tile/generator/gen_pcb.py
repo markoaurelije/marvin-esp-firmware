@@ -8,7 +8,7 @@ from placement import PCB, BOTTOM, HOLES, HOLE_KEEP, LED_ROT, led_xy, outline
 OUT=sys.argv[1]; FPDIR='/usr/share/kicad/footprints/'
 ref_u=json.load(open('/t/refuuid.json')); PN=json.load(open('/t/padnets.json'))
 b=pcbnew.BOARD(); b.SetCopperLayerCount(2); nets={}
-tb=b.GetTitleBlock(); tb.SetTitle('MarVin2 LED tile, 24 x 8, IS31FL3733B'); tb.SetRevision(D.REV); tb.SetDate(D.DATE); b.SetTitleBlock(tb)
+tb=b.GetTitleBlock(); tb.SetTitle('MarVin2 LED tile, 24 x 8, IS31FL3733'); tb.SetRevision(D.REV); tb.SetDate(D.DATE); b.SetTitleBlock(tb)
 def net(n):
     if n not in nets: nets[n]=pcbnew.NETINFO_ITEM(b,n); b.Add(nets[n])
     return nets[n]

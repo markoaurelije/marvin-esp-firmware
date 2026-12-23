@@ -180,7 +180,7 @@ for i,(net,x,y) in enumerate([('+5V',33.02,251.46),('GND',48.26,251.46)]):
     else: label(net,x,y+2.54,'down')
 for t in getattr(D,'SCH_TEXT',[]): text(*t)
 doc=[S('kicad_sch'),[S('version'),20250114],[S('generator'),'eeschema'],[S('generator_version'),'9.0'],[S('uuid'),ROOT],[S('paper'),'A3'],
-  [S('title_block'),[S('title'),'MarVin2 LED tile, 24 x 8, IS31FL3733B'],[S('date'),D.DATE],[S('rev'),D.REV],[S('company'),'MarVin2'],
+  [S('title_block'),[S('title'),'MarVin2 LED tile, 24 x 8, IS31FL3733'],[S('date'),D.DATE],[S('rev'),D.REV],[S('company'),'MarVin2'],
    [S('comment'),1,'Carries the MarVin2 ESP carrier rev 1.7 on its back (IN and OUT sockets)'],
    [S('comment'),2,'All SMD parts on the front, for hot-plate soldering. 2 layers, 1.6 mm']],
   [S('lib_symbols')]+list(libsyms.values())]+out_items+[[S('sheet_instances'),[S('path'),'/',[S('page'),'1']]],[S('embedded_fonts'),S('no')]]

@@ -4,7 +4,7 @@ import pcbnew, csv, collections, re
 import design as D
 LC={p['ref']:p['lcsc'] for p in D.parts}; LC.update({D.led_ref(c,r):D.LED['lcsc'] for c in range(D.COLS) for r in range(D.ROWS)})
 b=pcbnew.LoadBoard('/w/marvin2_led_tile.kicad_pcb')
-CORR={'SOT-23':180}      # KiCad footprint -> LCSC's footprint of the same part. The driver (C17348851) and the LED (C965828) need none. check.py compares them
+CORR={'SOT-23':180}      # KiCad footprint -> LCSC's footprint of the same part. The driver (C506251) and the LED (C965828) need none. check.py compares them
 key=lambda r:(lambda m:(m.group(1),int(m.group(2))))(re.match(r'([A-Z]+)(\d+)',r))
 rows=[]; bom=collections.OrderedDict()
 for fp in sorted(b.GetFootprints(),key=lambda f:key(f.GetReference())):

@@ -52,53 +52,51 @@ def channel(net,r,c0,c1,x0,x1,vias):
         for p in (P[0],P[-1]): via(net,*p)
         for p in (P[0],P[-1]): path(net,'B',.3,p,(p[0],led_xy(0,r)[1]+S))
     return P[0],P[-1]
-# ---- driver chip, rotated 180 degrees: pins 1-12 right (from the bottom), 13-24 top (from the right), 25-36 left (from the top), 37-48 bottom (from the left)
-R0=7.07/2                                      # inner end of the lands
+# ---- driver chip (QFN-48), rotated 180 degrees: pins 1-12 right (from the bottom), 13-24 top (from the right), 25-36 left (from the top), 37-48 bottom (from the left)
+RI,RO=5.1/2,5.1/2+.75                          # inner and outer end of the lands
 def pin(n):
-    i=(n-1)%12; s=(n-1)//12; a=-2.75+.5*i; r=R0+1.17/2
+    i=(n-1)%12; s=(n-1)//12; a=-2.2+.4*i; r=(RI+RO)/2
     return [(XC+r,YC-a),(XC-a,YC-r),(XC-r,YC+a),(XC+a,YC+r)][s]
-Y1,Y2=YC-3.09,YC-2.505                         # two rows of 0.55 mm vias between the top lands and the thermal land
+YN,YF=YC-4.15,YC-4.69                          # two rows of 0.55 mm vias above the top lands
+XN,XF=XC-4.19,XC-4.70                          # two columns of vias left of the chip
 def fanout():
-    # --- top pins, inwards: vias 0.525 mm apart in x, rows alternate
-    top=[(24,CS(8)),(23,CS(7)),(22,CS(6)),(21,CS(5)),(20,'+5V'),(19,CS(4)),(18,CS(3)),(17,CS(2)),(16,CS(1)),(15,SW(12)),(14,SW(11))]
+    # --- top pins, outwards: vias 0.525 mm apart in x, rows alternate. The outer tracks turn first, that keeps 0.145 mm between them
+    top=[(24,CS(8)),(23,CS(7)),(22,CS(6)),(21,CS(5)),(20,'+5V'),(19,CS(4)),(18,CS(3)),(17,CS(2)),(16,CS(1)),(15,SW(12)),(14,SW(11)),(13,SW(10))]
     vx={}
     for i,(p,n) in enumerate(top):
-        x=139.995+.525*i; y=Y2 if i%2==0 else Y1; vx[n]=(x,y); px,py=pin(p); ye=YC-R0+.1
-        path(n,'F',.2,(px,py),(px,ye),(x,ye+abs(x-px)),(x,y)); via(n,x,y,.55)
-    px,py=pin(13); v10=(145.75,132.55)
-    path(SW(10),'F',.2,(px,py),(px,YC-R0+.1),(145.8,YC-R0+.275),(145.8,132.45),v10); via(SW(10),*v10,.55)
-    # PVCC pin 20 -> back -> front strip between the left lands and the thermal land -> PVCC pin 29
-    x,y=vx['+5V']
-    path('+5V','B',.4,(x,y),(x,132.35),(140.35,132.35),(140.1,132.6)); via('+5V',140.1,132.6)
-    path('+5V','F',.6,(140.1,132.6),(140.1,133.0)); path('+5V','F',.3,(140.1,133.0),(139.65,133.45),pin(29)); path('+5V','F',.25,pin(29),(136.8,133.45)); path('+5V','F',.5,(136.8,133.45),(135.6,133.45))
+        x=XC+.525*(i-5.5); y=YN if i%2==0 else YF; vx[n]=(x,y); px,py=pin(p); ys=YC-RO+.05-.1*min(i,11-i)
+        path(n,'F',.2,(px,py),(px,ys),(x,ys-abs(x-px)),(x,y)); via(n,x,y,.55)
+    # PVCC pin 20 -> back -> 5 V area at the upper left corner of the chip, with C2
+    x,y=vx['+5V']; path('+5V','B',.4,(x,y),(x,130.8),(x-.35,131.15),(139.9,131.15)); via('+5V',139.9,131.15)
+    # PVCC pin 29 -> C3
+    path('+5V','F',.2,pin(29),(XC-RO-.1,pin(29)[1])); path('+5V','F',.3,(XC-RO,pin(29)[1]),(137.6,pin(29)[1]))
     # --- CS1-CS8: up on the back, each to its row of the right half
     lane={8:142.0,7:142.55,6:142.9,5:143.25,4:145.1,3:145.65,2:146.0,1:146.35}
     for k,xl in lane.items():
         x,y=vx[CS(k)]; r=[r for r in range(8) if led_map(12,r)[1]==k][0]
-        yr=led_xy(12,r)[1]-S; xt=142.0 if k>4 else 145.1; yd=130.5
+        yr=led_xy(12,r)[1]-S; xt=142.0 if k>4 else 145.1; yd=129.4 if k>4 else 129.0
         path(CS(k),'B',.2,(x,y),(x,yd),(xl,yd-(xl-x)),(xl,yr+(xl-xt)),(xt,yr)); via(CS(k),xt,yr)
         if k>4: path(CS(k),'F',.25,(xt,yr),(led_xy(12,r)[0]-S,yr))
     # --- CS9-CS16: left pins, two columns of vias, then on the back to the gaps of columns 7-10
-    yv=[131.22,131.77,132.32,132.87,134.03,134.58,135.13,135.68]
     xt=[138.025,138.725,135.225,134.525,131.725,131.025,128.225,127.525]
     for i in range(8):
-        k=9+i; p=[25,26,27,28,30,31,32,33][i]; px,py=pin(p); xv=136.8 if i%2==0 else 137.55
-        if i>=4: xv=137.55 if i%2==0 else 136.8
-        path(CS(k),'F',.2,(px,py),(138.1,py),(138.1-abs(yv[i]-py),yv[i]),(xv,yv[i])); via(CS(k),xv,yv[i])
-        yr=led_xy(0,i)[1]-S; d=xt[i]-xv
-        if d>0: path(CS(k),'B',.2,(xv,yv[i]),(xt[i],yv[i]-d),(xt[i],yr))
-        else: path(CS(k),'B',.2,(xv,yv[i]),(xt[i]+.4,yv[i]),(xt[i],yv[i]-.4),(xt[i],yr))
+        k=9+i; px,py=pin([25,26,27,28,30,31,32,33][i]); m=3-i if i<4 else i-4; yv=pin(29)[1]+(-1 if i<4 else 1)*(.58+.55*m); xv=XN if m%2==0 else XF
+        xs=XC-RO-.36+.1*m
+        path(CS(k),'F',.2,(px,py),(xs,py),(xs-abs(yv-py),yv),(xv,yv)); via(CS(k),xv,yv,.55)
+        yr=led_xy(0,i)[1]-S
+        if k==10: path(CS(k),'B',.2,(xv,yv),(139.05,yv-.08),(139.05,130.9),(xt[i],130.9-(139.05-xt[i])),(xt[i],yr))
+        else: path(CS(k),'B',.2,(xv,yv),(xt[i]+.4,yv),(xt[i],yv-.4),(xt[i],yr))
         via(CS(k),xt[i],yr)
     # --- SW12-SW1 on the back to columns 12-23; the lines move up one lane where an inner line ends
-    x,y=vx[SW(12)]; xc=xsw(12); path(SW(12),'B',.25,(x,y),(xc,y-(xc-x)),(xc,YLAST))
+    x,y=vx[SW(12)]; xc=xsw(12); path(SW(12),'B',.25,(x,y),(x,129.0),(xc,129.0-(xc-x)),(xc,YLAST))
     L=lambda i:129.0+.5*i
     for k in range(11,0,-1):
         n=SW(k); idx=11-k; pts=[]
-        if k==11: pts=[vx[n]]; s=sum(vx[n])
-        elif k==10: pts=[v10]; s=sum(v10)
+        if k==11: pts=[(vx[n][0],129.1)]; s=vx[n][0]+129.1; path(n,'B',.2,vx[n],pts[0])
+        elif k==10: pts=[vx[n]]; s=sum(vx[n])
         else:
-            i=9-k; yv_=131.87+.57*i; xv=148.2 if i%2==0 else 148.95; px,py=pin([11,10,9,8,7,6,4,3,2][i])
-            path(n,'F',.2,(px,py),(147.6,py),(147.6+abs(yv_-py),yv_),(xv,yv_)); via(n,xv,yv_)
+            i=9-k; yv_=131.87+.57*i; xv=148.2 if i%2==0 else 148.95; px,py=pin([11,10,9,8,7,6,4,3,2][i]); xs=XC+RO+[.06,.16,.26,.36,.36,.26,.26,.16,.06][i]
+            path(n,'F',.2,(px,py),(xs,py),(xs+abs(yv_-py),yv_),(xv,yv_)); via(n,xv,yv_)
             h=149.19 if i>=2 else xv; pts=[(xv,yv_),(h,yv_)]; s=h+yv_
         if k<=8: idx-=1                        # these arrive after column 13 has left the bus
         pts.append((s-L(idx),L(idx)))
@@ -108,37 +106,45 @@ def fanout():
         assert idx==0,(k,idx)
         xc=xsw(24-k); pts+=[(xc-.3,L(0)),(xc,L(0)-.3),(xc,YLAST)]
         path(n,'B',.25,*pts)
-    # --- supply and ground pins
+    # --- ground pins: straight to the thermal land. Its nine vias sit under the solder mask between the four windows
     G='GND'
-    path(G,'F',.3,pin(34),(XC-2,pin(34)[1])); path(G,'F',.3,pin(5),(XC+2,pin(5)[1]))
-    path(G,'F',.2,pin(44),(pin(44)[0],YC+1.9))
-    path(G,'F',.2,pin(47),(145.2,137.6),(145.2,136.0),(144.7,135.9)); path(G,'F',.2,pin(48),(145.625,137.6),(145.625,136.0),(144.7,135.9))
-    path(G,'F',.6,(145.45,137.0),(146.7,138.25)); path(G,'F',.25,pin(12),(147.7,131.45),(148.2,130.95),(148.7,130.95))
-    for i in range(4):
-        for j in range(4): via(G,XC-1.5+i,133.0+.85*j)
-    path('+5V','F',.3,pin(37),(pin(37)[0],137.6)); path('+5V','F',.3,pin(38),(pin(38)[0],137.6),(pin(37)[0],137.6))
-    path('+5V','F',.6,(140.03,137.05),(138.58,138.5),(137.55,138.4)); path('+5V','F',.3,(140.125,137.6),(139.8,137.28)); via('+5V',138.65,138.55)
-    path('/ISET','F',.25,pin(35),(135.7625,pin(35)[1]))
-    # --- logic pins, inwards, then on the back to the right
-    ya,yb=YC+3.09,YC+2.505
-    for p,n,x,y in [(39,'+3V3',141.2,ya),(41,'/SDA',142.05,ya),(42,'/SCL',142.575,yb),(43,'/ADDR1',143.1,ya),(46,'/SDB',144.625,yb)]:
-        px,py=pin(p); ye=YC+R0-.1; path(n,'F',.2,(px,py),(px,ye),(x,ye-abs(x-px)),(x,y)); via(n,x,y,.55)
-    path('+3V3','B',.2,(141.2,ya),(141.2,138.3),(141.3,138.4),(153.75,138.4),(154.2,137.95)); via('+3V3',154.2,137.95)
-    path('/SDA','B',.2,(142.05,ya),(142.05,137.78),(142.32,138.05),(153.2,138.05),(153.85,137.4),(155.6,137.4),(156.25,138.05),(165.7,138.05),(166.3,137.45),(166.3,136.446),(167.706,135.04))
-    path('/ADDR1','B',.2,(143.1,ya),(143.51,137.7),(153.0,137.7),(153.7,137.0),(164.4,137.0)); via('/ADDR1',164.4,137.0); path('/ADDR1','F',.25,(164.4,137.0),(163.2,136.0875))
-    path('/SCL','B',.2,(142.575,yb),(143.6,yb),(144.245,137.35),(152.6,137.35),(154.0,135.95),(154.0,134.9),(154.35,134.55),(155.3,134.55))
-    path('/SDB','B',.2,(144.625,yb),(144.92,137.0),(150.0,137.0),(152.2,134.8),(153.2,134.8)); via('/SDB',153.2,134.8); path('/SDB','F',.25,(153.2,134.8),(153.2,136.0875))
+    for p in (34,5,12): x,y=pin(p); path(G,'F',.2,(x,y),(x+(.88 if p==34 else -.88),y))
+    for p in (44,47,48): x,y=pin(p); path(G,'F',.2,(x,y),(x,y-.88))
+    path(G,'F',.2,pin(12),(XC+RO-.1,pin(12)[1]),(XC+RO-.1,131.3))      # and to the ground pour right of the chip
+    for a in (-1.7,-.85,0,.85,1.7):
+        via(G,XC+a,YC)
+        if a: via(G,XC,YC+a)
+    # short ground return of C2 and C3: via between the pads of C3, on the back between the CS vias to the thermal land. C7: via at its pad
+    via(G,136.6,133.7,.55); path(G,'F',.5,(136.6,133.7),(135.65,133.7),(135.65,132.3)); path(G,'B',.25,(136.6,133.7),(140.6,133.7),(141.2,YC),(XC-1.7,YC))
+    via(G,139.35,137.12,.55); via(G,138.05,137.85,.55); path(G,'F',.4,(138.05,137.85),(137.4,138.1))
+    for x,y in ((146.65,130.35),(147.4,130.3),(148.15,130.2)): via(G,x,y)      # ground right of the chip, front to back
+    # --- AVCC, DVCC -> C7, C6
+    path('+5V','F',.2,pin(38),(pin(38)[0],YC+RO+.1),(pin(38)[0]-.3,YC+RO+.4)); path('+5V','F',.2,pin(37),(pin(37)[0],138.1))
+    path('+5V','F',.4,(140.9,138.0),(140.75,138.4),(140.75,138.85)); path('+5V','F',.6,(140.7,138.4),(139.1,138.4)); via('+5V',140.75,138.85)
+    path('+5V','F',.5,(136.2,138.8),(135.35,138.5)); via('+5V',136.2,138.8)
+    path('/ISET','F',.2,pin(35),(139.55,pin(35)[1]),(139.2,136.45),(137.6,136.45))
+    # --- logic pins, outwards. VIO on the front to C10
+    yv=138.15
+    path('+3V3','F',.2,pin(39),(pin(39)[0],138.8),(pin(39)[0]+.22,139.02),(146.3,139.02),(147.0,138.5))
+    x=pin(41)[0]; path('/SDA','F',.2,pin(41),(x,137.65),(142.285,137.65+x-142.285),(142.285,138.405),(142.55,138.67),(143.89,138.67),(144.31,138.25)); via('/SDA',144.31,138.25,.55)
+    x=pin(42)[0]; path('/SCL','F',.2,pin(42),(x,137.8),(142.815,137.945),(142.815,yv)); via('/SCL',142.815,yv,.55)
+    x=pin(43)[0]; path('/ADDR1','F',.2,pin(43),(x,137.75),(143.565,137.955),(143.565,yv)); via('/ADDR1',143.565,yv,.55)
+    # SDB on the front to R2, the 3.3 V of C10 comes from there
+    x=pin(46)[0]; path('/SDB','F',.2,pin(46),(x,137.7),(x+.15,137.85),(145.7,137.85),(146.57,136.98),(152.3,136.98),(153.1,136.2))
+    path('+3V3','F',.2,(153.2,137.9125),(152.3,137.9125),(151.7225,137.335),(148.5,137.335),(147.9,137.935),(147.3,138.2))
+    path('/SDA','B',.2,(144.31,138.25),(153.0,138.25),(153.85,137.4),(155.6,137.4),(156.25,138.05),(165.7,138.05),(166.3,137.45),(166.3,136.446),(167.706,135.04))
+    path('/ADDR1','B',.2,(143.565,yv),(143.565,137.76),(143.71,137.615),(153.0,137.615),(153.615,137.0),(164.4,137.0)); via('/ADDR1',164.4,137.0); path('/ADDR1','F',.25,(164.4,137.0),(163.2,136.0875))
+    path('/SCL','B',.2,(142.815,yv),(142.815,137.23),(143.065,136.98),(152.97,136.98),(154.0,135.95),(154.0,134.9),(154.35,134.55),(155.3,134.55))
     # --- address jumpers (back)
     for x in (155.3,158.3,161.3): path('/ADDR1','B',.25,(x,137.0),(x,135.85))
     path('/SCL','B',.25,(155.3,134.55),(155.3,133.9),(155.6,133.6),(165.6,133.6),(165.77,133.77),(168.976,133.77),(170.246,135.04))
     path('/SDA','F',.25,(167.706,135.04),(166.866,134.2),(163.2,134.2),(162.85,134.55)); via('/SDA',162.85,134.55); path('/SDA','B',.25,(162.85,134.55),(161.3,134.55))
     path('+3V3','F',.2,(156.22,137.95),(156.22,134.98),(156.8,134.4)); via('+3V3',156.8,134.4); path('+3V3','B',.25,(156.8,134.4),(157.2,134.55),(158.3,134.55))
     # --- 3.3 V regulator
-    path('+3V3','F',.4,(151.2,137.95),(157.2625,137.95)); path('+5V','F',.5,(160.2,138.8),(161.2,137.95),(160.15,136.9),(159.1375,136.9)); via('+5V',160.2,138.8)
+    path('+3V3','F',.4,(153.2,137.95),(157.2625,137.95)); path('+5V','F',.5,(160.2,138.8),(161.2,137.95),(160.15,136.9),(159.1375,136.9)); via('+5V',160.2,138.8)
     # --- 5 V along the bottom edge (back): left supply area, C6, C7, chip, regulator, OUT pin 1, wire pads
     path('+5V','B',.5,(123.2,138.93),(173.57,138.93),(174.2,138.3),(174.2,131.2),(174.85,130.55),(179.14,130.55),(179.14,132.0)); path('+5V','B',.5,(174.2,132.5),(170.246,132.5))
     for x in (123.2,124.0): via('+5V',x,138.85)
-    via('+5V',134.1,138.8); path('+5V','F',.5,(134.1,138.8),(132.6,138.8),(131.95,138.4))
     path('+5V','B',.8,(106.14,130.2),(106.14,131.394),(107.246,132.5))
 def i2c():
     """SDA and SCL to the wire pads on the left edge: along rows 7 and 6 under the LED bodies."""

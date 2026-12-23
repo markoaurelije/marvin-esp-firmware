@@ -35,6 +35,16 @@ for v in D.values():
     assert abs(col-round(col))<.01 and abs(row-round(row))<.01; M_[(round(col),round(row))]=(sw[v['1'][2]],cs[v['2'][2]])
 res('every LED has its own SW/CS pair',len(set(M_.values()))==192 and len(M_)==192)
 res('mapping formula of the README',all(M_[(a,b)]==((a+1,b+9) if a<12 else (24-a,(b+4)%8+1)) for a,b in M_))
+# supply and setting pins, from the pin table of the IS31FL3733 datasheet Rev. G (page 4)
+want={**{k:'+5V' for k in(20,29,37,38)},39:'+3V3',**{k:'GND' for k in(5,12,34,44,47,48,49)},35:'/ISET',41:'/SDA',42:'/SCL',43:'/ADDR1',46:'/SDB'}; wrong={k:u[str(k)][2] for k,n in want.items() if u[str(k)][2]!=n}
+res('supply, ground, bus and setting pins of U1',not wrong and all(u[str(k)][2].startswith('unconnected') or not u[str(k)][2] for k in(1,36,40,45)),str(wrong or ''))
+# vias in the thermal land of U1: under solder mask, not in one of its openings
+op=[p for p in T['U1'].Pads() if p.IsOnLayer(pcbnew.F_Mask) and not p.IsOnLayer(pcbnew.F_Cu)]; ep=[p for p in T['U1'].Pads() if p.GetNumber()=='49'][0].GetBoundingBox(); dv=[]
+for v in t.GetTracks():
+    if v.GetClass()=='PCB_VIA' and ep.Contains(v.GetPosition()):
+        for p in op:
+            b_=p.GetBoundingBox(); q=v.GetPosition(); dv.append(math.hypot(max(b_.GetLeft()-q.x,q.x-b_.GetRight(),0),max(b_.GetTop()-q.y,q.y-b_.GetBottom(),0))/1e6-v.GetDrillValue()/2e6)
+res('vias under U1 are covered by solder mask',len(op)==4 and len(dv)==36 and min(dv)>=.1499,'%d vias, at least %.2f mm of mask from a hole to the next opening'%(len(dv)/4,min(dv)))
 # 3. sockets against the carrier, holes
 dy=-10.0; fn={}
 for ref in('J1','J2'):
@@ -58,7 +68,7 @@ for h in('H1','H2','H3','H4'):
     d=min(o); res('%s: other copper than GND at least 3.7 mm from the centre'%h,d[0]>=3.7,'nearest %.2f mm, %s %s'%d)
 # CPL against LCSC's own footprints (EasyEDA data of 2026-12-22, pin: x, y with y down at 0 degrees). LED: 1 = cathode here, pin 2 at LCSC
 import csv
-LCSC={'U1':{'1':(-4.2,-2.75),'13':(-2.75,4.2),'25':(4.2,2.75),'37':(2.75,-4.2)},'U2':{'1':(1.24,.95),'2':(1.24,-.95),'3':(-1.24,0)}}; LEDP={'1':(-1.49,0),'2':(1.49,0)}
+LCSC={'U1':{'1':(-2.91,-2.2),'13':(-2.2,2.91),'25':(2.91,2.2),'37':(2.2,-2.91)},'U2':{'1':(1.24,.95),'2':(1.24,-.95),'3':(-1.24,0)}}; LEDP={'1':(-1.49,0),'2':(1.49,0)}
 cpl={r_['Designator']:r_ for r_ in csv.DictReader(open('/f/JLCPCB_CPL.csv'))}; w_=0; n_=0
 for ref,r_ in cpl.items():
     L=LCSC.get(ref) or (LEDP if ref[0]=='D' else None)
