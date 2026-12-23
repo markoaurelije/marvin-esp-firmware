@@ -4,7 +4,7 @@
 #   which is the same viewing direction as the tile's front view (no mirror).
 #   X = 100 + eagle_x, Y = 100 + (100 - eagle_y)  (tile bottom edge eagle_y=50 -> Y=150)
 PROJECT='marvin2_esp_carrier'
-REV='1.7'
+REV='1.8'
 DATE='2026-12-22'
 
 FP_R='Resistor_SMD:R_1206_3216Metric'
@@ -24,7 +24,8 @@ P('J4','Connector_Generic:Conn_01x02','5V IN','Connector_PinHeader_2.54mm:PinHea
 # ---------- 5V / 3V3 ----------
 P('C1','Device:C','22uF',FP_C8,'C12891',(180.34,50.8,0),(176.5,126.5,90),{'1':'+5V','2':'GND'})
 P('C2','Device:C','22uF',FP_C8,'C12891',(190.5,50.8,0),(176.5,130.0,90),{'1':'+5V','2':'GND'})
-P('U2','Regulator_Linear:AMS1117-3.3','AMS1117-3.3','Package_TO_SOT_SMD:SOT-223-3_TabPin2','C6186',
+# LDL1117 instead of AMS1117: same pins, 0.6 V dropout at most instead of 1.3 V, made for ceramic output capacitors. KiCad has no symbol for it.
+P('U2','Regulator_Linear:AMS1117-3.3','LDL1117S33R','Package_TO_SOT_SMD:SOT-223-3_TabPin2','C435835',
   (210.82,45.72,0),(176.0,137.0,90),{'3':'+5V','1':'GND','2':'+3V3'})
 P('C3','Device:C','22uF',FP_C8,'C12891',(223.52,50.8,0),(181.5,130.0,90),{'1':'+3V3','2':'GND'})
 P('C4','Device:C','100nF',FP_C,'C24497',(233.68,50.8,0),(181.5,126.5,90),{'1':'+3V3','2':'GND'})
@@ -106,12 +107,12 @@ SCH_TEXT=[
  ('Mounting holes, 67.5 x 27 mm',71.12,48.26,2.0,True),
  ('Level shifter 3.3 V -> 5 V (LM339, Vref 1.65 V, 1k pull-ups)',280.0,55.88,2.0,True),
  ('Tile headers',375.92,86.36,2.0,True),
- ('RTC I2C pull-ups (tile has none)',340.36,215.9,2.0,True),
+ ('I2C pull-ups (tile has none)',340.36,215.9,2.0,True),
  ('Light sensor (LDR on J5 pins 1-2)',340.36,177.8,2.0,True),
  ('Temperature sensor (1-Wire on GPIO2)',55.88,106.68,2.0,True),
  ('Tile current sensing (INA226, I2C address 0x40)',71.12,144.78,2.0,True),
  ('Notes',20.32,203.2,2.0,True),
- ('1. Tile IN: 1 TILE_5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 TILE_5V, 2 LOAD (not used here), 3 RTC SCL, 4 RTC SDA (J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
+ ('1. Tile IN: 1 TILE_5V, 2 LOAD, 3 DIN, 4 n.c., 5 CLK, 6 GND.  Tile OUT: 1 TILE_5V, 2 LOAD (not used here), 3 SCL, 4 SDA (old tile: only with its J_RTC bridged to SDA), 5 CLK (not used), 6 GND.',20.32,210.82,1.5,False),
  ('2. Firmware pins (include/config.h): LOAD=GPIO16, DIN=GPIO13 (HSPI MOSI), CLK=GPIO14 (HSPI SCK), SDA=GPIO4, SCL=GPIO5. ESP32-C3: LOAD=GPIO2, DIN=GPIO5, CLK=GPIO3, SDA=GPIO18, SCL=GPIO19, 1-Wire=GPIO10, LDR=GPIO1, J5.3=GPIO4.',20.32,215.9,1.5,False),
  ('3. Power: 5 V from the external board (J3 pin 7) via 2 A polyfuse + SS34, or J4 5V IN (>= 2 A for full brightness). Tile: ~190 mA all on if its R1-R3 are 74k (calculated), ~1 A if they are ~10k or less.',20.32,220.98,1.5,False),
  ('4. J1/J2 are 2x3 male headers on the carrier top side; they plug into the tile\'s 2x3 female sockets (back side of the tile).',20.32,226.06,1.5,False),

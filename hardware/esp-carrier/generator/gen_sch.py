@@ -151,7 +151,7 @@ for t in getattr(D,'SCH_TEXT',[]): text(*t)
 doc=[S('kicad_sch'),[S('version'),20250114],[S('generator'),'eeschema'],[S('generator_version'),'9.0'],[S('uuid'),ROOT],[S('paper'),'A3'],
   [S('title_block'),[S('title'),'MarVin2 ESP Carrier'],[S('date'),D.DATE],[S('rev'),D.REV],[S('company'),'MarVin2'],
    [S('comment'),1,'ESP8266 or ESP32-C3 carrier, plugs into the MarVin2 LED tile (sandwich)'],
-   [S('comment'),2,'Tile: bridge J_RTC to SDA so OUT.4 carries RTC SDA. Fab: JLCPCB 2-layer 1.6 mm']],
+   [S('comment'),2,'Fab: JLCPCB 2-layer 1.6 mm']],
   [S('lib_symbols')]+list(libsyms.values())]+out_items+[[S('sheet_instances'),[S('path'),'/',[S('page'),'1']]],[S('embedded_fonts'),S('no')]]
 open(sys.argv[1],'w').write(dump(doc)+'\n')
 import json; json.dump({'root':ROOT,'refs':REFU},open('/t/refuuid.json','w'))

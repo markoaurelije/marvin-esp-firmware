@@ -102,8 +102,6 @@ T('8266',136.9,131.1,0.8,0.15,layer=B,just='l'); T('ESP32',133.1,131.1,0.8,0.15,
 for i,(nm,io,c3) in enumerate([('LOAD','IO16','IO2'),('DIN','IO13','IO5'),('CLK','IO14','IO3'),('SDA','IO4','IO18'),('SCL','IO5','IO19'),('1W','IO2','IO10')]):
     y=132.45+i*1.3
     T(nm,138.1,y,0.8,0.15,layer=B,just='r'); T(io,136.9,y,0.8,0.15,layer=B,just='l'); T(c3,133.1,y,0.8,0.15,layer=B,just='l')
-T('Tile: bridge J_RTC to SDA',137.0,140.6+0.3,0.8,0.15,layer=B)
-T('for RTC on OUT.3/OUT.4',137.0,141.9+0.3,0.8,0.15,layer=B)
 T('USB-C MODULE (CH9102F)',156.6,142.6,0.85,0.15,layer=B)
 for pad in fpd['J3'].Pads():
     p=pad.GetPosition(); T({'1':'GND','2':'GO','3':'EN','4':'TXD','5':'RXD','6':'3V3','7':'5V'}[pad.GetNumber()],pcbnew.ToMM(p.x),pcbnew.ToMM(p.y)-2.0,0.8,0.15,layer=B,w=0.62)

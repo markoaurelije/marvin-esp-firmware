@@ -1,8 +1,17 @@
-# MarVin2 ESP Carrier, rev 1.7 (KiCad 9)
+# MarVin2 ESP Carrier, rev 1.8 (KiCad 9)
 
 This is a 2-layer, 1.6 mm board (80 x 33.5 mm) that carries an ESP-12F (ESP8266) or an ESPC3-12 (ESP32-C3, for Bluetooth).
 It plugs into the MarVin2 LED tile's IN and OUT 2x3 sockets, so the two boards form a sandwich.
 The whole board, every part included, stays at least 0.5 mm inside the tile's outline.
+
+## Changes from rev 1.7
+Found in a review of the schematic and the layout. Part positions, connectors and holes are unchanged, so it fits the old tile and the [LED tile](../led-tile/README.md) (rev 2.0 and 2.1) as before.
+- **More room around J3:** the TILE_5V track ran 0.2 mm from all seven J3 pads, on the side where J3 is soldered by hand. It now sits 0.45 mm away, so a solder bridge from 5 V to the ESP's pins is much less likely.
+- **U2 is now an LDL1117S33R** (C435835) instead of the AMS1117-3.3 (C6186). The pins are the same.
+  - It needs at most 0.6 V between input and output, the AMS1117 up to 1.3 V. That helps on a weak USB supply, because F1 and D1 take about 0.4 V before U2.
+  - It is made for ceramic output capacitors. The AMS1117 datasheet asks for a tantalum one.
+  - Not tried on hardware: check the 3.3 V rail with a scope on the first board. ST's stability plots stop at 22 uF, and this board has a second 22 uF at the ESP.
+- **Back label "Tile: bridge J_RTC to SDA" removed.** It only applies to the old tile, and only if you want its clock chip.
 
 ## Changes from rev 1.6
 - **Two module options on one footprint:** U1 takes an ESP-12F (clock only) or an ESPC3-12-N4 (adds Bluetooth, for Xiaomi temperature sensors). See "Which module to fit" below.
@@ -136,7 +145,7 @@ All other parts are the same. With the wrong resistor, or both, the module may n
 | 3 | EN | ESP EN |
 | 4 | TXD | ESP RX |
 | 5 | RXD | ESP TX |
-| 6 | 3.3V | not connected (the carrier has its own AMS1117) |
+| 6 | 3.3V | not connected (the carrier has its own regulator, U2) |
 | 7 | 5V | 2 A polyfuse -> SS34 -> +5 V |
 
 - The module stands at a right angle to the carrier, with its USB-C pointing away from the display (see `renders/sandwich_*.png`). That needs about 35 mm of depth behind the display.
@@ -210,6 +219,7 @@ If the current is normal but the LED looks dark, it is probably shorted.
   - The tile's MAX7221s on that side are up to 2.65 mm tall.
   - **Do not use a socket.** It would add about 3–4 mm and hit IC1.
 - The new parts U5, R20 and C11 are on the side facing the tile. They are lower than the ESP module and the DIP-14, and about 19 mm or more from the antenna notch.
+- **J4 (5V IN) has no protection against a reversed plug.** Leave it unfitted, or use a keyed header that fits the holes, and check "+" and "-" before connecting.
 - On the back side: J3, J4 (5V IN), J5 (LIGHT SENSOR / EXP), and the SMD parts SW1 (RST), SW2 (FLASH) and D2 (power LED).
 
 ## Assembly: hot plate, then hot air
@@ -227,7 +237,7 @@ If the current is normal but the LED looks dark, it is probably shorted.
 
 ## Ordering at JLCPCB
 1. PCB: upload `fab/marvin2_esp_carrier_gerbers_JLCPCB.zip`. Use 2 layers, 1.6 mm.
-2. Parts: `fab/JLCPCB_BOM.csv` (ESP8266) or `fab/JLCPCB_BOM_ESP32.csv` (ESP32-C3) lists every top-side SMD part except U3 with its LCSC number. The 1206 parts are C17902 10k, C4410 1k, C17936 4.7k, C17943 27k, C188071 0.1 ohm 1 %, C24497 100nF and C12891 22uF. U5 is C49851.
+2. Parts: `fab/JLCPCB_BOM.csv` (ESP8266) or `fab/JLCPCB_BOM_ESP32.csv` (ESP32-C3) lists every top-side SMD part except U3 with its LCSC number. The 1206 parts are C17902 10k, C4410 1k, C17936 4.7k, C17943 27k, C188071 0.1 ohm 1 %, C24497 100nF and C12891 22uF. U5 is C49851 and U2 is C435835.
    - Back side, not in that file: SW1 and SW2 are C318884 (TS-1187A), D2 is C2297 (KT-0805G).
    - I checked these numbers on lcsc.com on 2026-12-22, and all of them were in stock.
 3. If you want JLC to place the SMD parts instead, also upload the CPL file of the same option (`fab/JLCPCB_CPL.csv` or `fab/JLCPCB_CPL_ESP32.csv`). JLC then places 32 parts, all on the top side, and you add U3, SW1, SW2 and D2 yourself. Check part rotation in the placement preview.
