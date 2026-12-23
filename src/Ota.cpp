@@ -1,7 +1,12 @@
 #include "Ota.h"
 #include <StreamString.h>
+#ifdef ESP32
+#include <Update.h>
+#else
 #include <Updater.h>
+#endif
 #include "App.h"
+#include "DigestAuth.h"
 #include "Settings.h"
 
 namespace {
@@ -9,18 +14,49 @@ namespace {
 const char USER[] = "ota";
 const char REALM[] = "MarVin2 update";  // part of the stored hash: don't change
 
-ESP8266WebServer* web = nullptr;
+HttpServer* web = nullptr;
 bool writing = false;   // an authorised upload is being written to flash
 bool received = false;  // the current request carried an authorised upload
 String error;           // why it failed ("" = fine so far)
 uint32_t restartAt = 0;  // 0 = not scheduled
 
-bool authorised() { return ota::enabled() && web->authenticateDigest(USER, settings.otaHash); }
+#ifdef ESP32
+String nonce;  // from the last login challenge, "" = none yet
+
+bool checkLogin() {
+  return digest::verify(web->header("Authorization"), web->method() == HTTP_POST ? "POST" : "GET",
+                        "/update", USER, REALM, settings.otaHash, nonce);
+}
+
+void requestLogin(const char* message) {
+  char buf[33];
+  snprintf(buf, sizeof(buf), "%08lx%08lx%08lx%08lx", (unsigned long)esp_random(),
+           (unsigned long)esp_random(), (unsigned long)esp_random(), (unsigned long)esp_random());
+  nonce = buf;
+  web->sendHeader("WWW-Authenticate",
+                  String("Digest realm=\"") + REALM + "\", qop=\"auth\", nonce=\"" + nonce + "\"");
+  web->send(401, "text/plain", message);
+}
+
+String hashPassword(const char* password) { return digest::credentialHash(USER, REALM, password); }
+size_t uploadSpace() { return UPDATE_SIZE_UNKNOWN; }  // the whole spare app partition
+size_t requestLength(const HTTPUpload&) { return web->clientContentLength(); }
+#else
+bool checkLogin() { return web->authenticateDigest(USER, settings.otaHash); }
+void requestLogin(const char* message) { web->requestAuthentication(DIGEST_AUTH, REALM, message); }
+String hashPassword(const char* password) {
+  return ESP8266WebServer::credentialHash(USER, REALM, password);
+}
+size_t uploadSpace() { return (ESP.getFreeSketchSpace() - 0x1000) & 0xFFFFF000; }
+size_t requestLength(const HTTPUpload& up) { return up.contentLength; }
+#endif
+
+bool authorised() { return ota::enabled() && checkLogin(); }
 
 void refuse() {
   if (!ota::enabled())
     return web->send(403, "text/plain", "updates are off: set a password over USB (ota password <pw>)\n");
-  web->requestAuthentication(DIGEST_AUTH, REALM, "wrong or missing password\n");
+  requestLogin("wrong or missing password\n");
 }
 
 void fail() {
@@ -43,8 +79,7 @@ void onUpload() {
       error = "";
       Serial.printf("\n[ota] receiving %s\n", up.filename.c_str());
       app::updateProgress(0);
-      uint32_t space = (ESP.getFreeSketchSpace() - 0x1000) & 0xFFFFF000;
-      if (!Update.begin(space, U_FLASH)) return fail();
+      if (!Update.begin(uploadSpace(), U_FLASH)) return fail();
       writing = true;
       String md5 = web->arg("md5");
       if (md5.length() && !Update.setMD5(md5.c_str())) {
@@ -58,7 +93,7 @@ void onUpload() {
     case UPLOAD_FILE_WRITE:
       if (!writing) return;
       if (Update.write(up.buf, up.currentSize) != up.currentSize) return fail();
-      if (up.contentLength) app::updateProgress(up.totalSize * 100 / up.contentLength);
+      if (size_t length = requestLength(up)) app::updateProgress(up.totalSize * 100 / length);
       break;
     case UPLOAD_FILE_END:
       if (!writing) return;
@@ -90,6 +125,25 @@ void onPost() {
   if (!restartAt) restartAt = 1;
 }
 
+#ifdef ESP32
+// server.on() with an upload callback also calls that callback for bodies that aren't
+// multipart (such as the empty first request of a digest login), where upload() is a
+// null reference. This handler only accepts multipart uploads.
+class UpdateHandler : public RequestHandler {
+ public:
+  bool canHandle(HTTPMethod method, String uri) override {
+    return method == HTTP_POST && uri == "/update";
+  }
+  bool canUpload(String uri) override { return uri == "/update"; }
+  bool handle(WebServer&, HTTPMethod method, String uri) override {
+    if (!canHandle(method, uri)) return false;
+    onPost();
+    return true;
+  }
+  void upload(WebServer&, String, HTTPUpload&) override { onUpload(); }
+};
+#endif
+
 const char FORM[] PROGMEM = R"HTML(<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -108,7 +162,7 @@ bool enabled() { return settings.otaHash[0] != 0; }
 
 bool setPassword(const char* password) {
   if (strlen(password) < MIN_PASSWORD) return false;
-  String h = ESP8266WebServer::credentialHash(USER, REALM, password);
+  String h = hashPassword(password);
   strlcpy(settings.otaHash, h.c_str(), sizeof(settings.otaHash));
   settings.save();
   return true;
@@ -119,13 +173,17 @@ void disable() {
   settings.save();
 }
 
-void attach(ESP8266WebServer& server) {
+void attach(HttpServer& server) {
   web = &server;
   server.on("/update", HTTP_GET, [] {
     if (!authorised()) return refuse();
     web->send_P(200, "text/html; charset=utf-8", FORM);
   });
+#ifdef ESP32
+  server.addHandler(new UpdateHandler);  // owned by the server from here on
+#else
   server.on("/update", HTTP_POST, onPost, onUpload);
+#endif
 }
 
 void loop() {

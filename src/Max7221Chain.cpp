@@ -1,7 +1,14 @@
 #include "Max7221Chain.h"
 #include <SPI.h>
 
-static const SPISettings kSpi(SPI_HZ, MSBFIRST, SPI_MODE0);
+static void spiBegin() {
+#ifdef ESP32
+  // -1 = no MISO wanted, but the core then still sets GPIO19 up as an input.
+  SPI.begin(PIN_CLK, -1, PIN_DIN, -1);
+#else
+  SPI.begin();
+#endif
+}
 
 static uint8_t reverseBits(uint8_t b) {
   b = (b & 0xF0) >> 4 | (b & 0x0F) << 4;
@@ -13,7 +20,7 @@ static uint8_t reverseBits(uint8_t b) {
 void Max7221Chain::begin(uint8_t intensity) {
   pinMode(PIN_LOAD, OUTPUT);
   digitalWrite(PIN_LOAD, HIGH);
-  SPI.begin();
+  spiBegin();
 
   writeAll(REG_SHUTDOWN, 0);    // blank while configuring
   intensity_ = intensity > 15 ? 15 : intensity;
@@ -44,15 +51,15 @@ void Max7221Chain::setDisplayTest(bool on) {
 
 void Max7221Chain::releasePins() {
   SPI.end();
-  pinMode(13, OUTPUT);
-  pinMode(14, OUTPUT);
-  digitalWrite(13, LOW);
-  digitalWrite(14, LOW);
+  pinMode(PIN_DIN, OUTPUT);
+  pinMode(PIN_CLK, OUTPUT);
+  digitalWrite(PIN_DIN, LOW);
+  digitalWrite(PIN_CLK, LOW);
 }
 
 void Max7221Chain::reclaimPins() {
   digitalWrite(PIN_LOAD, HIGH);
-  SPI.begin();
+  spiBegin();
 }
 
 void Max7221Chain::setColumn(int col, uint8_t bits) {
@@ -69,21 +76,32 @@ void Max7221Chain::setPixel(int col, int row, bool on) {
   else fb_[col] &= ~(1 << row);
 }
 
-void Max7221Chain::writeAll(uint8_t reg, uint8_t value) {
-  SPI.beginTransaction(kSpi);
+void Max7221Chain::select() {
   digitalWrite(PIN_LOAD, LOW);
+  delayMicroseconds(LOAD_SETTLE_US);
+}
+
+void Max7221Chain::latch() {
+  delayMicroseconds(LOAD_SETTLE_US);
+  digitalWrite(PIN_LOAD, HIGH);
+  delayMicroseconds(LOAD_SETTLE_US);
+}
+
+void Max7221Chain::writeAll(uint8_t reg, uint8_t value) {
+  SPI.beginTransaction(SPISettings(spiHz_, MSBFIRST, SPI_MODE0));
+  select();
   for (uint8_t i = 0; i < NUM_CHIPS; i++) {
     SPI.transfer(reg);
     SPI.transfer(value);
   }
-  digitalWrite(PIN_LOAD, HIGH);  // rising edge latches all chips
+  latch();
   SPI.endTransaction();
 }
 
 void Max7221Chain::flush() {
-  SPI.beginTransaction(kSpi);
+  SPI.beginTransaction(SPISettings(spiHz_, MSBFIRST, SPI_MODE0));
   for (uint8_t digit = 0; digit < 8; digit++) {
-    digitalWrite(PIN_LOAD, LOW);
+    select();
     // Data enters IC1 and shifts toward IC3, so the first word sent ends up in
     // the last chip. Send the rightmost chip first.
     for (int chip = NUM_CHIPS - 1; chip >= 0; chip--) {
@@ -94,7 +112,7 @@ void Max7221Chain::flush() {
       SPI.transfer(REG_DIGIT0 + digit);
       SPI.transfer(bits);
     }
-    digitalWrite(PIN_LOAD, HIGH);
+    latch();
   }
   SPI.endTransaction();
 }

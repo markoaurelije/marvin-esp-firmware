@@ -1,6 +1,9 @@
 #include "WifiSetup.h"
 #include <DNSServer.h>
-#include <ESP8266WiFi.h>
+#ifdef ESP32
+#include <esp_wifi.h>
+#endif
+#include "Platform.h"
 #include "config.h"
 
 namespace {
@@ -28,15 +31,47 @@ void staStart() {
 }
 
 void staStop() {
-  wifi_station_disconnect();  // stops retries; stored credentials are kept
+  // Stops retries; stored credentials are kept.
+#ifdef ESP32
+  WiFi.disconnect(false, false);
+#else
+  wifi_station_disconnect();
+#endif
   staTrying = false;
+}
+
+void eraseCredentials() {
+#ifdef ESP32
+  // The config can't be changed until the disconnect has gone through.
+  for (int i = 0; i < 10 && wifisetup::hasCredentials(); i++) {
+    delay(50);
+    WiFi.disconnect(false, true);
+  }
+#else
+  // Write an empty station config to flash (disconnect() alone may only clear RAM).
+  station_config conf = {};
+  wifi_station_set_config(&conf);
+#endif
 }
 
 }  // namespace
 
 namespace wifisetup {
 
-bool hasCredentials() { return !WiFi.SSID().isEmpty(); }
+String storedSsid() {
+#ifdef ESP32
+  // WiFi.SSID() only knows the network we are connected to right now.
+  wifi_config_t conf;
+  if (esp_wifi_get_config(WIFI_IF_STA, &conf) != ESP_OK) return "";
+  char ssid[sizeof(conf.sta.ssid) + 1] = {};
+  memcpy(ssid, conf.sta.ssid, sizeof(conf.sta.ssid));
+  return ssid;
+#else
+  return WiFi.SSID();
+#endif
+}
+
+bool hasCredentials() { return !storedSsid().isEmpty(); }
 bool apActive() { return ap; }
 String apIp() { return AP_IP.toString(); }
 
@@ -50,7 +85,11 @@ String apSsid() {
 
 void begin() {
   WiFi.persistent(true);
+#ifdef ESP32
+  WiFi.setHostname(HOSTNAME);  // must come before mode()
+#else
   WiFi.hostname(HOSTNAME);
+#endif
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
 
@@ -59,7 +98,7 @@ void begin() {
     startAp();
     return;
   }
-  Serial.printf("connecting to \"%s\"...\n", WiFi.SSID().c_str());
+  Serial.printf("connecting to \"%s\"...\n", storedSsid().c_str());
   staStart();
   attemptStart = millis();
   fallbackArmed = true;
@@ -80,10 +119,9 @@ void connect(const char* ssid, const char* pass) {
 void forget() {
   WiFi.persistent(true);
   staStop();
-  // Write an empty station config to flash (disconnect() alone may only clear RAM).
-  station_config conf = {};
-  wifi_station_set_config(&conf);
-  Serial.println(F("credentials erased"));
+  eraseCredentials();
+  Serial.println(hasCredentials() ? F("could not erase the credentials, try again")
+                                  : F("credentials erased"));
   startAp();
 }
 

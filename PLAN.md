@@ -1,19 +1,23 @@
-# MarVin2 ESP8266 clock firmware: plan
+# MarVin2 clock firmware (ESP8266 and ESP32): plan
 
 ## Goal
-An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX7221 chips.
+An ESP8266 or an ESP32 (WROVER-E) drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX7221 chips.
 - Wi-Fi is configured from a serial terminal over USB.
 - After connecting, the device syncs time over NTP and shows the current time.
 - Design context (wiring, LED mapping, power): `../LED_module/HANDOVER.md`.
 
 ## Hardware
-| Tile IN pin | Signal | ESP8266 | Notes |
-|---|---|---|---|
-| 1 | VCC 5 V | 5 V rail | Shared with the ESP board's 5 V input |
-| 2 | LOAD | GPIO16 (D0) | Software chip-select. Moved off GPIO15 (D8): that boot-strap pin's pull-down kept LOAD from ever going high |
-| 3 | DIN | GPIO13 (D7) | Hardware SPI MOSI |
-| 5 | CLK | GPIO14 (D5) | Hardware SPI SCK |
-| 6 | GND | GND | |
+| Tile pin | Signal | ESP8266 | ESP32 WROVER-E | Notes |
+|---|---|---|---|---|
+| IN.1 | VCC 5 V | 5 V rail | 5 V / VIN | Shared with the ESP board's 5 V input |
+| IN.2 | LOAD | GPIO16 (D0) | **GPIO27** | Software chip-select. On the WROVER-E, GPIO16 and 17 belong to the PSRAM. On the ESP8266 it was moved off GPIO15 (D8): that boot-strap pin's pull-down kept LOAD from ever going high |
+| IN.3 | DIN | GPIO13 (D7) | GPIO13 | Hardware SPI MOSI |
+| IN.5 | CLK | GPIO14 (D5) | GPIO14 | Hardware SPI SCK |
+| IN.6 | GND | GND | GND | |
+| OUT.3 | RTC SCL | GPIO5 (D1) | GPIO5 | 4.7 kΩ pull-up to 3.3 V |
+| OUT.4 | RTC SDA | GPIO4 (D2) | GPIO4 | 4.7 kΩ pull-up to 3.3 V |
+
+- **ESP32:** leave GPIO12 unconnected. If it is high at boot, the chip selects the wrong flash voltage and doesn't start.
 
 - If your board uses other pins, change them in `include/config.h`.
 - **Logic level:** the ESP drives 3.3 V, and the MAX7221 wants 3.5 V minimum for a high. This usually works. If the display shows garbage, add a 74AHCT125 powered from 5 V.
@@ -30,7 +34,8 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
   - `./build.sh ota` builds and flashes over Wi-Fi (see stage 7).
   - `./build.sh monitor` opens the serial monitor.
   - `./build.sh all` does all three.
-- The port is auto-detected (`/dev/cu.usbserial-*`). Override it with `PORT=...`.
+  - Put `BOARD=esp32` in front for the ESP32, for example `BOARD=esp32 ./build.sh flash`. The default is the ESP8266.
+- The port is auto-detected (`/dev/cu.usbserial-*` and similar). Override it with `PORT=...`.
 - `backup/original-flash.bin` is a full 4 MB dump of the firmware the board had before. Restore it with `esptool write-flash 0x0 backup/original-flash.bin`.
 
 ## Firmware layout
@@ -40,6 +45,7 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
 | `src/Max7221Chain.*` | Low-level driver: init, register writes, 24-column framebuffer, flush |
 | `src/font5x7.h` | ASCII 5×7 font, column-major, bit 0 = top row |
 | `src/TextRenderer.*` | Draws static and scrolling text into the framebuffer |
+| `src/Platform.h` | Differences between the ESP8266 and ESP32 cores |
 | `src/main.cpp` | Startup and the main loop |
 
 ### Display mapping (from HANDOVER.md)
@@ -118,6 +124,19 @@ An ESP8266 drives the MarVin2 LED tile directly: 24 × 8 LEDs on 3 chained MAX72
 - The display shows a progress bar while the update arrives.
 - `/api/status` adds `fw` (MD5 of the running `firmware.bin`) and `ota` (updates on/off).
 - Code: `src/Ota.cpp`.
+
+### Stage 8: ESP32 port (runs on a board since 2026-12-23; OTA not confirmed yet)
+- One code base with two PlatformIO environments, `esp8266` and `esp32`. The features are the same.
+- The ESP32 build uses the generic 4 MB layout with two app partitions. The PSRAM isn't used.
+- Settings and Wi-Fi credentials are stored per board, so the ESP32 needs its own `wifi set` and `ota-setup`.
+- The ESP32 toggles pins much faster than the ESP8266, so the driver pauses 10 µs around each LOAD edge (`LOAD_SETTLE_US`) to suit the carrier's LM339. `spi <Hz>` on serial changes the clock until reboot.
+- A flickering display together with an RTC that doesn't answer was a faulty GND wire on the prototype.
+- If flashing fails with serial noise, use a lower speed: `BAUD=230400`.
+- `backup/esp32-original-flash-4MB.bin` is the first 4 MB (of 16) of what the ESP32 board had before.
+- The ESP32's web server can't check digest logins against a stored hash, so `src/DigestAuth.cpp` does it.
+- Its `server.on()` with an upload callback crashes on a POST that isn't multipart, so `src/Ota.cpp` registers its own handler.
+- `/api/status` adds `chip`. `./build.sh ota` compares it with `BOARD` and refuses a mismatch. The browser form has no such check.
+- Both boards call themselves `marvin2.local`. If both are on, use `HOST=<IP>`.
 
 ### Later (optional)
 - An auto-brightness schedule.

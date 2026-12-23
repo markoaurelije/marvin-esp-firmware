@@ -26,5 +26,6 @@ String apSsid();
 String apIp();
 
 bool hasCredentials();
+String storedSsid();  // "" if none; also valid while not connected
 
 }  // namespace wifisetup

@@ -1,12 +1,15 @@
-// MarVin2 LED tile clock (ESP8266 + 3x MAX7221).
+// MarVin2 LED tile clock (ESP8266 or ESP32 + 3x MAX7221).
 // - Wi-Fi is configured over the USB serial console (115200 baud, type "help").
 // - Time comes from NTP; the display shows HH:MM with a blinking colon.
 // - If the tile's PCF8563 RTC answers at boot, its time is shown until NTP syncs,
 //   and each NTP sync is written back to it.
 // - A web page (http://marvin2.local/) offers messages, brightness and time zone.
 #include <Arduino.h>
-#include <ESP8266WiFi.h>
+#ifdef ESP32
+#include <esp_sntp.h>
+#else
 #include <coredecls.h>  // settimeofday_cb
+#endif
 #include <sys/time.h>
 #include <time.h>
 #include "config.h"
@@ -14,6 +17,7 @@
 #include "Console.h"
 #include "Max7221Chain.h"
 #include "Ota.h"
+#include "Platform.h"
 #include "Rtc.h"
 #include "Settings.h"
 #include "TextRenderer.h"
@@ -33,7 +37,7 @@ static Net net = Net::NoCreds;
 static bool timeValid = false;
 enum class TimeSource { None, Rtc, Ntp };
 static TimeSource timeSource = TimeSource::None;
-static bool rtcWritePending = false;  // set after an NTP sync, done in loop()
+static volatile bool ntpSynced = false;  // set by the SNTP callback, handled in loop()
 
 // ---- What the display shows ----
 // Auto: driven by the state above. Debug: frozen by a debug command.
@@ -56,7 +60,11 @@ static const char* wifiStatusName(wl_status_t s) {
     case WL_NO_SSID_AVAIL: return "network not found";
     case WL_CONNECTED: return "connected";
     case WL_CONNECT_FAILED: return "connect failed";
+#ifdef ESP32
+    case WL_CONNECTION_LOST: return "connection lost";
+#else
     case WL_WRONG_PASSWORD: return "wrong password";
+#endif
     case WL_DISCONNECTED: return "disconnected";
     default: return "?";
   }
@@ -107,7 +115,33 @@ static void printRtc() {
 }
 
 static void applyTimezone() {
+#ifdef ESP32
+  configTzTime(settings.tz, NTP_SERVER_1, NTP_SERVER_2);
+#else
   configTime(settings.tz, NTP_SERVER_1, NTP_SERVER_2);
+#endif
+}
+
+// The callbacks run in the network stack's context (another task on the ESP32),
+// so they only set a flag.
+static void watchNtp() {
+#ifdef ESP32
+  sntp_set_time_sync_notification_cb([](timeval*) { ntpSynced = true; });
+#else
+  settimeofday_cb([](bool fromSntp) {
+    if (fromSntp) ntpSynced = true;
+  });
+#endif
+}
+
+static void onNtpSync() {
+  bool first = timeSource != TimeSource::Ntp;
+  timeValid = true;
+  timeSource = TimeSource::Ntp;
+  Serial.print(first ? F("\n[ntp] synced, ") : F("\n[ntp] resynced, "));
+  printTime();
+  // Re-probe on each sync, so an RTC connected later is picked up too.
+  if (rtc::write(time(nullptr))) Serial.println(F("[rtc] updated from NTP"));
 }
 
 // Scroll a message (once, or until stopped), then return to the automatic face.
@@ -212,9 +246,9 @@ static void pollNet() {
     Serial.printf("\n[wifi] %s\n", wifiStatusName(st));
   }
 
-  Net n = WiFi.SSID().isEmpty() ? Net::NoCreds
-          : st == WL_CONNECTED  ? Net::Online
-                                : Net::Connecting;
+  Net n = !wifisetup::hasCredentials() ? Net::NoCreds
+          : st == WL_CONNECTED         ? Net::Online
+                                       : Net::Connecting;
   if (n == net) return;
   net = n;
   if (n == Net::Online) {
@@ -326,7 +360,7 @@ String statusJson() {
   j += ",\"timeSource\":\"" + String(timeSourceName()) + "\"";
   j += ",\"rtc\":" + String(rtc::present() ? "true" : "false");
   j += ",\"time\":\"" + String(timeBuf) + "\"";
-  j += ",\"ssid\":\"" + jsonEscape(WiFi.SSID()) + "\"";
+  j += ",\"ssid\":\"" + jsonEscape(wifisetup::storedSsid()) + "\"";
   j += ",\"ip\":\"" + WiFi.localIP().toString() + "\"";
   j += ",\"rssi\":" + String(WiFi.RSSI());
   j += ",\"brightness\":" + String(settings.intensity);
@@ -337,6 +371,7 @@ String statusJson() {
   j += ",\"ap\":" + String(wifisetup::apActive() ? "true" : "false");
   j += ",\"apSsid\":\"" + jsonEscape(wifisetup::apSsid()) + "\"";
   j += ",\"ota\":" + String(ota::enabled() ? "true" : "false");
+  j += ",\"chip\":\"" + String(CHIP_NAME) + "\"";
   j += ",\"fw\":\"" + ESP.getSketchMD5() + "\"";  // MD5 of the running firmware.bin
   j += ",\"uptime\":" + String(millis() / 1000);
   j += "}";
@@ -369,11 +404,12 @@ static void help() {
       "  reboot\n"
       "debug:\n"
       "  test on|off | fill | clear | sweep | pin load|din|clk|off\n"
+      "  spi [<Hz>]                show/set the display's SPI clock until reboot\n"
       "  run                       leave debug, back to the clock"));
 }
 
 static void wifiStatus() {
-  String ssid = WiFi.SSID();
+  String ssid = wifisetup::storedSsid();
   Serial.printf("ssid:   %s\n", ssid.isEmpty() ? "(none stored)" : ssid.c_str());
   Serial.printf("status: %s\n", wifiStatusName(WiFi.status()));
   if (WiFi.status() == WL_CONNECTED) {
@@ -390,14 +426,25 @@ static void wifiStatus() {
 
 static void wifiScan() {
   Serial.println(F("scanning..."));
+#ifdef ESP32
+  // The ESP32 can't scan during a connection attempt. It is retried after the scan.
+  if (WiFi.status() != WL_CONNECTED) {
+    WiFi.disconnect();
+    delay(100);
+  }
+#endif
   int n = WiFi.scanNetworks();
-  if (n <= 0) {
+  if (n < 0) {
+    Serial.println(F("scan failed, try again"));
+    return;
+  }
+  if (n == 0) {
     Serial.println(F("no networks found"));
     return;
   }
   for (int i = 0; i < n; i++)
     Serial.printf("  %4d dBm  %-4s  %s\n", WiFi.RSSI(i),
-                  WiFi.encryptionType(i) == ENC_TYPE_NONE ? "open" : "", WiFi.SSID(i).c_str());
+                  WiFi.encryptionType(i) == WIFI_ENC_OPEN ? "open" : "", WiFi.SSID(i).c_str());
   WiFi.scanDelete();
 }
 
@@ -474,12 +521,15 @@ static void onCommand(int argc, char* argv[]) {
     display.setDisplayTest(false);
     orientationTest();
     resumeAuto();
+  } else if (cmd == "spi") {
+    if (argc >= 2) display.setClock(constrain(atol(argv[1]), 1000L, 1000000L));
+    Serial.printf("spi: %lu Hz\n", (unsigned long)display.clock());
   } else if (cmd == "pin" && argc >= 2) {
     if (sub == "off") {
       stopPinToggle();
       view = View::Debug;
     } else {
-      int p = sub == "load" ? PIN_LOAD : sub == "din" ? 13 : sub == "clk" ? 14 : -1;
+      int p = sub == "load" ? PIN_LOAD : sub == "din" ? PIN_DIN : sub == "clk" ? PIN_CLK : -1;
       if (p < 0) {
         Serial.println(F("usage: pin load|din|clk|off"));
         return;
@@ -511,19 +561,11 @@ void setup() {
 
   Serial.begin(115200);
   delay(50);
-  Serial.printf("\n\nMarVin2 LED clock  (LOAD=GPIO%u, SPI %lu Hz)\n", PIN_LOAD,
-                (unsigned long)SPI_HZ);
+  Serial.printf("\n\nMarVin2 LED clock  on %s  (LOAD=GPIO%u, DIN=GPIO%u, CLK=GPIO%u, SPI %lu Hz)\n",
+                CHIP_NAME, PIN_LOAD, PIN_DIN, PIN_CLK, (unsigned long)SPI_HZ);
   Serial.printf("brightness %u, tz %s\n", settings.intensity, settings.tz);
 
-  settimeofday_cb([](bool fromSntp) {
-    if (!fromSntp) return;
-    bool first = timeSource != TimeSource::Ntp;
-    timeValid = true;
-    timeSource = TimeSource::Ntp;
-    rtcWritePending = true;  // I2C isn't safe in this callback's context
-    Serial.print(first ? F("\n[ntp] synced, ") : F("\n[ntp] resynced, "));
-    printTime();
-  });
+  watchNtp();
   applyTimezone();
   loadTimeFromRtc();
 
@@ -540,10 +582,9 @@ void loop() {
   webui::loop();
   uint32_t now = millis();
 
-  if (rtcWritePending) {
-    rtcWritePending = false;
-    // Re-probe on each sync, so an RTC connected later is picked up too.
-    if (rtc::write(time(nullptr))) Serial.println(F("[rtc] updated from NTP"));
+  if (ntpSynced) {
+    ntpSynced = false;
+    onNtpSync();
   }
 
   if (now - lastNetPoll >= 250) {

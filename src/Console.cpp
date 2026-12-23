@@ -20,7 +20,7 @@ void Console::poll() {
         while (len_ > 0 && (static_cast<uint8_t>(line_[len_]) & 0xC0) == 0x80);
         Serial.print(F("\b \b"));
       }
-    } else if (c >= 0x20 && len_ < LINE_MAX - 1) {
+    } else if (c >= 0x20 && len_ < MAX_LINE - 1) {
       line_[len_++] = c;
       Serial.write(c);
     }

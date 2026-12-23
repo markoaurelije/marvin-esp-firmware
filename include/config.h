@@ -2,15 +2,24 @@
 #include <stdint.h>
 
 // ---- Wiring (tile IN header, through a 3.3 V -> 5 V level shifter) ----
-// DIN and CLK use hardware SPI: GPIO13 (MOSI) and GPIO14 (SCK). These are fixed.
+// DIN and CLK use hardware SPI. On the ESP8266 these two pins are fixed.
+constexpr uint8_t PIN_DIN = 13;  // MOSI, D7 on D1 mini / NodeMCU
+constexpr uint8_t PIN_CLK = 14;  // SCK, D5
 // LOAD is a plain GPIO used as chip-select.
+#ifdef ESP32
+// Not GPIO16/17: the WROVER-E uses those for its PSRAM. Keep GPIO12 unconnected
+// too: it is a boot-strap pin that selects the flash voltage.
+constexpr uint8_t PIN_LOAD = 27;
+#else
 // Was GPIO15 (D8), but that is a boot-strap pin held low by the board's
 // pull-down, and LOAD never went high. GPIO16 is not a strap pin.
-constexpr uint8_t PIN_LOAD = 16;  // D0 on D1 mini / NodeMCU
+constexpr uint8_t PIN_LOAD = 16;  // D0
+#endif
 
 // ---- RTC (PCF8563 on the tile, via the OUT header) ----
 // OUT.3 = SCL, OUT.4 = SDA (J_RTC bridged to SDA). Needs 4.7 k pull-ups to 3.3 V.
 // GPIO4/5 are the ESP8266's default I2C pins (D2/D1 on D1 mini / NodeMCU).
+// The ESP32 can use any pins, so it keeps the same ones.
 constexpr uint8_t PIN_RTC_SDA = 4;  // D2
 constexpr uint8_t PIN_RTC_SCL = 5;  // D1
 // An RTC time before this year is treated as unset.
@@ -22,6 +31,9 @@ constexpr uint8_t NUM_COLS  = NUM_CHIPS * 8;   // 24
 
 // ---- SPI ----
 constexpr uint32_t SPI_HZ = 100000;  // 100 kHz; MAX7221 handles up to 10 MHz
+// Pause around each LOAD edge. The carrier's LM339 level shifter needs about 1 us per
+// edge, and the ESP32 can toggle LOAD faster than that between digits.
+constexpr uint32_t LOAD_SETTLE_US = 10;
 
 // ---- Defaults (changeable at runtime over serial, stored in flash) ----
 // Brightness 0..15. Keep it low when powered from USB: the full tile can draw about 1 A.

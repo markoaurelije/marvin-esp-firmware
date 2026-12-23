@@ -1,14 +1,13 @@
 #include "WebUi.h"
-#include <ESP8266WebServer.h>
-#include <ESP8266mDNS.h>
 #include "App.h"
 #include "Ota.h"
+#include "Platform.h"
 #include "WifiSetup.h"
 #include "config.h"
 
 namespace {
 
-ESP8266WebServer server(80);
+HttpServer server(80);
 
 const char PAGE[] PROGMEM = R"HTML(<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -205,7 +204,7 @@ void begin() {
       int i = order[k];
       if (k) j += ',';
       j += "{\"ssid\":\"" + app::jsonEscape(WiFi.SSID(i)) + "\",\"rssi\":" + String(WiFi.RSSI(i)) +
-           ",\"open\":" + (WiFi.encryptionType(i) == ENC_TYPE_NONE ? "true" : "false") + "}";
+           ",\"open\":" + (WiFi.encryptionType(i) == WIFI_ENC_OPEN ? "true" : "false") + "}";
     }
     j += "]}";
     server.send(200, "application/json", j);
@@ -240,7 +239,9 @@ void begin() {
 void loop() {
   server.handleClient();
   ota::loop();
-  MDNS.update();
+#ifndef ESP32
+  MDNS.update();  // the ESP32 answers in the background
+#endif
 }
 
 }  // namespace webui

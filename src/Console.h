@@ -19,12 +19,12 @@ class Console {
   const char* rest(int skip) const;
 
  private:
-  static constexpr size_t LINE_MAX = 160;
+  static constexpr size_t MAX_LINE = 160;
   void dispatch();
 
   Handler handler_;
-  char line_[LINE_MAX] = {};
-  char raw_[LINE_MAX] = {};  // untokenized copy of the line
+  char line_[MAX_LINE] = {};
+  char raw_[MAX_LINE] = {};  // untokenized copy of the line
   size_t len_ = 0;
   char prev_ = 0;
 };

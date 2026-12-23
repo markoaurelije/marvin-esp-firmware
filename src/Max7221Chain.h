@@ -17,6 +17,9 @@ class Max7221Chain {
   void setDisplayTest(bool on);           // all LEDs on at full duty, bypasses everything
   void writeAll(uint8_t reg, uint8_t value);  // same register/value to every chip
 
+  void setClock(uint32_t hz) { spiHz_ = hz; }  // until reboot, for testing
+  uint32_t clock() const { return spiHz_; }
+
   // Release the SPI pins (for manual pin toggling) and take them back.
   void releasePins();
   void reclaimPins();
@@ -40,7 +43,11 @@ class Max7221Chain {
     REG_TEST = 0x0F,
   };
 
+  void select();  // LOAD low: start of a 48-bit frame
+  void latch();   // LOAD high: the rising edge latches all chips
+
   uint8_t fb_[NUM_COLS] = {};
   uint8_t intensity_ = 0;
   bool test_ = false;
+  uint32_t spiHz_ = SPI_HZ;
 };
