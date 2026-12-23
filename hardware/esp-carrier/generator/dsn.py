@@ -3,6 +3,12 @@ from pcbnew import ToMM, FromMM as MM, VECTOR2I_MM as V
 b=pcbnew.LoadBoard(sys.argv[1])
 ds=b.GetDesignSettings()
 if sys.argv[2]=='export':
+    # keep new tracks out of the strip below the antenna (only in the router's copy, never saved to the board)
+    ka=pcbnew.ZONE(b); ka.SetIsRuleArea(True); ka.SetLayerSet(pcbnew.LSET.AllCuMask()); ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True)
+    ka.SetDoNotAllowFootprints(False); ka.SetDoNotAllowPads(False); ka.SetDoNotAllowCopperPour(False)
+    o=ka.Outline(); o.NewOutline()
+    for (x,y) in [(127.4,124),(146.6,124),(146.6,126.6),(127.4,126.6)]: o.Append(MM(x),MM(y))
+    b.Add(ka)
     print('classes',[str(n) for n in ds.m_NetSettings.GetNetclasses()], 'edge',ToMM(ds.m_CopperEdgeClearance))
     print(pcbnew.ExportSpecctraDSN(b,sys.argv[3]))
     sys.exit()
@@ -119,7 +125,10 @@ def dseg(px,py,x1,y1,x2,y2):
     return math.hypot(px-(x1+t*dx),py-(y1+t*dy))
 R=0.3; CL=0.3
 added=0
+sys.path.insert(0,'/g')
+from placement import PCB, HOLES, HOLE_KEEP
 def free(x,y,skip_pad=None):
+    if any(math.hypot(x-PCB[h][0],y-PCB[h][1])<HOLE_KEEP+R+0.05 for h in HOLES): return False   # screw heads
     if not all(outline.Contains(V(x+dx,y+dy)) for dx,dy in ((0.9,0),(-0.9,0),(0,0.9),(0,-0.9))): return False
     for (a,c,d,e) in obs_pads:
         if (a,c,d,e)==skip_pad: continue
@@ -191,5 +200,6 @@ while y<149:
         x+=3.0
     y+=3.0
 print('stitch vias',added)
+for t in b.GetTracks(): t.SetLocked(False)   # tracks.py locks them for the router only
 f=pcbnew.ZONE_FILLER(b); f.Fill(b.Zones())
 b.Save(sys.argv[3])

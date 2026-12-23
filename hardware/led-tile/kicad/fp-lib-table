@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "MarVin2")(type "KiCad")(uri "${KIPRJMOD}/MarVin2.pretty")(options "")(descr "MarVin2 LED tile custom footprints"))
+)

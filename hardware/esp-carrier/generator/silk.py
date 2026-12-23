@@ -41,13 +41,13 @@ def place_refs(b, outline_box, extra_obst):
         bb=fp.GetCourtyard(pcbnew.F_CrtYd).BBox(); crt[fp.GetReference()]=(ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom()))
     for fp in sorted(fps,key=lambda f:f.GetReference()):
         me=fp.GetReference()
-        if fp.IsFlipped(): continue
+        if fp.IsFlipped() or me.startswith('H'): continue   # mounting holes need no label
         rt=fp.Reference(); s=fp.GetReference(); size=0.8
         w=len(s)*size*0.85+0.15; h=size+0.15
         cy=fp.GetCourtyard(pcbnew.F_CrtYd).BBox()
         l,t,r,bm=ToMM(cy.GetX()),ToMM(cy.GetY()),ToMM(cy.GetRight()),ToMM(cy.GetBottom())
         cx,cyy=(l+r)/2,(t+bm)/2
-        cands=[(cx,t-h/2-0.1),(cx,bm+h/2+0.1),(l-w/2-0.1,cyy),(r+w/2+0.1,cyy),(l-w/2-0.1,t),(r+w/2+0.1,t),(l-w/2-0.1,bm),(r+w/2+0.1,bm),(cx,t-h/2-0.9),(cx,bm+h/2+0.9)]
+        cands=[(cx,t-h/2-0.1),(cx,bm+h/2+0.1),(l-w/2-0.1,cyy),(r+w/2+0.1,cyy),(l-w/2-0.1,t),(r+w/2+0.1,t),(l-w/2-0.1,bm),(r+w/2+0.1,bm),(cx,t-h/2-0.9),(cx,bm+h/2+0.9),(l-w/2,cyy),(r+w/2,cyy)]
         ok=False
         for (x,y) in cands:
             rr=(x-w/2,y-h/2,x+w/2,y+h/2)
@@ -62,6 +62,8 @@ def place_refs(b, outline_box, extra_obst):
             if all((x2<o[0] or x1>o[2] or y2<o[1] or y1>o[3]) for o in obst for (x1,y1,x2,y2) in [rr]):
                 rt.SetTextAngleDegrees(0); rt.SetPosition(V(cx,cyy)); rt.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
                 rt.SetTextSize(V(sz,sz)); rt.SetTextThickness(pcbnew.FromMM(0.15)); obst.append(rr); ok=True; print('ref inside:',s)
-                for g_ in [g_ for g_ in fp.GraphicalItems() if g_.GetLayer()==pcbnew.F_SilkS and g_.GetClass()!='PCB_FIELD']: fp.Remove(g_)
+                # not fp.Remove(): that breaks the other pcbnew objects, and the script then fails before saving
+                for g_ in fp.GraphicalItems():
+                    if g_.GetLayer()==pcbnew.F_SilkS and g_.GetClass()=='PCB_SHAPE': g_.SetLayer(pcbnew.F_Fab)
         if not ok:
             rt.SetLayer(pcbnew.F_Fab); print('ref to fab:',s)

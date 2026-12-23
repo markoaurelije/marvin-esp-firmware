@@ -1,6 +1,6 @@
 import os, copy
 from sexp import parse, find, find1, Sym
-LIB='/home/user/kicadlib/symbols'
+LIB='/usr/share/kicad/symbols'
 _cache={}
 def load_lib(lib):
     if lib not in _cache:

@@ -1,0 +1,8 @@
+(footprint "Wire_Pads_1x04_P2.54mm" (version 20241229) (generator "mkfp") (layer "F.Cu") (descr "4 bare pads for wires, no part") (attr smd exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+(property "Reference" "REF**" (at -3.81 -2.4 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.15))))
+(property "Value" "Wire_Pads_1x04_P2.54mm" (at -3.81 2.4 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.15))))
+(pad "1" smd rect (at -0 0) (size 1.7 1.5) (layers "F.Cu" "F.Mask") )
+(pad "2" smd rect (at -2.54 0) (size 1.7 1.5) (layers "F.Cu" "F.Mask") )
+(pad "3" smd rect (at -5.08 0) (size 1.7 1.5) (layers "F.Cu" "F.Mask") )
+(pad "4" smd rect (at -7.62 0) (size 1.7 1.5) (layers "F.Cu" "F.Mask") )
+)
