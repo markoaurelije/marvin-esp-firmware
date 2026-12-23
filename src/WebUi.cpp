@@ -36,6 +36,7 @@ input[type=password]{width:100%;box-sizing:border-box;margin-top:.5rem}
 </style></head><body>
 <h1>MarVin2</h1>
 <div id="clock">--:--</div>
+<div id="room"></div>
 <div class="muted" id="info">connecting...</div>
 <div id="banner"><b>Setup mode.</b> Pick your Wi-Fi network below and enter its password.</div>
 
@@ -91,6 +92,7 @@ function msg(loop){const t=$('text').value.trim();if(t)post('/api/msg',{text:t,l
 async function refresh(){
  try{const s=await (await fetch('/api/status')).json();
   $('clock').textContent=s.synced?s.time:'--:--';
+  $('room').textContent=s.room?`${s.room.temp.toFixed(1)} °C · ${s.room.humidity} % humidity`:'';
   $('info').textContent=s.wifi==='connected'?`${s.ssid} · ${s.ip} · ${s.rssi} dBm · up ${Math.floor(s.uptime/60)} min`
    :`Not connected to Wi-Fi · up ${Math.floor(s.uptime/60)} min`;
   showSetup(s);

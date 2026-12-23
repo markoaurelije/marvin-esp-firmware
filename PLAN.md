@@ -46,6 +46,7 @@ An ESP8266 or an ESP32 (WROVER-E) drives the MarVin2 LED tile directly: 24 × 8 
 | `src/font5x7.h` | ASCII 5×7 font, column-major, bit 0 = top row |
 | `src/TextRenderer.*` | Draws static and scrolling text into the framebuffer |
 | `src/Platform.h` | Differences between the ESP8266 and ESP32 cores |
+| `src/BleSensor.*` | Room temperature from a Xiaomi BLE sensor (ESP32) |
 | `src/main.cpp` | Startup and the main loop |
 
 ### Display mapping (from HANDOVER.md)
@@ -127,7 +128,7 @@ An ESP8266 or an ESP32 (WROVER-E) drives the MarVin2 LED tile directly: 24 × 8 
 
 ### Stage 8: ESP32 port (runs on a board since 2026-12-23; OTA not confirmed yet)
 - One code base with two PlatformIO environments, `esp8266` and `esp32`. The features are the same.
-- The ESP32 build uses the generic 4 MB layout with two app partitions. The PSRAM isn't used.
+- The ESP32 build uses the generic 4 MB board with two app partitions. The PSRAM isn't used.
 - Settings and Wi-Fi credentials are stored per board, so the ESP32 needs its own `wifi set` and `ota-setup`.
 - The ESP32 toggles pins much faster than the ESP8266, so the driver pauses 10 µs around each LOAD edge (`LOAD_SETTLE_US`) to suit the carrier's LM339. `spi <Hz>` on serial changes the clock until reboot.
 - A flickering display together with an RTC that doesn't answer was a faulty GND wire on the prototype.
@@ -137,6 +138,16 @@ An ESP8266 or an ESP32 (WROVER-E) drives the MarVin2 LED tile directly: 24 × 8 
 - Its `server.on()` with an upload callback crashes on a POST that isn't multipart, so `src/Ota.cpp` registers its own handler.
 - `/api/status` adds `chip`. `./build.sh ota` compares it with `BOARD` and refuses a mismatch. The browser form has no such check.
 - Both boards call themselves `marvin2.local`. If both are on, use `HOST=<IP>`.
+
+### Stage 9: room temperature over BLE, ESP32 only (done 2026-12-23)
+- Source: a Xiaomi "Temperature and Humidity Monitor 2" (LYWSD03MMC) with its original firmware. Its broadcasts are encrypted, but it gives temperature, humidity and battery voltage over a plain connection, without pairing.
+- A background task finds the sensor with the strongest signal (after each boot, and again after 3 failed readings), then connects every 5 minutes. A reading older than 20 minutes is dropped.
+- Pitfalls: the sensor broadcasts only about every 2 s, so the scan has to listen all the time. And don't send task notifications to the BLE task: NimBLE uses them itself.
+- **Display:** the temperature replaces the clock for 4 s in every 15 s (`TEMP_SHOW_S`, `TEMP_PERIOD_S` in `config.h`). Without a reading, only the clock shows.
+- Serial: `temp`, `temp now`. `/api/status` adds `room` and `heap`, and the web page shows temperature and humidity.
+- BLE pauses during updates over Wi-Fi.
+- The ESP32 build now uses two app partitions of 1.9 MB (`min_spiffs.csv`). A board flashed before this needs one flash over USB; its settings and Wi-Fi survive.
+- Code: `src/BleSensor.cpp`, with the NimBLE-Arduino library.
 
 ### Later (optional)
 - An auto-brightness schedule.

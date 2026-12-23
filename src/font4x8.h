@@ -1,12 +1,13 @@
 #pragma once
 #include <Arduino.h>
 
-// 4x8 full-height font, printable ASCII 0x20..0x5F (space .. underscore).
+// 4x8 full-height font, printable ASCII 0x20..0x5F (space .. underscore),
+// plus the degree sign at 0x60.
 // Lowercase letters are drawn as uppercase (no room for descenders).
 // One 4-bit value per row (top to bottom), MSB = left column.
 // Glyphs are drawn proportionally: empty columns at the sides are trimmed.
 constexpr uint8_t FONT4X8_FIRST = 0x20;
-constexpr uint8_t FONT4X8_LAST = 0x5F;
+constexpr uint8_t FONT4X8_LAST = 0x60;
 constexpr uint8_t FONT4X8_ROWS = 8;
 
 static const uint8_t FONT4X8[][FONT4X8_ROWS] PROGMEM = {
@@ -74,4 +75,5 @@ static const uint8_t FONT4X8[][FONT4X8_ROWS] PROGMEM = {
     {0x6, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x6},  // ]
     {0x4, 0xA, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},  // ^
     {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0xF},  // _
+    {0x4, 0xA, 0x4, 0x0, 0x0, 0x0, 0x0, 0x0},  // degree sign (char 0xB0)
 };

@@ -7,7 +7,7 @@ constexpr int SPACE_WIDTH = 2;  // width of ' '
 constexpr uint8_t DASH_COLUMN = (1 << 3) | (1 << 4);   // clock "--", centered, 2 rows thick
 constexpr uint8_t COLON_COLUMN = (1 << 2) | (1 << 5);  // clock colon, symmetric
 
-// Map any char to a glyph in the 0x20..0x5F table.
+// Map any char to a glyph in the 0x20..0x60 table.
 static uint8_t glyphIndex(char c) {
   uint8_t code = static_cast<uint8_t>(c);
   if (code >= 'a' && code <= 'z') code -= 'a' - 'A';
@@ -16,6 +16,7 @@ static uint8_t glyphIndex(char c) {
   else if (code == '`') code = '\'';
   else if (code == '|') code = '!';
   else if (code == '~') code = '-';
+  else if (code == 0xB0) code = 0x60;  // degree sign
   if (code < FONT4X8_FIRST || code > FONT4X8_LAST) code = '?';
   return code - FONT4X8_FIRST;
 }
@@ -115,6 +116,7 @@ static void foldUtf8(const char* in, char* out, size_t outSize) {
     if (extra > 0) cp = '?';  // truncated sequence
 
     if (cp >= 0xC0 && cp <= 0x17F) out[n++] = pgm_read_byte(&LATIN_FOLD[cp - 0xC0]);
+    else if (cp == 0xB0) out[n++] = static_cast<char>(0xB0);  // degree sign
     else out[n++] = cp < 0x80 ? static_cast<char>(cp) : '?';
   }
   out[n] = 0;

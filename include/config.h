@@ -56,6 +56,11 @@ constexpr const char* AP_PASSWORD = "";
 
 constexpr uint16_t SCROLL_STEP_MS = 60;
 
+// ---- Room temperature (ESP32 with a Xiaomi BLE sensor, see BleSensor.h) ----
+// It replaces the clock for TEMP_SHOW_S seconds in every TEMP_PERIOD_S.
+constexpr int TEMP_PERIOD_S = 15;
+constexpr int TEMP_SHOW_S = 4;
+
 // ---- Orientation fixes ----
 constexpr bool FLIP_X = false;
 constexpr bool FLIP_Y = false;

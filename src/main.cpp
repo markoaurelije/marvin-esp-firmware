@@ -14,6 +14,7 @@
 #include <time.h>
 #include "config.h"
 #include "App.h"
+#include "BleSensor.h"
 #include "Console.h"
 #include "Max7221Chain.h"
 #include "Ota.h"
@@ -44,7 +45,7 @@ static volatile bool ntpSynced = false;  // set by the SNTP callback, handled in
 // PinToggle: SPI released, one tile signal toggled slowly for measuring.
 enum class View { Auto, Debug, PinToggle };
 static View view = View::Auto;
-enum class Face { None, Message, ApSetup, NoCreds, Connecting, WaitTime, Clock };
+enum class Face { None, Message, ApSetup, NoCreds, Connecting, WaitTime, Clock, Temperature };
 static Face face = Face::None;
 static bool messageLoop = false;  // repeat the current message until "msg stop"
 static String messageText;        // what is scrolling now (for the status API)
@@ -114,6 +115,26 @@ static void printRtc() {
   Serial.println();
 }
 
+// 0.01 degC -> "23.4", rounded to one decimal.
+static void formatTemp(int centiC, char* buf, size_t size) {
+  int tenths = (abs(centiC) + 5) / 10;
+  snprintf(buf, size, "%s%d.%d", centiC < 0 && tenths ? "-" : "", tenths / 10, tenths % 10);
+}
+
+static void printTemp() {
+  String address = blesensor::address();
+  Serial.printf("sensor: %s\n", address.isEmpty() ? "none found yet" : address.c_str());
+  blesensor::Reading r;
+  if (!blesensor::latest(r)) {
+    Serial.println(F("temp: no recent reading"));
+    return;
+  }
+  char temp[12];
+  formatTemp(r.centiC, temp, sizeof(temp));
+  Serial.printf("temp: %s C, humidity %u %%, battery %u mV, read %lu s ago\n", temp, r.humidity,
+                r.batteryMv, (unsigned long)r.ageS);
+}
+
 static void applyTimezone() {
 #ifdef ESP32
   configTzTime(settings.tz, NTP_SERVER_1, NTP_SERVER_2);
@@ -178,6 +199,10 @@ static void renderAuto(uint32_t now) {
               : net == Net::NoCreds    ? Face::NoCreds
               : net == Net::Connecting ? Face::Connecting
                                        : Face::WaitTime;
+  blesensor::Reading room;
+  if (want == Face::Clock && time(nullptr) % TEMP_PERIOD_S >= TEMP_PERIOD_S - TEMP_SHOW_S &&
+      blesensor::latest(room))
+    want = Face::Temperature;
   bool entered = want != face;
   face = want;
 
@@ -230,6 +255,16 @@ static void renderAuto(uint32_t now) {
       }
       break;
     }
+
+    case Face::Temperature:
+      if (entered) {
+        char buf[12];
+        formatTemp(room.centiC, buf, sizeof(buf) - 1);
+        strcat(buf, "\xB0");  // degree sign
+        text.drawCentered(buf);
+        display.flush();
+      }
+      break;
 
     default:
       break;
@@ -336,6 +371,7 @@ void setTimezone(const char* tz) {
 void updateProgress(int percent) {
   static int lastFilled = -1;
   int filled = constrain(percent, 0, 100) * NUM_COLS / 100;
+  blesensor::setPaused(true);  // until updateFailed() or the reboot
   if (percent == 0) resumeAuto();
   else if (filled == lastFilled) return;
   lastFilled = filled;
@@ -347,7 +383,10 @@ void updateProgress(int percent) {
   display.flush();
 }
 
-void updateFailed() { showMessage("Update failed", false); }
+void updateFailed() {
+  blesensor::setPaused(false);
+  showMessage("Update failed", false);
+}
 
 String statusJson() {
   char timeBuf[24] = "";
@@ -370,9 +409,19 @@ String statusJson() {
   j += ",\"wifi\":\"" + String(wifiStatusName(WiFi.status())) + "\"";
   j += ",\"ap\":" + String(wifisetup::apActive() ? "true" : "false");
   j += ",\"apSsid\":\"" + jsonEscape(wifisetup::apSsid()) + "\"";
+  blesensor::Reading r;
+  if (blesensor::latest(r)) {
+    char temp[12];
+    formatTemp(r.centiC, temp, sizeof(temp));
+    j += ",\"room\":{\"temp\":" + String(temp) + ",\"humidity\":" + String(r.humidity) +
+         ",\"batteryMv\":" + String(r.batteryMv) + ",\"age\":" + String(r.ageS) + "}";
+  } else {
+    j += ",\"room\":null";
+  }
   j += ",\"ota\":" + String(ota::enabled() ? "true" : "false");
   j += ",\"chip\":\"" + String(CHIP_NAME) + "\"";
   j += ",\"fw\":\"" + ESP.getSketchMD5() + "\"";  // MD5 of the running firmware.bin
+  j += ",\"heap\":" + String(ESP.getFreeHeap());
   j += ",\"uptime\":" + String(millis() / 1000);
   j += "}";
   return j;
@@ -396,6 +445,10 @@ static void help() {
       "  time                      show current time\n"
       "  rtc                       show RTC status and time\n"
       "  rtc sync                  write the current time to the RTC\n"
+#ifdef ESP32
+      "  temp                      show the Xiaomi sensor's last reading\n"
+      "  temp now                  read the sensor now\n"
+#endif
       "  tz [<POSIX TZ>]           show/set time zone, e.g. CET-1CEST,M3.5.0,M10.5.0/3\n"
       "  bright [<0-15>]           show/set brightness\n"
       "  ota                       show whether updates over Wi-Fi are on\n"
@@ -484,6 +537,12 @@ static void onCommand(int argc, char* argv[]) {
       else Serial.println(rtc::write(time(nullptr)) ? F("rtc: written") : F("rtc: write failed"));
     }
     printRtc();
+  } else if (cmd == "temp") {
+    if (sub == "now") {
+      blesensor::readNow();
+      Serial.println(F("reading the sensor, type temp in a few seconds"));
+    }
+    printTemp();
   } else if (cmd == "tz") {
     if (argc >= 2) app::setTimezone(argv[1]);
     Serial.printf("tz: %s\n", settings.tz);
@@ -571,6 +630,7 @@ void setup() {
 
   wifisetup::begin();
   webui::begin();
+  blesensor::begin();
   Serial.println(F("type help for commands"));
   delay(1000);  // leave "Hi!" up for a moment
   console.prompt();
