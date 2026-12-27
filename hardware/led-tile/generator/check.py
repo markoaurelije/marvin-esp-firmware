@@ -1,13 +1,11 @@
-# Independent checks of the finished board against the old Eagle tile and the carrier board. Nothing here uses placement.py or matrix.py.
+# Independent checks of the finished board against the old Eagle tile and the interface to the ESP carrier rev 2.0. Nothing here uses placement.py or matrix.py.
 # ./build.sh check /path/to/LED_module      (needs MarVin2_LED.brd in that folder)
 import pcbnew, re, math, sys, collections, xml.etree.ElementTree as ET, os
 import numpy as np
 M=pcbnew.ToMM; bad=0
 def res(name,ok,info=''):
     global bad; bad+=not ok; print('%-4s %s%s'%('ok' if ok else 'FAIL',name,': '+info if info else ''))
-t=pcbnew.LoadBoard('/w/marvin2_led_tile.kicad_pcb'); c=pcbnew.LoadBoard('/c/marvin2_esp_carrier.kicad_pcb')
-TP=lambda b:{f.GetReference():f for f in b.GetFootprints()}
-T,C=TP(t),TP(c)
+t=pcbnew.LoadBoard('/w/marvin2_led_tile.kicad_pcb'); T={f.GetReference():f for f in t.GetFootprints()}
 pads=lambda f:{p.GetNumber():(round(M(p.GetPosition().x),3),round(M(p.GetPosition().y),3),p.GetNetname()) for p in f.Pads() if p.GetNumber()}
 # ---- old tile
 r=ET.parse('/old/MarVin2_LED.brd').getroot().find('drawing/board'); pk={(l.get('name'),p.get('name')):p for l in r.find('libraries') for p in l.find('packages')}
@@ -45,17 +43,29 @@ for v in t.GetTracks():
         for p in op:
             b_=p.GetBoundingBox(); q=v.GetPosition(); dv.append(math.hypot(max(b_.GetLeft()-q.x,q.x-b_.GetRight(),0),max(b_.GetTop()-q.y,q.y-b_.GetBottom(),0))/1e6-v.GetDrillValue()/2e6)
 res('vias under U1 are covered by solder mask',len(op)==4 and len(dv)==36 and min(dv)>=.1499,'%d vias, at least %.2f mm of mask from a hole to the next opening'%(len(dv)/4,min(dv)))
-# 3. sockets against the carrier, holes
-dy=-10.0; fn={}
-for ref in('J1','J2'):
-    a,b=pads(T[ref]),pads(C[ref]); d=max(math.dist(a[k][:2],(b[k][0],b[k][1]+dy)) for k in a); o=oldpads(els[{'J1':'IN','J2':'OUT'}[ref]])
-    res('%s: all 6 pins meet the carrier header (carrier 10 mm higher)'%T[ref].GetValue(),d<.01,'largest difference %.4f mm'%d)
-    for k in sorted(a):
-        nm=lambda n:'open' if n.startswith('unconnected') else n
-        print('       pin %s  carrier %-22s old tile %-10s new tile %s'%(k,nm(b[k][2]),onet.get(({'J1':'IN','J2':'OUT'}[ref],k),'open'),nm(a[k][2])))
-hp=lambda f:(M(f.GetPosition().x),M(f.GetPosition().y))
-for h in('H3','H4'):
-    d=min(math.dist(hp(T[h]),(hp(C[k])[0],hp(C[k])[1]+dy)) for k in C if re.match(r'H\d',k)); res('%s on a carrier hole'%h,d<.01,'%.4f mm'%d)
+# 3. interface to the carrier rev 2.0, as agreed on 2026-12-23: wire pads, holes, recess, nothing on the back
+WIRES={'1':(103.60,130.05,'GND'),'2':(106.14,130.05,'+5V'),'3':(108.68,130.05,'/SDA'),'4':(111.22,130.05,'/SCL')}
+HOLES={(112.8,96.9),(180.3,96.9),(112.8,136.2),(180.3,136.2)}; RECESS=(120.9,164.9,100.0); EDGE=.3; BACK=.5
+j=pads(T['J3']); res('wire pads for the carrier: place, order, bare copper on the back',j==WIRES and all(p.IsOnLayer(pcbnew.B_Cu) and p.IsOnLayer(pcbnew.B_Mask) and not p.IsOnLayer(pcbnew.F_Cu) for p in T['J3'].Pads()),' '.join('%s %.2f'%(v[2].strip('/+'),v[0]) for v in j.values()))
+hp=lambda f:(round(M(f.GetPosition().x),3),round(M(f.GetPosition().y),3))
+res('four M3 holes where the carrier has them',{hp(T[h]) for h in T if re.match(r'H\d',h)}==HOLES and all(abs(M(p.GetDrillSize().x)-3.2)<.01 for h in T if re.match(r'H\d',h) for p in T[h].Pads()))
+res('no part and no plated hole for a part on the back',all(not f.IsFlipped() or f.GetReference() in('J3','J4','JP1','JP2','JP3') for f in T.values()) and not any(p.GetDrillSize().x for r_,f in T.items() if r_[0]!='H' for p in f.Pads()))
+res('I2C address 0x50 with open jumpers: ADDR1 goes to ground through R3 only',{pads(T['R3'])[k][2] for k in '12'}=={'/ADDR1','GND'} and [{v[2] for v in pads(T['JP%d'%i]).values()} for i in(1,2,3)]==[{'/SCL','/ADDR1'},{'/SDA','/ADDR1'},{'+3V3','/ADDR1'}])
+bp=pcbnew.SHAPE_POLY_SET(); t.GetBoardPolygonOutlines(bp); inside=lambda x,y: bp.Contains(pcbnew.VECTOR2I_MM(x,y))
+xa,xb,yb=RECESS; g=[(xa+.01+i*(xb-xa-.02)/200,93.95+k*(yb-93.96)/40) for i in range(201) for k in range(41)]
+res('recess for the antenna is open from the top edge down',not any(inside(*q) for q in g) and all(inside(x,y) for x,y in((xa-.02,94),(xb+.02,94),(xa+.02,yb+.02),(xb-.02,yb+.02),(142.9,yb+.02))),'x %.1f to %.1f, down to y = %.1f'%RECESS)
+o=[]
+for l in(pcbnew.F_Cu,pcbnew.B_Cu):
+    s_=pcbnew.SHAPE_POLY_SET()
+    for q in list(t.GetTracks())+[p for f in t.GetFootprints() for p in f.Pads() if p.GetNumber()]:
+        if q.IsOnLayer(l): q.TransformShapeToPolygon(s_,l,0,2000,pcbnew.ERROR_INSIDE)
+    for z in t.Zones():
+        if not z.GetIsRuleArea() and z.GetLayer()==l: s_.Append(z.GetFilledPolysList(l))
+    s_.Simplify(); e=bp.Outline(0)
+    for i in range(e.PointCount()):            # the board edge in steps of 0.05 mm
+        u,v=[(M(e.CPoint(k%e.PointCount()).x),M(e.CPoint(k%e.PointCount()).y)) for k in(i,i+1)]; r_=all(xa-.01<=q[0]<=xb+.01 and q[1]<=yb+.01 for q in(u,v))
+        for q in np.linspace(u,v,int(math.dist(u,v)/.05)+2): o.append((math.sqrt(s_.SquaredDistance(pcbnew.VECTOR2I_MM(*map(float,q))))/1e6,r_,t.GetLayerName(l)))
+res('copper stays %.1f mm away from the recess'%EDGE,min(d for d,r_,l in o if r_)>=EDGE,'nearest %.3f mm; from the whole board edge %.3f mm'%(min(d for d,r_,l in o if r_),min(d for d,r_,l in o)))
 # screws and spacers: nothing but GND near the holes
 for h in('H1','H2','H3','H4'):
     c=T[h].GetPosition(); o=[]
@@ -90,34 +100,12 @@ for pitch in(84.0,):
     poly=pcbnew.SHAPE_POLY_SET(); t.GetBoardPolygonOutlines(poly); other=pcbnew.SHAPE_POLY_SET(poly); other.Move(pcbnew.VECTOR2I_MM(pitch,0)); other.BooleanIntersection(poly)
     res('two panels at %g mm pitch do not overlap'%pitch,other.Area()/1e12<.02,'overlap %.4f mm2, gap %.2f to %.2f mm along the joint'%(other.Area()/1e12,i.min(),i.max()))
     res('LED pitch runs on across the joint',abs((102.625+pitch)-(102.625+23*3.5)-3.5)<1e-6)
-# 5. sandwich: height maps from the 3D models
+# 5. heights from the 3D models
 def stl(path):
     s=open(path,'rb').read()
     if s[:5]==b'solid' and b'facet' in s[:300]: return np.array([[float(v) for v in l.split()[1:]] for l in s.decode().splitlines() if 'vertex' in l],dtype=np.float32).reshape(-1,3,3)
     n=int.from_bytes(s[80:84],'little'); return np.frombuffer(s[84:],dtype=np.dtype([('n','<3f4'),('v','<9f4'),('a','<u2')]),count=n)['v'].reshape(-1,3,3)
-G=.25; X0,Y0=95,-160; NX,NY=int(100/G),int(75/G)
-def height(tri,top):
-    """Highest (top) or lowest surface per grid cell. Triangles are sampled densely enough to hit every cell they cross."""
-    H=np.full((NX,NY),-1e3 if top else 1e3); f=np.maximum if top else np.minimum
-    L=np.linalg.norm(tri-np.roll(tri,1,axis=1),axis=2).max(1); n=np.clip(np.ceil(L/(G*.7)).astype(int),1,600)
-    for k in np.unique(n):
-        q=tri[n==k]; i,j=np.meshgrid(np.arange(k+1),np.arange(k+1)); m=(i+j)<=k; i,j=i[m]/k,j[m]/k
-        for ch in np.array_split(q,max(1,len(q)*len(i)//2000000)):
-            p=ch[:,0,None]*(1-i-j)[None,:,None]+ch[:,1,None]*i[None,:,None]+ch[:,2,None]*j[None,:,None]; p=p.reshape(-1,3)
-            a,b=((p[:,0]-X0)/G).astype(int),((p[:,1]-Y0)/G).astype(int); ok=(a>=0)&(a<NX)&(b>=0)&(b<NY); f.at(H,(a[ok],b[ok]),p[ok,2])
-    return H
-Ta,Ca=stl('/t/k/s1/tile.stl'),stl('/t/k/s2/carrier.stl')
-print('     3D models: tile z %.2f to %.2f, carrier z %.2f to %.2f mm'%(Ta[...,2].min(),Ta[...,2].max(),Ca[...,2].min(),Ca[...,2].max()))
-Ca=Ca+np.array([0,10,0],dtype=np.float32)      # STL has Y up
-gap=2.54+8.5; low=height(Ta,False); high=height(Ca,True); zc=TOP=float(os.environ.get('BOARD_TOP','1.6'))
-# carrier top surface at 0, tile back surface at `gap`
-low=low+gap; high=high-TOP; cl=low-high; both=(low<500)&(high>-500)
-gx=X0+G*(np.arange(NX)+.5); gy=-(Y0+G*(np.arange(NY)+.5)); XX,YY=np.meshgrid(gx,gy,indexing='ij')
-sock=np.zeros_like(both)
-for ref in('J1','J2'):
-    q=list(pads(T[ref]).values()); sock|=(XX>min(p[0] for p in q)-1.6)&(XX<max(p[0] for p in q)+1.6)&(YY>min(p[1] for p in q)-1.6)&(YY<max(p[1] for p in q)+1.6)
-f=both&~sock; k=np.unravel_index(np.where(f,cl,1e3).argmin(),cl.shape)
-near=min(C,key=lambda n:math.dist(hp(C[n]),(XX[k],YY[k]+10)))
-res('sandwich: free space between the boards outside the sockets',cl[k]>1,'smallest %.2f mm at (%.1f, %.1f), next to carrier part %s'%(cl[k],XX[k],YY[k],near))
-print('     highest carrier part there: %.2f mm above the carrier, boards %.2f mm apart'%(np.where(f,high,-1e3).max(),gap))
+A_,B_=stl('/t/k/s1/tile.stl').reshape(-1,3),stl('/t/k/s2/bare.stl').reshape(-1,3); front=A_[:,2].max()-B_[:,2].max(); back=B_[:,2].min()-A_[:,2].min(); q=A_[A_[:,2].argmax()]
+near=min((f for f in T.values() if not f.IsFlipped()),key=lambda f:math.dist(hp(f),(q[0],-q[1]))).GetReference()
+res('3D models: nothing on the back higher than %.1f mm'%BACK,back<=BACK,'back %.2f mm, front %.2f mm at %s, board %.2f mm'%(back,front,near,B_[:,2].max()-B_[:,2].min()))
 print('RESULT','all checks passed' if not bad else '%d FAILED'%bad)

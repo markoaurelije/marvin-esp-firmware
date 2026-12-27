@@ -31,13 +31,12 @@ def field():
             y1=led_xy(0,6)[1]+S; xe=led_xy(0,7)[0]+2.3
             path(n,'B',.3,(x,y1),(x,YLAST-1.6),(x+1.6,YLAST),(xe,YLAST))
         path(n,'B',.3,(x,y0),(x,y1))
-    # columns c and 23-c together: SW5-SW12 as nested arcs in the top strip (back) ...
-    for k in range(5,13):
-        a,b=xsw(k-1),xsw(24-k); y=100.0-.65*(12-k)
-        up=[(a,101.2),(a+.45,100.75),(a+.45,y)] if k==5 else [(a,y)]      # SW5 steps aside for the screw in H1
-        path(SW(k),'B',.4,(a,led_xy(0,0)[1]+S),*up,(b,y),(b,led_xy(0,0)[1]+S))
-    # ... SW1-SW4 on the front, under the LED bodies
-    for k in range(1,5): channel(SW(k),k,k-1,24-k,xsw(k-1),xsw(24-k),True)
+    # columns c and 23-c together: SW6-SW12 as nested arcs on the back, between the recess and the vias of LED row 0 ...
+    for k in range(6,13):
+        a,b=xsw(k-1),xsw(24-k); y=100.43+.44*(k-6)
+        path(SW(k),'B',.25,(a,led_xy(0,0)[1]+S),(a,y),(b,y),(b,led_xy(0,0)[1]+S))
+    # ... SW1-SW5 on the front, under the LED bodies
+    for k in range(1,6): channel(SW(k),k,k-1,24-k,xsw(k-1),xsw(24-k),True)
 def channel(net,r,c0,c1,x0,x1,vias):
     """Track along row r between the anode and cathode pads (0.2 mm clearance), from x0 near column c0 to x1 near column c1."""
     pts=[]
@@ -75,6 +74,8 @@ def fanout():
     for k,xl in lane.items():
         x,y=vx[CS(k)]; r=[r for r in range(8) if led_map(12,r)[1]==k][0]
         yr=led_xy(12,r)[1]-S; xt=142.0 if k>4 else 145.1; yd=129.4 if k>4 else 129.0
+        if r==0:                               # the arcs are in the way on the back: up to a via below them, then on the front past LED 12
+            path(CS(k),'B',.2,(x,y),(x,yd),(xl,yd-(xl-x)),(xl,104.4),(143.95,103.7)); via(CS(k),143.95,103.7,.55); path(CS(k),'F',.25,(143.95,103.7),(143.95,102.7),(led_xy(12,0)[0]-S,yr)); continue
         path(CS(k),'B',.2,(x,y),(x,yd),(xl,yd-(xl-x)),(xl,yr+(xl-xt)),(xt,yr)); via(CS(k),xt,yr)
         if k>4: path(CS(k),'F',.25,(xt,yr),(led_xy(12,r)[0]-S,yr))
     # --- CS9-CS16: left pins, two columns of vias, then on the back to the gaps of columns 7-10
@@ -85,6 +86,9 @@ def fanout():
         path(CS(k),'F',.2,(px,py),(xs,py),(xs-abs(yv-py),yv),(xv,yv)); via(CS(k),xv,yv,.55)
         yr=led_xy(0,i)[1]-S
         if k==10: path(CS(k),'B',.2,(xv,yv),(139.05,yv-.08),(139.05,130.9),(xt[i],130.9-(139.05-xt[i])),(xt[i],yr))
+        elif i==0:                             # row 0, below the arcs, too
+            path(CS(k),'B',.2,(xv,yv),(xt[i]+.4,yv),(xt[i],yv-.4),(xt[i],104.7),(138.525,104.2),(139.11,104.2),(140.03,103.28)); via(CS(k),140.03,103.28,.55)
+            path(CS(k),'F',.25,(140.03,103.28),(led_xy(11,0)[0]-S,yr)); continue
         else: path(CS(k),'B',.2,(xv,yv),(xt[i]+.4,yv),(xt[i],yv-.4),(xt[i],yr))
         via(CS(k),xt[i],yr)
     # --- SW12-SW1 on the back to columns 12-23; the lines move up one lane where an inner line ends
@@ -132,32 +136,38 @@ def fanout():
     # SDB on the front to R2, the 3.3 V of C10 comes from there
     x=pin(46)[0]; path('/SDB','F',.2,pin(46),(x,137.7),(x+.15,137.85),(145.7,137.85),(146.57,136.98),(152.3,136.98),(153.1,136.2))
     path('+3V3','F',.2,(153.2,137.9125),(152.3,137.9125),(151.7225,137.335),(148.5,137.335),(147.9,137.935),(147.3,138.2))
-    path('/SDA','B',.2,(144.31,138.25),(153.0,138.25),(153.85,137.4),(155.6,137.4),(156.25,138.05),(165.7,138.05),(166.3,137.45),(166.3,136.446),(167.706,135.04))
+    path('/SDA','B',.2,(144.31,138.25),(153.0,138.25),(153.85,137.4),(155.6,137.4),(156.25,138.05),(164.696,138.05),(167.706,135.04)); via('/SDA',167.706,135.04)
     path('/ADDR1','B',.2,(143.565,yv),(143.565,137.76),(143.71,137.615),(153.0,137.615),(153.615,137.0),(164.4,137.0)); via('/ADDR1',164.4,137.0); path('/ADDR1','F',.25,(164.4,137.0),(163.2,136.0875))
     path('/SCL','B',.2,(142.815,yv),(142.815,137.23),(143.065,136.98),(152.97,136.98),(154.0,135.95),(154.0,134.9),(154.35,134.55),(155.3,134.55))
     # --- address jumpers (back)
     for x in (155.3,158.3,161.3): path('/ADDR1','B',.25,(x,137.0),(x,135.85))
-    path('/SCL','B',.25,(155.3,134.55),(155.3,133.9),(155.6,133.6),(165.6,133.6),(165.77,133.77),(168.976,133.77),(170.246,135.04))
-    path('/SDA','F',.25,(167.706,135.04),(166.866,134.2),(163.2,134.2),(162.85,134.55)); via('/SDA',162.85,134.55); path('/SDA','B',.25,(162.85,134.55),(161.3,134.55))
+    path('/SCL','B',.25,(155.3,134.55),(155.3,133.9),(155.6,133.6),(172.7,133.6))
+    path('/SDA','B',.25,(167.706,135.04),(167.216,134.55),(161.3,134.55))
     path('+3V3','F',.2,(156.22,137.95),(156.22,134.98),(156.8,134.4)); via('+3V3',156.8,134.4); path('+3V3','B',.25,(156.8,134.4),(157.2,134.55),(158.3,134.55))
     # --- 3.3 V regulator
     path('+3V3','F',.4,(153.2,137.95),(157.2625,137.95)); path('+5V','F',.5,(160.2,138.8),(161.2,137.95),(160.15,136.9),(159.1375,136.9)); via('+5V',160.2,138.8)
-    # --- 5 V along the bottom edge (back): left supply area, C6, C7, chip, regulator, OUT pin 1, wire pads
-    path('+5V','B',.5,(123.2,138.93),(173.57,138.93),(174.2,138.3),(174.2,131.2),(174.85,130.55),(179.14,130.55),(179.14,132.0)); path('+5V','B',.5,(174.2,132.5),(170.246,132.5))
+    # --- 5 V along the bottom edge (back): left supply area, C6, C7, chip, regulator, pads for the next panel
+    path('+5V','B',.5,(123.2,138.93),(173.57,138.93),(174.2,138.3),(174.2,131.2),(174.85,130.55),(179.14,130.55),(179.14,132.0))
     for x in (123.2,124.0): via('+5V',x,138.85)
-    path('+5V','B',.8,(106.14,130.2),(106.14,131.394),(107.246,132.5))
+    # --- supply from the carrier's wires at J3: 5 V through six vias to the area on the front, GND through six more besides the pour
+    path('+5V','B',1.4,(106.14,130.05),(106.14,133.3))
+    for x in (105.29,106.14,106.99):
+        for y in (132.6,133.45): via('+5V',x,y)
+    path('GND','B',1.2,(103.6,130.05),(103.6,135.6))
+    for x in (103.2,104.05,104.9):
+        for y in (135.0,135.85): via('GND',x,y)
+    for x,y in ((169.6,136.8),(172.4,136.0),(166.9,137.9)): via('GND',x,y)      # ground pour on the back between SDA and the 5 V track
 def i2c():
     """SDA and SCL to the wire pads on the left edge: along rows 7 and 6 under the LED bodies."""
     g=lambda c,r,dx: led_xy(c,r)[0]+dx
     a,b=channel('/SDA',7,1,19,g(1,7,2.4),g(19,7,2.4),False)
-    path('/SDA','F',.2,a,(a[0],131.6),(108.68,131.75)); via('/SDA',108.68,131.75); path('/SDA','B',.25,(108.68,131.75),(108.68,130.2))
-    path('/SDA','F',.2,b,(b[0],135.585),(170.8,136.31),(168.976,136.31),(167.706,135.04))
+    v=(a[0],127.6); path('/SDA','F',.2,a,v); via('/SDA',*v); path('/SDA','B',.25,v,(a[0],128.6),(108.68,128.755),(108.68,130.0))
+    path('/SDA','F',.2,b,(b[0],134.3),(b[0]-.74,135.04),(167.706,135.04))
     path('/SDA','F',.25,(b[0],130.2),(181.6,130.2),(181.68,130.28)); via('/SDA',181.68,130.28); path('/SDA','B',.25,(181.68,130.28),(181.68,132.0))
     a,b=channel('/SCL',6,2,18,g(2,6,1.75),g(18,6,1.75),False)
     via('/SCL',*a); path('/SCL','B',.25,a,(a[0],130.0)); via('/SCL',*b)
     v=(g(18,7,2.4),128.42); path('/SCL','B',.2,b,(b[0],v[1]-(v[0]-b[0])),v); via('/SCL',*v)
-    path('/SCL','F',.2,v,(v[0],130.995),(168.976,131.946),(168.976,133.77),(170.246,135.04))
-    path('/SCL','B',.25,(170.246,135.04),(172.7,135.04)); via('/SCL',172.7,135.04)
-    path('/SCL','F',.25,(172.7,135.04),(172.7,131.25),(173.0,130.95),(183.67,130.95),(184.22,130.4)); via('/SCL',184.22,130.4); path('/SCL','B',.25,(184.22,130.4),(184.22,132.0))
+    path('/SCL','F',.2,v,(v[0],133.6)); via('/SCL',v[0],133.6); via('/SCL',172.7,133.6)
+    path('/SCL','F',.25,(172.7,133.6),(172.7,131.25),(173.0,130.95),(183.67,130.95),(184.22,130.4)); via('/SCL',184.22,130.4); path('/SCL','B',.25,(184.22,130.4),(184.22,132.0))
 def tracks():
     out.clear(); field(); fanout(); i2c(); return out

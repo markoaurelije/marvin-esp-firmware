@@ -41,17 +41,17 @@ def T(*a,**k):
     t=text(b,*a,**k); bb=t.GetBoundingBox()
     if t.GetLayer()!=BS: obst.append((ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom())))
 T('MarVin2 LED tile',157.4,130.6,1.3,.2); T('rev %s   %s'%(D.REV,D.DATE[:7]),157.4,132.5,.9,.15)
-T('MarVin2 LED tile',142.875,96.6,2.0,.3,layer=BS); T('rev %s   %s   IS31FL3733'%(D.REV,D.DATE[:7]),142.875,99.2,1.1,.17,layer=BS)
-poly(b,[(122.0,95.0),(120.7,97.2),(123.3,97.2)],layer=BS); line(b,122.0,97.0,122.0,99.4,.3,layer=BS); T('TOP',125.4,97.4,1.1,.17,layer=BS)
-T('IN',110.3,138.5,.9,.15,layer=BS); T('OUT',173.6,136.9,.9,.15,layer=BS)
-for ref,y in (('J3',126.5),('J4',133.3)):
+T('MarVin2 LED tile',125.6,134.2,1.5,.22,layer=BS); T('rev %s   %s'%(D.REV,D.DATE[:7]),125.6,136.4,1.0,.16,layer=BS)
+poly(b,[(118.7,94.6),(117.6,96.4),(119.8,96.4)],layer=BS); line(b,118.7,96.2,118.7,97.4,.3,layer=BS); T('TOP',118.7,98.7,.9,.15,layer=BS)
+# J3: above the pads, inside the carrier's cut-out (x up to 112.7, y 127.4 to 131.15) and beside the vias there. J4: below the pads
+for ref,y,w,dx in (('J3',128.47,.55,{'GND':-.05,'+5V':.47,'/SDA':-.48}),('J4',133.3,.7,{})):
     f=b.FindFootprintByReference(ref)
     for pad in f.Pads():
-        T({'GND':'GND','+5V':'5V','/SDA':'SDA','/SCL':'SCL'}[pad.GetNetname()],ToMM(pad.GetPosition().x),y,.8,.15,layer=BS,w=.7)
-T('PREV PANEL',107.4,125.4,.8,.15,layer=BS); T('NEXT PANEL',180.4,126.4,.8,.15,layer=BS)
+        n=pad.GetNetname(); T({'GND':'GND','+5V':'5V','/SDA':'SDA','/SCL':'SCL'}[n],ToMM(pad.GetPosition().x)+dx.get(n,0),y,.8,.15,layer=BS,w=w)
+T('CARRIER / PREV PANEL',109.0,125.9,.8,.15,layer=BS); T('NEXT PANEL',180.4,126.4,.8,.15,layer=BS)
 for r in ('JP1','JP2','JP3'):
     f=b.FindFootprintByReference(r); T(f.GetValue(),ToMM(f.GetPosition().x),137.4,.8,.15,layer=BS,w=.62)
 T('I2C 0x50, or close one:',158.3,138.75,.8,.15,layer=BS)
-REFS={'C6':(131.7,138.4),'R1':(134.0,136.45),'C2':(138.2,130.1),'C4':(134.0,133.6),'C3':(134.0,134.75),'U1':(147.6,130.9),'C10':(151.1,138.5)}      # the others find a free spot by themselves
+REFS={'C6':(131.7,138.4),'R1':(134.0,136.45),'C2':(138.2,130.1),'C1':(131.9,134.6),'C4':(132.3,130.05),'C3':(134.0,133.9),'U1':(147.6,130.9),'C10':(151.1,138.5)}      # the others find a free spot by themselves
 place_refs(b,(102.5,128.9,185.5,139.3),obst,REFS)
 fill(); b.Save(sys.argv[1]); print('finished')

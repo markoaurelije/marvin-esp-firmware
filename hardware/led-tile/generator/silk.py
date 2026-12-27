@@ -24,7 +24,7 @@ def place_refs(b, outline_box, extra_obst, fixed={}):
     obst=list(extra_obst)
     fps=list(b.GetFootprints())
     for fp in fps:
-        if fp.IsFlipped() and fp.GetReference() not in ('J1','J2'): continue   # pads on the back only
+        if fp.IsFlipped(): continue   # pads on the back only
         for pad in fp.Pads():
             bb=pad.GetBoundingBox(); obst.append((ToMM(bb.GetX())-0.2,ToMM(bb.GetY())-0.2,ToMM(bb.GetRight())+0.2,ToMM(bb.GetBottom())+0.2))
     def free(r,me=None):

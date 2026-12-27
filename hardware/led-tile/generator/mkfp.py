@@ -29,15 +29,8 @@ for x in(-1.2,1.2):
     for y in(-1.2,1.2): b+=[pad('',x,y,1.8,1.8,'"F.Mask"'),pad('',x,y,1.5,1.5,'"F.Paste"')]      # paste on 70 % of the open copper
 for sx in(-1,1):
     for sy in(-1,1): b+=[line(sx*3.2,sy*3.2,sx*2.65,sy*3.2,'F.SilkS',.15),line(sx*3.2,sy*3.2,sx*3.2,sy*2.65,'F.SilkS',.15)]
-b+=[poly([(-4.1,-2.6),(-3.5,-2.6),(-3.8,-3.1)],'F.SilkS'),rect(-3,-3,3,3,'F.Fab',.1),'(fp_poly (pts %s) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))'%' '.join('(xy %g %g)'%(sx*x,sy*y) for sx,sy,q in [(-1,-1,0),(1,-1,1),(1,1,0),(-1,1,1)] for x,y in ([(3.55,2.55),(3.15,2.55),(3.15,3.15),(2.55,3.15),(2.55,3.55)][::-1 if q else 1])),
+b+=[poly([(-3.5,-2.2),(-4.1,-2.52),(-4.1,-1.88)],'F.SilkS'),rect(-3,-3,3,3,'F.Fab',.1),'(fp_poly (pts %s) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))'%' '.join('(xy %g %g)'%(sx*x,sy*y) for sx,sy,q in [(-1,-1,0),(1,-1,1),(1,1,0),(-1,1,1)] for x,y in ([(3.55,2.55),(3.15,2.55),(3.15,3.15),(2.55,3.15),(2.55,3.55)][::-1 if q else 1])),
     '(fp_circle (center -2.3 -2.3) (end -2.0 -2.3) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))',model('Package_DFN_QFN.3dshapes/UQFN-48-1EP_6x6mm_P0.4mm_EP4.45x4.45mm.step')]
-save(n,b)
-# Socket on the back. Drawn as a front footprint and flipped: then pin 2 is left of pin 1 seen from the front, as on the old tile.
-n='Tile_Socket_2x03_Back'; b=head(n,'2x3 female socket 2.54 mm for the carrier, fit on the back','through_hole','F.Fab',(1.27,-2.6),(1.27,7.7))
-for i in range(6):
-    b.append('(pad "%d" thru_hole %s (at %g %g) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask"))'%(i+1,'rect' if i==0 else 'circle',2.54*(i%2),2.54*(i//2)))
-b+=[rect(-1.33,-1.33,3.87,6.41,'F.SilkS',.15),rect(-1.27,-1.27,3.81,6.35,'F.Fab',.1),rect(-1.8,-1.8,4.34,6.88,'F.CrtYd',.05),
-    model('Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x03_P2.54mm_Vertical.step',(2.54,0,0))]
 save(n,b)
 n='Wire_Pads_1x04_P2.54mm'; b=head(n,'4 bare pads for wires, no part','smd exclude_from_pos_files exclude_from_bom allow_missing_courtyard','F.Fab',(-3.81,-2.4),(-3.81,2.4))
 for i in range(4): b.append(pad(i+1,-2.54*i,0,1.7,1.5,'"F.Cu" "F.Mask"','rect'))

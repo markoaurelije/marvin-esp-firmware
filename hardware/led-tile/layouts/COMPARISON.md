@@ -7,6 +7,8 @@ This replaces the earlier comparison with 3x MAX7221.
 
 **Rev 2.1:** layout C now carries the QFN-48 chip of column B (IS31FL3733-QFLS4-TR), because the eTQFP-48 was out of stock at LCSC. The board size did not change.
 
+**Rev 2.2:** no sockets any more, wires connect the carrier. The top edge has a recess for the ESP antenna, so the SW lines left the top strip. The sketches below still show the sockets.
+
 | | A: eTQFP-48 | B: QFN-48 | C: A plus a top strip | Today |
 |---|---|---|---|---|
 | Size (height x width) | **39.5 x 85.75 mm** | 38 x 85.75 mm | 45.6 x 85.75 mm | 50 x 89.25 mm |
