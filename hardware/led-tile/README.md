@@ -115,7 +115,7 @@ Four short wires go from the PREV PANEL pads on the back to the pads with the sa
 Coordinates are those of the KiCad file, in mm: x to the right, y down, seen from the front.
 
 - **Slots:** four, 6.5 mm wide. Their round ends sit at x 112.8 and 180.3, y 96.9 and 136.2, right in front of the carrier's 3.2 mm holes. The upper two are open to the top, the lower two to the bottom.
-- **How it holds:** the front of the case has four plastic posts, 6 mm thick, with M3 threads. They reach through the slots. After soldering and testing, M3 x 6 bolts go from behind through the carrier into the posts and press carrier, rings and tile together.
+- **How it holds:** the front of the case has four plastic posts, 6 mm thick, with M3 threads. They reach through the slots. After soldering and testing, M3 x 5 bolts go from behind through the carrier into the posts and press carrier, rings and tile together. **Not longer:** longer bolts can push through the front of the case.
 - **Distance:** about 1.5 mm between the boards. The carrier's parts face away from the tile. The back of the tile has no parts, so keep solder on jumpers and pads lower than 0.5 mm.
 - **Recess:** x 120.9 to 164.9, from the top edge down to y = 100.0. The antenna of the ESP module sits behind it.
   Milling rounds its inner corners a little.
