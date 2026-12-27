@@ -1,4 +1,4 @@
-# Independent checks of the finished board against the old Eagle tile and the interface to the ESP carrier rev 2.0. Nothing here uses placement.py or matrix.py.
+# Independent checks of the finished board against the old Eagle tile and the interface to the ESP carrier rev 2.0 or 2.1. Nothing here uses placement.py or matrix.py.
 # ./build.sh check /path/to/LED_module      (needs MarVin2_LED.brd in that folder)
 import pcbnew, re, math, sys, collections, xml.etree.ElementTree as ET, os
 import numpy as np
@@ -43,13 +43,12 @@ for v in t.GetTracks():
         for p in op:
             b_=p.GetBoundingBox(); q=v.GetPosition(); dv.append(math.hypot(max(b_.GetLeft()-q.x,q.x-b_.GetRight(),0),max(b_.GetTop()-q.y,q.y-b_.GetBottom(),0))/1e6-v.GetDrillValue()/2e6)
 res('vias under U1 are covered by solder mask',len(op)==4 and len(dv)==36 and min(dv)>=.1499,'%d vias, at least %.2f mm of mask from a hole to the next opening'%(len(dv)/4,min(dv)))
-# 3. interface to the carrier rev 2.0, as agreed on 2026-12-23: wire pads, holes, recess, nothing on the back
+# 3. interface to the carrier rev 2.0 and 2.1 and to the case: wire pads, slots, recess, nothing on the back
 WIRES={'1':(103.60,130.05,'GND'),'2':(106.14,130.05,'+5V'),'3':(108.68,130.05,'/SDA'),'4':(111.22,130.05,'/SCL')}
-HOLES={(112.8,96.9),(180.3,96.9),(112.8,136.2),(180.3,136.2)}; RECESS=(120.9,164.9,100.0); EDGE=.3; BACK=.5
+SLOTS=[(112.8,96.9,-1),(180.3,96.9,-1),(112.8,136.2,1),(180.3,136.2,1)]; RECESS=(120.9,164.9,100.0); EDGE=.3; BACK=.5
 j=pads(T['J3']); res('wire pads for the carrier: place, order, bare copper on the back',j==WIRES and all(p.IsOnLayer(pcbnew.B_Cu) and p.IsOnLayer(pcbnew.B_Mask) and not p.IsOnLayer(pcbnew.F_Cu) for p in T['J3'].Pads()),' '.join('%s %.2f'%(v[2].strip('/+'),v[0]) for v in j.values()))
 hp=lambda f:(round(M(f.GetPosition().x),3),round(M(f.GetPosition().y),3))
-res('four M3 holes where the carrier has them',{hp(T[h]) for h in T if re.match(r'H\d',h)}==HOLES and all(abs(M(p.GetDrillSize().x)-3.2)<.01 for h in T if re.match(r'H\d',h) for p in T[h].Pads()))
-res('no part and no plated hole for a part on the back',all(not f.IsFlipped() or f.GetReference() in('J3','J4','JP1','JP2','JP3') for f in T.values()) and not any(p.GetDrillSize().x for r_,f in T.items() if r_[0]!='H' for p in f.Pads()))
+res('no part and no plated hole for a part on the back',all(not f.IsFlipped() or f.GetReference() in('J3','J4','JP1','JP2','JP3') for f in T.values()) and not any(p.GetDrillSize().x for f in T.values() for p in f.Pads()))
 res('I2C address 0x50 with open jumpers: ADDR1 goes to ground through R3 only',{pads(T['R3'])[k][2] for k in '12'}=={'/ADDR1','GND'} and [{v[2] for v in pads(T['JP%d'%i]).values()} for i in(1,2,3)]==[{'/SCL','/ADDR1'},{'/SDA','/ADDR1'},{'+3V3','/ADDR1'}])
 bp=pcbnew.SHAPE_POLY_SET(); t.GetBoardPolygonOutlines(bp); inside=lambda x,y: bp.Contains(pcbnew.VECTOR2I_MM(x,y))
 xa,xb,yb=RECESS; g=[(xa+.01+i*(xb-xa-.02)/200,93.95+k*(yb-93.96)/40) for i in range(201) for k in range(41)]
@@ -66,16 +65,41 @@ for l in(pcbnew.F_Cu,pcbnew.B_Cu):
         u,v=[(M(e.CPoint(k%e.PointCount()).x),M(e.CPoint(k%e.PointCount()).y)) for k in(i,i+1)]; r_=all(xa-.01<=q[0]<=xb+.01 and q[1]<=yb+.01 for q in(u,v))
         for q in np.linspace(u,v,int(math.dist(u,v)/.05)+2): o.append((math.sqrt(s_.SquaredDistance(pcbnew.VECTOR2I_MM(*map(float,q))))/1e6,r_,t.GetLayerName(l)))
 res('copper stays %.1f mm away from the recess'%EDGE,min(d for d,r_,l in o if r_)>=EDGE,'nearest %.3f mm; from the whole board edge %.3f mm'%(min(d for d,r_,l in o if r_),min(d for d,r_,l in o)))
-# screws and spacers: nothing but GND near the holes
-for h in('H1','H2','H3','H4'):
-    c=T[h].GetPosition(); o=[]
+# slots for the posts of the case, in place of the old holes (agreed on 2026-12-24): 6.5 mm wide, round end at the carrier's holes, open to the nearest edge
+arcs=sorted((round(M(d.GetCenter().x),2),round(M(d.GetCenter().y),2),round(M(d.GetRadius()),3)) for d in t.GetDrawings() if d.IsOnLayer(pcbnew.Edge_Cuts) and d.GetShape()==pcbnew.SHAPE_T_ARC)
+res('four round ends, radius 3.25 mm, at the holes of the carrier',arcs==sorted((x,y,3.25) for x,y,_ in SLOTS),str(arcs))
+def slot(p,s):
+    """Distance from p to the edge of slot s, negative inside."""
+    x,y,d=s; return (abs(p[0]-x) if (p[1]-y)*d>0 else math.hypot(p[0]-x,p[1]-y))-3.25
+g=[(100+.1*i,93.95+.1*k) for i in range(860) for k in range(456)]
+for s in SLOTS:
+    n='slot at (%.1f, %.1f)'%s[:2]; w=[]
+    free=not any(inside(*p) for p in g if slot(p,s)<-.02)
+    y=s[1]+s[2]*2.9                                        # width near the open end, measured along x
+    while len(w)<2 and s!=SLOTS[1]:
+        k=1 if w else -1; x=s[0]
+        while not inside(x,y): x+=.005*k
+        w.append(x)
+    res(n+' is open to the edge of the board',free,'width %.2f mm at the open end'%(w[1]-w[0]) if w else 'its right side ends at the cut')
+    c=[]; e=[]
     for l in(pcbnew.F_Cu,pcbnew.B_Cu):
-        for q in list(t.GetTracks())+[p for f in t.GetFootprints() for p in f.Pads() if p.GetNumber()]:
-            if q.IsOnLayer(l) and q.GetNetname()!='GND':
-                s=pcbnew.SHAPE_POLY_SET(); q.TransformShapeToPolygon(s,l,0,5000,pcbnew.ERROR_INSIDE); o.append((math.sqrt(s.SquaredDistance(c))/1e6,q.GetNetname(),t.GetLayerName(l)))
+        P_=[(q.GetNetname(),q) for q in list(t.GetTracks())+[p for f in t.GetFootprints() for p in f.Pads() if p.GetNumber()] if q.IsOnLayer(l)]
+        for nn,q in P_:
+            sh=pcbnew.SHAPE_POLY_SET(); q.TransformShapeToPolygon(sh,l,0,5000,pcbnew.ERROR_INSIDE); c.append((sh,nn,l))
         for z in t.Zones():
-            if not z.GetIsRuleArea() and z.GetLayer()==l and z.GetNetname()!='GND': o.append((math.sqrt(z.GetFilledPolysList(l).SquaredDistance(c))/1e6,z.GetNetname()+' pour',t.GetLayerName(l)))
-    d=min(o); res('%s: other copper than GND at least 3.7 mm from the centre'%h,d[0]>=3.7,'nearest %.2f mm, %s %s'%d)
+            if not z.GetIsRuleArea() and z.GetLayer()==l: c.append((z.GetFilledPolysList(l),z.GetNetname()+' pour',l))
+    for sh,nn,l in c:
+        if sh.OutlineCount(): e.append((min(slot((M(o_.CPoint(i).x),M(o_.CPoint(i).y)),s) for o_ in(sh.Outline(k) for k in range(sh.OutlineCount())) for i in range(o_.PointCount())),nn,t.GetLayerName(l)))
+    d,g_=min(q for q in e if not q[1].startswith('GND')),min(q for q in e if q[1].startswith('GND'))
+    res(n+': copper stays away',d[0]>=.45 and g_[0]>=.299,'ground %.2f mm, nearest other %.2f mm (%s %s)'%(g_[0],*d))
+res('only vias are drilled, no round holes left',not any(p.GetDrillSize().x for f in T.values() for p in f.Pads()) and {round(M(v.GetDrillValue()),2) for v in t.GetTracks() if v.GetClass()=='PCB_VIA'}=={.3})
+# narrow webs: what a 1.5 mm wide probe can't reach, outside the teeth of the zig-zag
+web=pcbnew.SHAPE_POLY_SET(bp); web.Deflate(750000,pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS,2000); web.Inflate(750000,pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS,2000); thin=pcbnew.SHAPE_POLY_SET(bp); thin.BooleanSubtract(web)
+tl=[]
+for i in range(thin.OutlineCount()):
+    ar=pcbnew.SHAPE_POLY_SET(thin.Outline(i)).Area()/1e12; q=thin.Outline(i).BBox().Centre(); x,y=M(q.x),M(q.y)
+    if ar>.15 and not(101<y<129 and (x<102.5 or x>183.5)): tl.append((round(x,1),round(y,1),round(ar,2)))
+res('no strip of board narrower than 1.5 mm',not tl,str(tl or ''))
 # CPL against LCSC's own footprints (EasyEDA data of 2026-12-22, pin: x, y with y down at 0 degrees). LED: 1 = cathode here, pin 2 at LCSC
 import csv
 LCSC={'U1':{'1':(-2.91,-2.2),'13':(-2.2,2.91),'25':(2.91,2.2),'37':(2.2,-2.91)},'U2':{'1':(1.24,.95),'2':(1.24,-.95),'3':(-1.24,0)}}; LEDP={'1':(-1.49,0),'2':(1.49,0)}

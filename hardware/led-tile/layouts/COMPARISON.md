@@ -9,6 +9,8 @@ This replaces the earlier comparison with 3x MAX7221.
 
 **Rev 2.2:** no sockets any more, wires connect the carrier. The top edge has a recess for the ESP antenna, so the SW lines left the top strip. The sketches below still show the sockets.
 
+**Rev 2.3:** the four holes are open slots now, for the posts of the case.
+
 | | A: eTQFP-48 | B: QFN-48 | C: A plus a top strip | Today |
 |---|---|---|---|---|
 | Size (height x width) | **39.5 x 85.75 mm** | 38 x 85.75 mm | 45.6 x 85.75 mm | 50 x 89.25 mm |

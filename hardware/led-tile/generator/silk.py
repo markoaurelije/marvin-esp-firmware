@@ -41,7 +41,7 @@ def place_refs(b, outline_box, extra_obst, fixed={}):
         bb=fp.GetCourtyard(pcbnew.F_CrtYd).BBox(); crt[fp.GetReference()]=(ToMM(bb.GetX()),ToMM(bb.GetY()),ToMM(bb.GetRight()),ToMM(bb.GetBottom()))
     for fp in sorted(fps,key=lambda f:f.GetReference()):
         me=fp.GetReference()
-        if fp.IsFlipped() or me[0] in 'HD': continue   # holes need no label, 192 LEDs have no room for one (see README)
+        if fp.IsFlipped() or me[0]=='D': continue   # 192 LEDs have no room for one (see README)
         rt=fp.Reference(); s=fp.GetReference(); size=0.8; rt.SetVisible(True); rt.SetLayer(pcbnew.F_SilkS); rt.SetTextSize(V(size,size)); rt.SetTextThickness(MM(0.15))
         w=len(s)*size*0.85+0.15; h=size+0.15
         if s in fixed: rt.SetTextAngleDegrees(0); rt.SetPosition(V(*fixed[s])); continue

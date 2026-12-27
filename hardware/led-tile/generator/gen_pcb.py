@@ -4,7 +4,7 @@ sys.path.insert(0,'/g')
 import pcbnew
 from pcbnew import VECTOR2I_MM as V, FromMM as MM
 import design as D, matrix
-from placement import PCB, BOTTOM, HOLES, HOLE_KEEP, LED_ROT, led_xy, outline
+from placement import PCB, BOTTOM, SLOTS, SLOT_KEEP, slot_poly, LED_ROT, led_xy, outline
 OUT=sys.argv[1]; FPDIR='/usr/share/kicad/footprints/'
 ref_u=json.load(open('/t/refuuid.json')); PN=json.load(open('/t/padnets.json'))
 b=pcbnew.BOARD(); b.SetCopperLayerCount(2); nets={}
@@ -28,13 +28,15 @@ for p in parts:
         if n: pad.SetNet(net(n))
 pts=outline()
 for a,c in zip(pts,pts[1:]+pts[:1]):
-    s=pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(0.05)); s.SetStart(V(*a)); s.SetEnd(V(*c)); b.Add(s)
-import math
-for h in HOLES:     # screw heads and spacers: no tracks or vias (GND pour is allowed)
+    s=pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_ARC if len(c)==4 else pcbnew.SHAPE_T_SEGMENT); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(0.05))
+    if len(c)==4: s.SetArcGeometry(V(*a[:2]),V(*c[2:]),V(*c[:2]))
+    else: s.SetStart(V(*a[:2])); s.SetEnd(V(*c[:2]))
+    b.Add(s)
+for h in SLOTS:     # slots for the posts of the case: no tracks or vias close by (GND pour is allowed)
     k=pcbnew.ZONE(b); k.SetIsRuleArea(True); k.SetLayerSet(pcbnew.LSET.AllCuMask()); k.SetDoNotAllowTracks(True); k.SetDoNotAllowVias(True)
     k.SetDoNotAllowFootprints(False); k.SetDoNotAllowPads(False); k.SetDoNotAllowCopperPour(False)
     o=k.Outline(); o.NewOutline()
-    for i in range(24): o.Append(MM(PCB[h][0]+HOLE_KEEP*math.cos(i*math.pi/12)),MM(PCB[h][1]+HOLE_KEEP*math.sin(i*math.pi/12)))
+    for x,y in slot_poly(h,SLOT_KEEP): o.Append(MM(x),MM(y))
     b.Add(k)
 json.dump(matrix.tracks(),open('/t/matrix.json','w'))
 b.Save(OUT); print('saved',len(parts),'parts',len(nets),'nets')

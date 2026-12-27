@@ -1,8 +1,8 @@
 # Single source of truth: parts, nets, positions of the schematic symbols. Board positions are in placement.py.
 # Board coordinates: KiCad mm, seen from the front (LED side). X = 100 + eagle_x, Y = 200 - eagle_y of the old tile.
 PROJECT='marvin2_led_tile'
-REV='2.2'
-DATE='2026-12-23'
+REV='2.3'
+DATE='2026-12-24'
 FP_R='Resistor_SMD:R_0805_2012Metric'
 FP_C='Capacitor_SMD:C_0805_2012Metric'
 FP_JP='Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm'
@@ -42,8 +42,6 @@ P('J4','Connector_Generic:Conn_01x04','NEXT PANEL',W,'',(314.96,223.52,0),{'1':'
 # ---------- address jumpers (back side, bare copper) ----------
 for i,(n,a) in enumerate([('SCL','0x51'),('SDA','0x52'),('+3V3','0x53')]):
     P('JP%d'%(i+1),'Jumper:SolderJumper_2_Open',a,FP_JP,'',(134.62,213.36+10.16*i,0),{'1':n,'2':'ADDR1'},bom=False,note='Close one only')
-for i in range(4):
-    P('H%d'%(i+1),'Mechanical:MountingHole','M3','MountingHole:MountingHole_3.2mm_M3','',(355.6,193.04+10.16*i,0),{},bom=False)
 # ---------- 192 LEDs ----------
 LED=dict(lib='Device:LED',val='white 1206',fp='MarVin2:LED_1206_Tile',lcsc='C965828')
 
@@ -56,7 +54,6 @@ SCH_TEXT=[
  ('5 V decoupling at U1',25.4,215.9,2.0,True),
  ('I2C address',127,203.2,2.0,True),
  ('Wire pads (back). The carrier goes to J3',281.94,180.34,2.0,True),
- ('Holes',350.52,180.34,2.0,True),
  ('PWR_FLAG for ERC',27.94,243.84,1.5,True),
  ('1. I2C address: all jumpers open 0x50, JP1 0x51, JP2 0x52, JP3 0x53. Close one jumper only.',27.94,267.97,1.5,False),
  ('2. The ESP carrier rev 2.0 connects with four short wires to J3 of the first tile. J4 goes to J3 of the next tile.',27.94,273.05,1.5,False),
