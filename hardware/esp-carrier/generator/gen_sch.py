@@ -85,6 +85,7 @@ def place(p):
         else:
             rx,ry,vx,vy,just=sx+minx-1,sy+top-1.5,sx+minx-1,sy+bot+3,['right']
         if p['lib']=='Device:R_Shunt': rx,ry,vx,vy,just=sx-2.5,sy-1.27,sx-2.5,sy+1.27,['right']
+        if 'tpos' in p: rx,ry,vx,vy=(sx+p['tpos'][0],sy+p['tpos'][1],sx+p['tpos'][2],sy+p['tpos'][3])      # places for name and value, relative to the symbol
         pa=(360-rot)%360 if rot in (90,270) else 0
         f=lambda k,v,x,y,h,j=None:[S('property'),k,v,[S('at'),r2(x),r2(y),pa if not h else 0],eff(just=j,hide=h)]
         props.append(f('Reference',p['ref'],rx,ry,False,just))
@@ -99,7 +100,7 @@ def place(p):
         if p['note']: props.append(f('Note',p['note'],sx,sy,True))
         pinentries=[[S('pin'),q['num'],[S('uuid'),U()]] for q in upins]
         item=[S('symbol'),[S('lib_id'),p['lib']],[S('at'),sx,sy,rot]]
-        item+=[[S('unit'),unit],[S('exclude_from_sim'),S('no')],[S('in_bom'),S('no' if p['lib'].startswith('Mechanical:') else 'yes')],[S('on_board'),S('yes')],[S('dnp'),S('no')],[S('uuid'),U()]]
+        item+=[[S('unit'),unit],[S('exclude_from_sim'),S('no')],[S('in_bom'),S('no' if p['lib'].startswith(('Mechanical:','Connector:TestPoint')) else 'yes')],[S('on_board'),S('yes')],[S('dnp'),S('no')],[S('uuid'),U()]]
         item+=props+pinentries
         item.append([S('instances'),[S('project'),D.PROJECT,[S('path'),'/'+ROOT,[S('reference'),p['ref']],[S('unit'),unit]]]])
         out_items.append(item)
@@ -139,7 +140,7 @@ def place(p):
 for p in D.parts: place(p)
 # PWR_FLAGs
 add_lib('power:PWR_FLAG')
-for i,(net,x,y) in enumerate([('+5V',20.32,180.34),('GND',35.56,180.34),('EXT_5V',50.8,180.34),('VBUS_F',66.04,180.34)]):
+for i,(net,x,y) in enumerate(getattr(D,'FLAGS',[('+5V',20.32,180.34),('GND',35.56,180.34),('EXT_5V',50.8,180.34),('VBUS_F',66.04,180.34)])):
     ref='#FLG%02d'%(i+1)
     out_items.append([S('symbol'),[S('lib_id'),'power:PWR_FLAG'],[S('at'),x,y,0],[S('unit'),1],[S('exclude_from_sim'),S('no')],[S('in_bom'),S('yes')],[S('on_board'),S('yes')],[S('dnp'),S('no')],[S('uuid'),U()],
       [S('property'),'Reference',ref,[S('at'),x,y-5,0],eff(hide=True)],[S('property'),'Value','PWR_FLAG',[S('at'),x,y-5.08,0],eff()],
@@ -149,10 +150,9 @@ for i,(net,x,y) in enumerate([('+5V',20.32,180.34),('GND',35.56,180.34),('EXT_5V
     if net in D.POWER_NETS: power_sym(net,x,y+2.54,'down')
     else: label(net,x,y+2.54,'down')
 for t in getattr(D,'SCH_TEXT',[]): text(*t)
-doc=[S('kicad_sch'),[S('version'),20250114],[S('generator'),'eeschema'],[S('generator_version'),'9.0'],[S('uuid'),ROOT],[S('paper'),'A3'],
-  [S('title_block'),[S('title'),'MarVin2 ESP Carrier'],[S('date'),D.DATE],[S('rev'),D.REV],[S('company'),'MarVin2'],
-   [S('comment'),1,'ESP8266 or ESP32-C3 carrier for the MarVin2 LED tile rev 2.2, joined by four wires'],
-   [S('comment'),2,'Fab: JLCPCB 2-layer 1.6 mm']],
+doc=[S('kicad_sch'),[S('version'),20250114],[S('generator'),'eeschema'],[S('generator_version'),'9.0'],[S('uuid'),ROOT],[S('paper'),getattr(D,'PAPER','A3')],
+  [S('title_block'),[S('title'),getattr(D,'TITLE','MarVin2 ESP Carrier')],[S('date'),D.DATE],[S('rev'),D.REV],[S('company'),'MarVin2'],
+   ]+[[S('comment'),i+1,t] for i,t in enumerate(getattr(D,'COMMENTS',['ESP8266 or ESP32-C3 carrier for the MarVin2 LED tile rev 2.2, joined by four wires','Fab: JLCPCB 2-layer 1.6 mm']))],
   [S('lib_symbols')]+list(libsyms.values())]+out_items+[[S('sheet_instances'),[S('path'),'/',[S('page'),'1']]],[S('embedded_fonts'),S('no')]]
 open(sys.argv[1],'w').write(dump(doc)+'\n')
 import json; json.dump({'root':ROOT,'refs':REFU},open('/t/refuuid.json','w'))

@@ -4986,7 +4986,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 0 1.85 90)
 			(layer "F.Fab")
 			(uuid "a02d45f9-6864-4638-99d4-74d8c69daf5e")
@@ -5009,7 +5009,7 @@
 				)
 			)
 		)
-		(property "Description" "C24497"
+		(property "Description" "C1848"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

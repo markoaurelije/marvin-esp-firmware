@@ -12,6 +12,7 @@ It is made for a thin clock: with the [new LED tile](../led-tile/README.md) (rev
 ## Changes from rev 2.0
 - **Clock chip added:** U6 (RX8111CE) keeps the time during a power cut, also without Wi-Fi. A 1 F capacitor in the foot of the case feeds it. See "Clock chip".
 - New parts: U6, C12, C13, R23 and the wire pads J8 and J9.
+- C8 is 1 uF instead of 100 nF, so that esptool's auto-reset works reliably. Same size, no change to the board.
 - J6 (spare pin) moved up, below the ESP module, to make room for the wires.
 - The outline, the holes and all other parts are where they were.
 
@@ -143,9 +144,10 @@ The current firmware only knows the PCF8563 at 0x51, so U6 needs its own driver.
 | 6 | 3.3V | not connected (the carrier has its own regulator, U2) |
 | 7 | 5V | 2 A polyfuse -> SS34 -> +5 V |
 
+**Two boards fit here:** our own [USB-C module](../usb-module/README.md) with the PL2303HXD, made for this case, or a bought CH9102F module. Both have the same seven pads.
+
 - Use six wires (all but 3.3V), 28 AWG, about 3 cm long in the thin clock. Solder them from the parts side and cut them flush on the bare side. The holes also take a 1x7 socket (C2832270), 8.5 mm high.
-- Set the module's I/O voltage to 3.3 V.
-- Connect the wires by name, not by position: compare the names printed on your module with J3 before soldering. The pin order above hasn't been checked on a real one.
+- **CH9102F only:** set its I/O voltage to 3.3 V, and connect the wires by name, not by position. Its pin order hasn't been checked on a real one.
 - Use a USB supply with 1 A or more. The tile can take 270 mA and the ESP32-C3 more than 400 mA in short peaks (module manual, p. 7), together more than a 500 mA USB port promises.
 
 ## Temperature sensor (U3)
@@ -235,7 +237,7 @@ Seen from the parts side, in mm from the upper left corner of the board, y down.
 
 ## Ordering
 1. PCB: upload `fab/marvin2_esp_carrier_gerbers_JLCPCB.zip` to JLCPCB. 2 layers, 1.6 mm.
-2. Parts: `fab/LCSC_parts_ESP32.csv` lists what 1, 3 and 5 boards need in the ESP32-C3 version. LCSC sells some parts only in packs of 5 to 100. `fab/JLCPCB_BOM*.csv` has both versions. Not in the list: the CH9102F USB-C module, one per clock, and U3 (own stock).
+2. Parts: `fab/LCSC_parts_ESP32.csv` lists what 1, 3 and 5 boards need in the ESP32-C3 version. LCSC sells some parts only in packs of 5 to 100. `fab/JLCPCB_BOM*.csv` has both versions. Not in the list: the USB-C module, one per clock ([own board](../usb-module/README.md) with its own parts list, or a bought CH9102F), and U3 (own stock).
 3. If you want JLC to place the parts, also upload the CPL file of the same version. Check the rotation of every part in the preview, above all U5's pin 1. It hasn't been confirmed there.
 
 ## Before ordering

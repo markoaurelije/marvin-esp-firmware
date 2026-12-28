@@ -5858,7 +5858,7 @@
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "100nF"
+    (property "Value" "1uF"
       (at 142.7 115.57 0)
       (effects
         (font
@@ -5876,7 +5876,13 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "LCSC" "C24497"
+    (property "LCSC" "C1848"
+      (at 139.7 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Note" "1 uF, not 100 nF: keeps EN low long enough for the auto-reset of esptool"
       (at 139.7 114.3 0)
       (effects
         (font

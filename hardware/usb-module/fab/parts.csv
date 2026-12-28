@@ -1,0 +1,11 @@
+LCSC Part Number,Per module,For 5 modules,Designator,Description
+C12891,1,5,C31,22uF 1206 25V
+C24497,3,15,"C32,C33,C34",100nF 1206
+C165948,1,5,J11,USB-C socket TYPE-C-31-M-12
+,1,5,J12,"six wires, 28 AWG, 3 cm"
+C62892,1,5,Q31,"UMH3N, two transistors, SOT-363"
+C17936,3,15,"R31,R32,R36",4.7k 1206
+C17946,2,10,"R33,R34",27 1206
+C26030,1,5,R35,1.5k 1206
+C50734,1,5,U11,PL2303HXD (own stock)
+C2687116,1,5,U12,"USBLC6-2SC6, static protection"

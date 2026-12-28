@@ -45,7 +45,7 @@ P('R10','Device:R','10k',FP_R,'C17902',(254.0,175.26,0),{'1':'ESP_IO15','2':'GND
 # pad 16 must be low at boot on the ESP8266 (GPIO15) and high on the ESP32-C3 (GPIO8), or serial flashing fails.
 P('R21','Device:R','10k',FP_R,'C17902',(264.16,111.76,0),{'1':'+3V3','2':'ESP_IO15'},note='ESP32-C3 only (then leave out R10)')
 P('R22','Device:R','10k',FP_R,'C17902',(274.32,111.76,0),{'1':'+3V3','2':'LOAD_3V3'},note='Always fit: on the ESP32-C3 this is the boot strap GPIO2, which must be high at boot')
-P('C8','Device:C','100nF',FP_C,'C24497',(139.7,114.3,0),{'1':'ESP_EN','2':'GND'})
+P('C8','Device:C','1uF',FP_C,'C1848',(139.7,114.3,0),{'1':'ESP_EN','2':'GND'},note='1 uF, not 100 nF: keeps EN low long enough for the auto-reset of esptool')
 P('SW1','Switch:SW_Push','RST',FP_SW,'C318884',(152.4,177.8,90),{'1':'ESP_EN','2':'GND'},note='Resets through EN, because the ESP32-C3 module has no RST pad')
 P('SW2','Switch:SW_Push','FLASH',FP_SW,'C318884',(271.78,139.7,90),{'1':'ESP_IO0','2':'GND'})
 # ---------- clock chip: keeps the time without power, from a 1 F capacitor in the foot of the case ----------
