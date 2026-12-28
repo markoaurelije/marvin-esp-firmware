@@ -4,7 +4,8 @@ LIB='/usr/share/kicad/symbols'
 _cache={}
 def load_lib(lib):
     if lib not in _cache:
-        _cache[lib]=parse(open(os.path.join(LIB,lib+'.kicad_sym')).read())[0]
+        own='/w/%s.kicad_sym'%lib      # project library kicad/MarVin2.kicad_sym
+        _cache[lib]=parse(open(own if os.path.exists(own) else os.path.join(LIB,lib+'.kicad_sym')).read())[0]
     return _cache[lib]
 def get_symbol(libid):
     lib,name=libid.split(':')

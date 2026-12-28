@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "MarVin2")(type "KiCad")(uri "${KIPRJMOD}/MarVin2.kicad_sym")(options "")(descr "MarVin2 carrier custom symbols"))
+)

@@ -74,6 +74,7 @@ def place(p):
             if 90 in dirs: rx,ry=sx+minx+2.54,sy+top-1.5
             if maxx-minx<25: vx=sx+minx
             if p['ref']=='U1': vy+=5   # long value, below the GND symbol
+            if p['ref']=='U6': ry=vy=sy-9.1; vx=rx+5   # both above the box
         elif 0 not in dirs:
             rx,ry,vx,vy,just=sx+max(maxx,1.5)+1.5,sy-1.27,sx+max(maxx,1.5)+1.5,sy+1.27,['left']
         elif 90 not in dirs:
@@ -150,7 +151,7 @@ for i,(net,x,y) in enumerate([('+5V',20.32,180.34),('GND',35.56,180.34),('EXT_5V
 for t in getattr(D,'SCH_TEXT',[]): text(*t)
 doc=[S('kicad_sch'),[S('version'),20250114],[S('generator'),'eeschema'],[S('generator_version'),'9.0'],[S('uuid'),ROOT],[S('paper'),'A3'],
   [S('title_block'),[S('title'),'MarVin2 ESP Carrier'],[S('date'),D.DATE],[S('rev'),D.REV],[S('company'),'MarVin2'],
-   [S('comment'),1,'ESP8266 or ESP32-C3 carrier, plugs into the MarVin2 LED tile (sandwich)'],
+   [S('comment'),1,'ESP8266 or ESP32-C3 carrier for the MarVin2 LED tile rev 2.2, joined by four wires'],
    [S('comment'),2,'Fab: JLCPCB 2-layer 1.6 mm']],
   [S('lib_symbols')]+list(libsyms.values())]+out_items+[[S('sheet_instances'),[S('path'),'/',[S('page'),'1']]],[S('embedded_fonts'),S('no')]]
 open(sys.argv[1],'w').write(dump(doc)+'\n')

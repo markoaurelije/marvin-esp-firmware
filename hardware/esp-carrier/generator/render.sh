@@ -1,13 +1,20 @@
-# 3D renders: the board alone, and the sandwich with the tile and the USB-C module (assembly-3d/asm.kicad_pcb)
+# 3D renders: the board alone, and with the LED tile. Also STEP files for the case, origin 100 x 100 mm:
+#   marvin2_esp_carrier.step (own frame, parts side up, as fitted with the new tile), marvin2_led_tile.step, marvin2_stack.step (both boards, in the tile's frame)
 set -e
-python3 /g/mk_asm.py 2>/dev/null
-R="kicad-cli pcb render --quality high --floor --background opaque -w 2384"; A=/h/assembly-3d/asm.kicad_pcb
-rm -rf /t/r && mkdir -p /t/r && cp -r /w /t/r/b    # the renderer writes project files next to its input
-B=/t/r/b/marvin2_esp_carrier.kicad_pcb; O=/h/renders
-$R --height 1064 --zoom 1.85 --side top -o $O/review/pcb_top.png $B >/dev/null 2>&1
-$R --height 1064 --zoom 1.85 --side bottom -o $O/review/pcb_bottom.png $B >/dev/null 2>&1
-$R --height 1568 --perspective --rotate "-40,0,20" -o $O/sandwich_front.png $A >/dev/null 2>&1
-$R --height 1568 --perspective --zoom 0.9 --side bottom --rotate "35,0,-20" -o $O/sandwich_back.png $A >/dev/null 2>&1
-$R --height 1568 --side front -o $O/sandwich_side.png $A >/dev/null 2>&1
-rm -f /h/assembly-3d/asm.kicad_pro /h/assembly-3d/asm.kicad_prl
-ls -la $O $O/review
+R="kicad-cli pcb render --quality high --background opaque -w 2384"; O=/h/renders; X="--subst-models --force --user-origin=100x100mm"
+rm -rf /t/r && mkdir -p /t/r /t/step && cp -r /w /t/r/b && cp -r /w /t/r/b2 && cp -r /tile /t/r/t    # the renderer writes project files next to its input
+N=marvin2_esp_carrier; L=/t/r/t/marvin2_led_tile.kicad_pcb
+rm -f $O/carrier_*.png $O/stack_*.png; cp -r /w /t/r/n; python3 /g/stack.py strip /w/$N.kicad_pcb /t/r/n/$N.kicad_pcb >/dev/null 2>&1
+wait_all(){ for p in "$@"; do wait "$p"; done; }
+( $R --height 1400 --zoom 1.25 --side top -o $O/carrier_parts_side.png /t/r/b/$N.kicad_pcb >/t/r/1.log 2>&1 ) & a=$!
+( $R --height 1400 --zoom 1.25 --side bottom -o $O/carrier_tile_side.png /t/r/b2/$N.kicad_pcb >/t/r/2.log 2>&1 ) & b=$!
+( kicad-cli pcb export step $X -o /t/step/$N.step /t/r/n/$N.kicad_pcb >/t/r/3.log 2>&1 ) & c=$!
+( kicad-cli pcb export step $X -o /t/step/marvin2_led_tile.step $L >/t/r/4.log 2>&1 ) & d=$!
+wait_all $a $b $c $d
+mkdir /t/r/s1; python3 /g/stack.py stack $L /t/step/$N.step /t/r/s1/stack.kicad_pcb >/dev/null 2>&1; cp -r /t/r/s1 /t/r/s2; cp -r /t/r/s1 /t/r/s3
+( $R --height 1568 --perspective --rotate "-35,0,15" -o $O/stack_front.png /t/r/s1/stack.kicad_pcb >/t/r/5.log 2>&1 ) & a=$!
+( $R --height 1568 --perspective --side bottom --rotate "35,0,-20" -o $O/stack_back.png /t/r/s2/stack.kicad_pcb >/t/r/6.log 2>&1 ) & b=$!
+( $R --height 700 --zoom 1.3 --side front -o $O/stack_side.png /t/r/s3/stack.kicad_pcb >/t/r/7.log 2>&1 ) & c=$!
+( kicad-cli pcb export step $X -o /t/step/marvin2_stack.step /t/r/s1/stack.kicad_pcb >/t/r/8.log 2>&1 ) & d=$!
+wait_all $a $b $c $d
+ls -la $O /t/step

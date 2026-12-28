@@ -1,8 +1,8 @@
-Designator,Qty,Part,Side / note,LCSC
-"SW1, SW2","2","Tactile switch, SMD (XKB TS-1187A-B-A-B)","Back, hot air, before the through-hole parts","C318884"
-"D2","1","LED 0805, green (KT-0805G)","Back, hot air. Cathode (green corner mark) to the pad marked K.","C2297"
-"U4","1","LM339N, DIP-14 (own stock)","Top. Solder directly, no socket.",""
-"J1, J2","2","2x3 male pin header, 2.54 mm","Top",""
-"J3","1","1x7 female socket, 2.54 mm","Back",""
-"J4","1","1x2 male header, 2.54 mm (optional)","Back",""
-"J5","1","1x4 male header, 2.54 mm (optional, for the LDR)","Back",""
+Designator,Qty,Part,Note,LCSC
+"U3","1","DS18B20Z+, SO-8 (own stock)","Optional temperature sensor. Goes on the hot plate with the other parts",""
+"J7","4 wires","28 AWG, about 12 mm long","New tile: to its PREV PANEL pads, through the cut-out. Solder them after J3, before the boards go into the case, with the boards held together by clothes pegs","C5221411 (cable for all wires, cut the plug off)"
+"J3","6 wires","28 AWG, about 3 cm long","To the CH9102F USB-C module: GND GO EN TXD RXD 5V. Leave 3V3 open. Solder these first and cut the ends flush on the bare side. Or a 1x7 female socket if there is room","C2832270 (socket)"
+"J5","1","LDR, for example GL5528","Lies in the cut-out of the top edge and looks up","C10081"
+"J8, J9","2 wires","28 AWG, about 5 cm long","To the 1 F capacitor in the foot: J8 to plus, J9 to minus","C5221411 (same cable)"
+"on J8 and J9","1","1 F, 5.5 V capacitor, CDA CE5R5105HF-ZJ","Lies in the foot of the case. Watch the polarity. Cover its bare metal side with insulating tape. Never heat it above 70 C","C30768635"
+"J6","-","bare pads","Spare pin, normally empty",""

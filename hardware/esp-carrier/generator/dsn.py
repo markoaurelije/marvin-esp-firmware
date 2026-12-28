@@ -1,5 +1,7 @@
 import pcbnew,sys,math
 from pcbnew import ToMM, FromMM as MM, VECTOR2I_MM as V
+sys.path.insert(0,'/g')
+from placement import *
 b=pcbnew.LoadBoard(sys.argv[1])
 ds=b.GetDesignSettings()
 if sys.argv[2]=='export':
@@ -7,8 +9,11 @@ if sys.argv[2]=='export':
     ka=pcbnew.ZONE(b); ka.SetIsRuleArea(True); ka.SetLayerSet(pcbnew.LSET.AllCuMask()); ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True)
     ka.SetDoNotAllowFootprints(False); ka.SetDoNotAllowPads(False); ka.SetDoNotAllowCopperPour(False)
     o=ka.Outline(); o.NewOutline()
-    for (x,y) in [(127.4,124),(146.6,124),(146.6,126.6),(127.4,126.6)]: o.Append(MM(x),MM(y))
+    for (x,y) in [(NOTCH[0]-.1,NOTCH[2]+.5),(NOTCH[1]+.1,NOTCH[2]+.5),(NOTCH[1]+.1,NOTCH[2]+3.1),(NOTCH[0]-.1,NOTCH[2]+3.1)]: o.Append(MM(x),MM(y))
     b.Add(ka)
+    for fp in b.GetFootprints():      # ground comes from the pours, the router leaves it alone
+        for q in fp.Pads():
+            if q.GetNetname()=='GND': q.SetNetCode(0)
     print('classes',[str(n) for n in ds.m_NetSettings.GetNetclasses()], 'edge',ToMM(ds.m_CopperEdgeClearance))
     print(pcbnew.ExportSpecctraDSN(b,sys.argv[3]))
     sys.exit()
@@ -71,29 +76,21 @@ if sys.argv[2]=='clean':
     b.Save(sys.argv[3]); sys.exit(0 if rm else 3)
 # mode 'finish'
 # ---- GND zones ----
-# no copper pour within ~5 mm of the antenna notch (both layers)
-from pcbnew import VECTOR2I_MM as V
-kp=pcbnew.ZONE(b); kp.SetIsRuleArea(True); kp.SetLayerSet(pcbnew.LSET.AllCuMask()); kp.SetDoNotAllowCopperPour(True)
-kp.SetDoNotAllowTracks(False); kp.SetDoNotAllowVias(False); kp.SetDoNotAllowFootprints(False); kp.SetDoNotAllowPads(False)
-o=kp.Outline(); o.NewOutline()
-for (x,y) in [(122.5,114),(151.5,114),(151.5,125.6),(122.5,125.6)]: o.Append(MM(x),MM(y))
-b.Add(kp)
-# no pour around the temperature sensor U3 (keeps board heat from reaching it through the GND plane)
-fpu3=[f for f in b.GetFootprints() if f.GetReference()=='U3']
-if fpu3:
-    c=fpu3[0].GetPosition(); cx,cy=ToMM(c.x),ToMM(c.y)
-    kt=pcbnew.ZONE(b); kt.SetIsRuleArea(True); kt.SetLayerSet(pcbnew.LSET.AllCuMask()); kt.SetDoNotAllowCopperPour(True)
-    kt.SetDoNotAllowTracks(False); kt.SetDoNotAllowVias(False); kt.SetDoNotAllowFootprints(False); kt.SetDoNotAllowPads(False)
-    o=kt.Outline(); o.NewOutline()
-    for (x,y) in [(cx-4.6,114),(cx+4.6,114),(cx+4.6,cy+4.3),(cx-4.6,cy+4.3)]: o.Append(MM(x),MM(y))
-    b.Add(kt)
+# no copper pour around the antenna notch and the temperature sensor (both layers)
+def in_no_pour(x,y,m=1.0): return any(x0-m<x<x1+m and y0-m<y<y1+m for x0,y0,x1,y1 in NO_POUR)
+for x0,y0,x1,y1 in NO_POUR:
+    kp=pcbnew.ZONE(b); kp.SetIsRuleArea(True); kp.SetLayerSet(pcbnew.LSET.AllCuMask()); kp.SetDoNotAllowCopperPour(True)
+    kp.SetDoNotAllowTracks(False); kp.SetDoNotAllowVias(False); kp.SetDoNotAllowFootprints(False); kp.SetDoNotAllowPads(False)
+    o=kp.Outline(); o.NewOutline()
+    for (x,y) in [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]: o.Append(MM(x),MM(y))
+    b.Add(kp)
 
 from pcbnew import VECTOR2I_MM as V
 # GND zones both layers
 for layer in (pcbnew.F_Cu,pcbnew.B_Cu):
     z=pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet('GND'))
     ol=z.Outline(); ol.NewOutline()
-    for (x,y) in [(100,112),(190,112),(190,154),(100,154)]: ol.Append(MM(x),MM(y))
+    for (x,y) in [(X0-2,YT-2),(X1+2,YT-2),(X1+2,YB+2),(X0-2,YB+2)]: ol.Append(MM(x),MM(y))
     z.SetLocalClearance(MM(0.25)); z.SetMinThickness(MM(0.25))
     z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetThermalReliefGap(MM(0.3)); z.SetThermalReliefSpokeWidth(MM(0.4))
     z.SetAssignedPriority(0)
@@ -125,8 +122,6 @@ def dseg(px,py,x1,y1,x2,y2):
     return math.hypot(px-(x1+t*dx),py-(y1+t*dy))
 R=0.3; CL=0.3
 added=0
-sys.path.insert(0,'/g')
-from placement import PCB, HOLES, HOLE_KEEP
 def free(x,y,skip_pad=None):
     if any(math.hypot(x-PCB[h][0],y-PCB[h][1])<HOLE_KEEP+R+0.05 for h in HOLES): return False   # screw heads
     if not all(outline.Contains(V(x+dx,y+dy)) for dx,dy in ((0.9,0),(-0.9,0),(0,0.9),(0,-0.9))): return False
@@ -136,8 +131,6 @@ def free(x,y,skip_pad=None):
     for (x1,y1,x2,y2,w) in obs_seg:
         if dseg(x,y,x1,y1,x2,y2)<w+R+CL: return False
     return True
-if False:
-  pass
 # 1) fan-out via next to each SMD GND pad
 for fp in b.GetFootprints():
     for p in fp.Pads():
@@ -148,8 +141,7 @@ for fp in b.GetFootprints():
             for k in range(16):
                 a=2*math.pi*k/16; x=px+r*math.cos(a); y=py+r*math.sin(a)
                 # track from pad to via must also be clear: check midpoint coarse
-                if 121.5<x<152.5 and y<126.6: continue  # antenna pour keepout: a via there would reach no pour
-                if 154.4<x<165.6 and y<124.8: continue  # U3 pour keepout
+                if in_no_pour(x,y): continue            # a via there would reach no pour
                 if free(x,y) and all(dseg(x0,y0,px,py,x,y)>w+0.125+CL for (x0,y0,_x,_y,w) in [s for s in obs_seg if s[0]==s[2]] ):
                     ok=True
                     for (x1,y1,x2,y2,w) in obs_seg:
@@ -172,10 +164,10 @@ for fp in b.GetFootprints():
                     obs_seg.append((x,y,x,y,R)); obs_seg.append((px,py,x,y,0.125)); added+=1; done=True; break
             if done: break
 print('fanout vias',added)
-y=117.5
-while y<149:
-    x=104.5
-    while x<183:
+y=YT+1.5
+while y<YB:
+    x=X0+1.5
+    while x<X1:
         ok=outline.Contains(V(x,y)) and all(math.hypot(x-cx,y-cy)>0 for cx,cy in [])
         if ok:
             # distance to edge
@@ -192,8 +184,7 @@ while y<149:
         if ok:
             for (x1,y1,x2,y2,w) in obs_seg:
                 if dseg(x,y,x1,y1,x2,y2)<w+R+CL: ok=False;break
-        if ok and 121.5<x<152.5 and y<126.6: ok=False  # antenna pour keepout
-        if ok and 154.4<x<165.6 and y<124.8: ok=False  # U3 pour keepout
+        if ok and in_no_pour(x,y): ok=False
         if ok:
             v=pcbnew.PCB_VIA(b); v.SetPosition(V(x,y)); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd); v.SetViaType(pcbnew.VIATYPE_THROUGH)
             b.Add(v); obs_seg.append((x,y,x,y,R)); added+=1

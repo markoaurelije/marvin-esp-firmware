@@ -1,16 +1,24 @@
 ** Drc report for marvin2_esp_carrier.kicad_pcb **
-** Created on 2026-12-22T20:20:25+0000 **
+** Created on 2026-12-24T16:41:18+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 2 DRC violations **
+** Found 4 DRC violations **
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
-    @(127.5000 mm, 123.5000 mm): Segment on Edge.Cuts
-    @(128.8800 mm, 124.0000 mm): Segment of U1 on F.Silkscreen
+    @(140.7000 mm, 99.6000 mm): Segment on Edge.Cuts
+    @(142.0800 mm, 100.1000 mm): Segment of U1 on F.Silkscreen
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
-    @(127.5000 mm, 123.5000 mm): Segment on Edge.Cuts
-    @(145.1200 mm, 116.3800 mm): Segment of U1 on F.Silkscreen
+    @(140.7000 mm, 99.6000 mm): Segment on Edge.Cuts
+    @(158.3200 mm, 92.4800 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(180.4000 mm, 131.1500 mm): Segment on Edge.Cuts
+    @(184.5240 mm, 131.1700 mm): Segment of J1 on B.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(180.4000 mm, 131.1500 mm): Segment on Edge.Cuts
+    @(187.0540 mm, 131.1700 mm): Segment of J1 on B.Silkscreen
 
 ** Found 0 unconnected pads **
 

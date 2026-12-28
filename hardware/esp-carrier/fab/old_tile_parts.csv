@@ -1,0 +1,7 @@
+Designator,Qty,Part,Footprint,LCSC,Note
+U4,1,LM339N,DIP-14_W7.62mm,,"Old tile only. DIP-14, user-supplied"
+"R11,R12,R13",3,1k,R_1206_3216Metric,C4410,
+"R16,R17",2,10k,R_1206_3216Metric,C17902,
+C9,1,100nF,C_1206_3216Metric,C24497,
+J1,1,TILE IN,Tile_Header_2x03_Mirrored,C65114,"Old tile only. 2x3 male 2.54 mm, on the side facing the tile"
+J2,1,TILE OUT,Tile_Header_2x03_Mirrored,C65114,"Old tile only. 2x3 male 2.54 mm, on the side facing the tile"

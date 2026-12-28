@@ -1,4 +1,4 @@
-# JLCPCB BOM + CPL from the board (top-side SMD parts that carry an LCSC number)
+# JLCPCB BOM + CPL from the board: the SMD parts that carry an LCSC number, without the ones only the old tile needs (those go to old_tile_parts.csv)
 import sys; sys.path.insert(0,'/g')
 import pcbnew, csv, collections, re
 import design as D
@@ -14,7 +14,7 @@ for suffix,u1,u1_lcsc,leave_out in OPTIONS:
     for fp in sorted(b.GetFootprints(),key=lambda f:key(f.GetReference())):
         ref=fp.GetReference(); val=fp.GetValue(); lc=LC.get(ref,'')
         if ref=='U1': val,lc=u1,u1_lcsc
-        if not lc or fp.IsFlipped() or ref in leave_out: continue
+        if not lc or fp.IsFlipped() or ref in leave_out or ref in D.OLD_TILE: continue
         name=fp.GetFPID().GetLibItemName().wx_str()
         rot=fp.GetOrientationDegrees()
         for k,v in CORR.items():
@@ -29,3 +29,9 @@ for suffix,u1,u1_lcsc,leave_out in OPTIONS:
         w=csv.writer(f); w.writerow(['Comment','Designator','Footprint','LCSC Part #'])
         for (v,n,lc),refs in bom.items(): w.writerow([v,','.join(refs),n,lc])
     print(u1,len(rows),'placements',len(bom),'lines')
+old=collections.OrderedDict()
+for p in D.parts:
+    if p['ref'] in D.OLD_TILE: old.setdefault((p['val'],p['fp'].split(':')[1],p['lcsc'],p['note']),[]).append(p['ref'])
+with open('/h/fab/old_tile_parts.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow(['Designator','Qty','Part','Footprint','LCSC','Note'])
+    for (v,n,lc,note),refs in old.items(): w.writerow([','.join(refs),len(refs),v,n,lc,note])
