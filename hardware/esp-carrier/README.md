@@ -261,7 +261,7 @@ Seen from the parts side, in mm from the upper left corner of the board, y down.
 - After moving parts, `generator/build.sh route` lets `route.py` fill in whatever `tracks.json` leaves open. It writes a new `tracks.json` to the scratch folder; check it, then copy it to `generator/`.
 - `render` also writes STEP files of both boards for the case into the scratch folder. It needs the tile's KiCad folder; set `MARVIN2_TILE` if it isn't next to this one.
 - Scratch files stay outside the repository, in `$TMPDIR/marvin2-esp-carrier-*`. Set `MARVIN2_TMP` to use another folder.
-- **Left over from rev 1.x, no longer used:** `assembly-3d/`, `mk_asm.py`, `mk_tile.py`, `route.ses`, `route.sh`, `reimport.sh`, `mksch.sh`, `full.sh`, `renders/sandwich_*.png` and `renders/review/`.
+- **Left over from rev 1.x, no longer used:** `assembly-3d/`, `mk_asm.py`, `mk_tile.py`, `route.ses`, `route.sh`, `reimport.sh`, `mksch.sh` and `full.sh`.
 
 # Older revisions
 Rev 1.8 is in git at commit 088c355. Places and pin tables below are those of the old boards.
