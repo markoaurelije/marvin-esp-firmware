@@ -3,12 +3,12 @@ Position,Ring,Label,Part,LCSC,Used on,Per clock,"For 3 clocks, in this compartme
 2,outer,1F 5.5V,"1 F 5.5 V capacitor, CE5R5105HF-ZJ, in the foot of the case",C30768635,carrier,1,3,"loose, flat",yes
 3,outer,USB-C,USB-C socket TYPE-C-31-M-12,C165948,USB module,1,3,"tape, 2 x 2",yes
 4,outer,PL2303,PL2303HXD (own stock),C50734,USB module,1,3,"tape, 2 x 2",yes
-5,outer,UMH3N,"UMH3N, two transistors, SOT-363",C62892,USB module,1,3,"tape, 1 x 3",yes
-6,outer,USBLC6,"USBLC6-2SC6, static protection",C2687116,USB module,1,3,"tape, 1 x 3",yes
+5,outer,,spare,,,,,,
+6,outer,,spare,,,,,,
 7,outer,IS31FL,IS31FL3733-QFLS4-TR,C506251,LED tile,1,3,"tape, 1 x 3",yes
-8,outer,XC6206,XC6206P332MR-G,C5446,LED tile,1,3,"tape, 1 x 3",yes
+8,outer,,spare,,,,,,
 9,outer,INA226,INA226AIDGSR,C49851,carrier,1,3,"tape, 1 x 3",yes
-10,outer,RX8111,RX8111CE B clock chip,C2929261,carrier,1,3,"tape, 1 x 3",yes
+10,outer,,spare,,,,,,
 11,outer,LDL1117,"LDL1117S33R, 3.3 V regulator",C435835,carrier,1,3,"tape, 1 x 3",yes
 12,outer,DS18B20,"DS18B20Z+, SO-8 (own stock)",,carrier,1,3,"tape, 1 x 3",yes
 13,outer,SS34,"SS34, SMA",C8678,carrier,1,3,"tape, 1 x 3",yes
@@ -39,9 +39,9 @@ Position,Ring,Label,Part,LCSC,Used on,Per clock,"For 3 clocks, in this compartme
 15,inner,1u 1206,1uF 50V 1206,C1848,carrier,2,6,"tape, 1 x 6",yes
 16,inner,22u 1206,22uF 25V 1206,C12891,carrier + USB module,5,15,"tape, 3 x 6",yes
 17,inner,LED green,LED 0805 green,C2297,carrier,1,3,"tape, 1 x 3",yes
-18,inner,,spare,,,,,,
-19,inner,,spare,,,,,,
-20,inner,,spare,,,,,,
-21,inner,,spare,,,,,,
+18,inner,UMH3N,"UMH3N, two transistors, SOT-363",C62892,USB module,1,3,"tape, 1 x 3",yes
+19,inner,USBLC6,"USBLC6-2SC6, static protection",C2687116,USB module,1,3,"tape, 1 x 3",yes
+20,inner,XC6206,XC6206P332MR-G,C5446,LED tile,1,3,"tape, 1 x 3",yes
+21,inner,RX8111,RX8111CE B clock chip,C2929261,carrier,1,3,"tape, 1 x 3",yes
 22,inner,,spare,,,,,,
 23,inner,,spare,,,,,,

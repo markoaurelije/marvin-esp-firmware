@@ -126,8 +126,10 @@ print('   gap between lid edge and labels: %.2f mm' % ((mm('x_s + z_s') - mm('li
 print('6. Lock slider in the closed position, overlap in mm3')
 z0 = mm('z_stack')
 upper = move(new('Base'), 0, 0, z0)                                        # the box above
-no_arm = T.copy(PART['Lock slider'])                                       # without its springy nub
-T.booleanOperation(no_arm, T.createBox(adsk.core.OrientedBoundingBox3D.create(P3(15 + ev('lab_w') + .5, 3.5, .06), V3(1, 0, 0), V3(0, 1, 0), 1, 3, 1)), BO.DifferenceBooleanType)
+no_arm = T.copy(PART['Lock slider'])                                       # without its springy nubs
+play = ev('lock_side - lab_side')
+for x in (15 + play - .5, 15 + ev('lab_w') - play + .5):
+    T.booleanOperation(no_arm, T.createBox(adsk.core.OrientedBoundingBox3D.create(P3(x, 3 + ev('lock_y'), .06), V3(1, 0, 0), V3(0, 1, 0), 1, .4, 1)), BO.DifferenceBooleanType)
 lock = lambda s, b=no_arm: placed(b, s, .01, 0, 30)
 s1, s2 = mm('lock_s1'), mm('lock_s2')
 w = max(vol(lock(k * .5 + .05), PART[n]) for k in range(int(s2 * 2) + 1) for n in ('Base', 'Lid', 'Centre holder'))
@@ -136,8 +138,14 @@ for s in (.05, s1, s2):
     print('   pushed up %4.1f mm: nub %.3f; lid 1 deg off %.2f, 15 deg off %.1f; box above lifted 1 mm %.2f, turned 1 deg %.2f' % (
         s, vol(lock(s, PART['Lock slider']), PART['Base']), vol(lock(s), rot(new('Lid'), 1)), vol(lock(s), rot(new('Lid'), P)),
         vol(lock(s), move(T.copy(upper), 0, 0, 1)), vol(lock(s), rot(T.copy(upper), 1))))
+print('   nubs, overlap with the slot while it slides (0 = free): ' + ', '.join('%.1f mm %.2f' % (s, vol(lock(s, PART['Lock slider']), PART['Base'])) for s in (.05, .4, 1, 2.2, 4, s1, 5, 5.5, 6.5, 7, 8, 9, 10, 11, 11.5, 12, 12.8, s2, 13.6, 14, 14.5, 15)))
+print('   each arm bends by %.2f mm' % mm('lock_n - lock_side'))
 first = [s / 4 for s in range(0, 60) if vol(lock(s / 4), rot(new('Lid'), P)) > .01]
 print('   with the lid open it stops after %.2f mm' % (first[0] if first else -1))
+out = [s / 4 for s in range(int(s2 * 4), 120) if vol(lock(s / 4), PART['Lid']) > .01]
+far = [s / 20 for s in range(int(s2 * 20), 400) if vol(lock(s / 20), upper) > .01]
+print('   below another box it stops after %.2f mm' % (far[0] if far else -1))
+print('   with the lid closed it stops after %.2f mm, so it can not come out (last click %.1f mm)' % (out[0] if out else -1, s2))
 
 print('7. Box above, overlap in mm3')
 for n in ('Base', 'Lid', 'Centre holder', 'Centre plate'):
@@ -148,7 +156,39 @@ print('   turned from -60 to 0 deg: %.4f' % max(vol(rot(T.copy(upper), -a), PART
 print('   turned past home by 1 / 2 / 3 deg: %s' % ', '.join('%.3f' % vol(rot(T.copy(upper), a), PART['Centre holder']) for a in (1, 2, 3)))
 print('   lifted by 0.2 / 0.5 / 1 mm: %s' % ', '.join('%.3f' % vol(move(T.copy(upper), 0, 0, a), PART['Centre holder']) for a in (.2, .5, 1)))
 
-print('8. Sizes')
+print('8. Carrying handle, overlap in mm3')
+disc, grip = PART['Handle disc'], PART['Handle grip']
+print('   standing: ' + ', '.join('%s %.4f' % (n, vol(new(n), disc)) for n in ('Base', 'Lid', 'Centre holder', 'Centre plate', 'Handle grip')))
+print('   lowered at -60 deg: %.4f' % max(vol(rot(move(T.copy(disc), 0, 0, k), -60), PART['Centre holder']) for k in (0, 1, 2, 3, 4)))
+print('   turned home: %.4f; past home by 1 deg: %.3f' % (max(vol(rot(T.copy(disc), -a), PART[n]) for a in range(0, 61, 5) for n in ('Centre holder', 'Lid', 'Base')), vol(rot(T.copy(disc), 1), PART['Centre holder'])))
+print('   lifted by 0.2 / 0.5 / 1 mm: ' + ', '.join('%.3f' % vol(move(T.copy(disc), 0, 0, a), PART['Centre holder']) for a in (.2, .5, 1)))
+print('   lock slider sliding all the way: %.4f; pushed up, handle turned back by 1 deg: %.2f' % (max(vol(lock(k * .5 + .05), disc) for k in range(int(s2 * 2) + 1)), vol(lock(s2), rot(T.copy(disc), -1))))
+print('   lid turning below it, lock down: %.4f' % max(vol(rot(new('Lid'), a), disc) for a in range(0, 360, 5)))
+
+print('9. Bolts M4 x 8, countersunk (head 8 mm wide, 2.3 mm high, 8 mm long in all)')
+
+
+def bolt(x, y, top, up=1):
+    q = lambda d: P3(x / 10, y / 10, (top - up * d) / 10)
+    b = T.createCylinderOrCone(q(0), .4, q(.3), .4)
+    T.booleanOperation(b, T.createCylinderOrCone(q(.3), .4, q(2.3), .2), BO.UnionBooleanType)
+    T.booleanOperation(b, T.createCylinderOrCone(q(2.3), .2, q(8), .2), BO.UnionBooleanType)
+    return b
+
+
+a = math.radians(P / 2)
+top = zh + mm('bolt_t') - .15              # an 8 mm head sinks a little deeper than the wide recess
+b = bolt(mm('bolt_r') * math.cos(a), mm('bolt_r') * math.sin(a), top)
+core = (8 - mm('bolt_t') + .15) * math.pi * (2 ** 2 - (mm('tap_d') / 2) ** 2)
+print('   holder: overlap %.4f; hub: %.2f, thread alone %.2f; white plate %.4f, %.1f mm above the head' % (vol(T.copy(b), PART['Centre holder']), vol(T.copy(b), PART['Base']), core, vol(T.copy(b), PART['Centre plate']), mm('z_plate') - top))
+tap = T.createCylinderOrCone(P3(mm('bolt_r') * math.cos(a) / 10, mm('bolt_r') * math.sin(a) / 10, 1.3), ev('tap_d') / 2 - .001, P3(mm('bolt_r') * math.cos(a) / 10, mm('bolt_r') * math.sin(a) / 10, zh / 10), ev('tap_d') / 2 - .001)
+print('   the hole in the hub goes through: %.4f in the way' % vol(tap, PART['Base']))
+top = z0 + mm('cave') + 1.15
+for y in (28, 38, -28, -38):
+    b = bolt(0, y, top, -1)
+    print('   handle at %3d mm: disc %.4f, grip %.2f' % (y, vol(T.copy(b), disc), vol(T.copy(b), grip)))
+
+print('10. Sizes')
 f = lambda r: 2 * r * math.sin(math.radians(P / 2)) - mm('wall')
 print('   outer ring %.1f to %.1f mm wide at the top, %.1f mm long there, %.1f mm at the floor' % (f(mm('r_out1')), f(mm('x_in - z_top')), mm('x_in - z_top - r_out1'), mm('x_low - scoop - r_out1 - 1.5 mm')))
 print('   inner ring %.1f to %.1f mm wide, %.1f mm long; depth %.1f mm' % (f(mm('r_in1')), f(mm('r_in2')), mm('r_in2 - r_in1'), zt - mm('floor_t')))

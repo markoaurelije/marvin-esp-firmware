@@ -4,7 +4,7 @@ WHAT is 'box' (all parts), 'test' (the small test print, after the box) or 'expo
 It uses the helpers of the clock case, ../../case/fusion/caselib.py."""
 import adsk.core, adsk.fusion
 
-MINE = ('Base', 'Lid', 'Centre holder', 'Centre plate', 'Label plate', 'Lock slider', 'Test ')
+MINE = ('Base', 'Lid', 'Centre holder', 'Centre plate', 'Label plate', 'Lock slider', 'Handle ', 'Test ')
 g = {'__name__': 'box', 'HERE': HERE}
 
 

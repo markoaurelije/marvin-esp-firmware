@@ -15,12 +15,12 @@ LAYOUT = [
     ('outer', 2, '1F 5.5V', 'C30768635', (19.5, 19.5, 6.5), 0),
     ('outer', 3, 'USB-C', 'C165948', (9, 7.4, 3.3), (16, 12)),
     ('outer', 4, 'PL2303', 'C50734', (10.5, 8, 2), (16, 12)),
-    ('outer', 5, 'UMH3N', 'C62892', (2.2, 2.2, 1.1), (8, 4)),
-    ('outer', 6, 'USBLC6', 'C2687116', (3, 3, 1.5), (8, 4)),
+    ('outer', 5, '', None, None, 0),
+    ('outer', 6, '', None, None, 0),
     ('outer', 7, 'IS31FL', 'C506251', (6, 6, 0.9), (16, 8)),
-    ('outer', 8, 'XC6206', 'C5446', (3, 3, 1.3), (8, 4)),
+    ('outer', 8, '', None, None, 0),
     ('outer', 9, 'INA226', 'C49851', (5, 3.1, 1.1), (12, 8)),
-    ('outer', 10, 'RX8111', 'C2929261', (3.4, 1.7, 1.1), (8, 4)),
+    ('outer', 10, '', None, None, 0),
     ('outer', 11, 'LDL1117', 'C435835', (6.7, 7.3, 1.8), (12, 8)),
     ('outer', 12, 'DS18B20', 'DS18B20', (5, 6.2, 1.75), (12, 8)),
     ('outer', 13, 'SS34', 'C8678', (5.6, 2.9, 2.6), (12, 4)),
@@ -51,7 +51,12 @@ LAYOUT = [
     ('inner', 15, '1u 1206', 'C1848', (3.4, 1.8, 1.8), (8, 4)),
     ('inner', 16, '22u 1206', 'C12891', (3.4, 1.8, 1.8), (8, 4)),
     ('inner', 17, 'LED green', 'C2297', (2.1, 1.4, 1.2), (8, 4)),
-] + [('inner', k, '', None, None, 0) for k in range(18, 24)]
+    # the smallest chips: an inner compartment is open in full, an outer one goes 18 mm on below the lid
+    ('inner', 18, 'UMH3N', 'C62892', (2.2, 2.2, 1.1), (8, 4)),
+    ('inner', 19, 'USBLC6', 'C2687116', (3, 3, 1.5), (8, 4)),
+    ('inner', 20, 'XC6206', 'C5446', (3, 3, 1.3), (8, 4)),
+    ('inner', 21, 'RX8111', 'C2929261', (3.4, 1.7, 1.1), (8, 4)),
+] + [('inner', k, '', None, None, 0) for k in range(22, 24)]
 NOT_IN_BOX = {'C5221411': 'cable'}
 
 # compartments, from fusion/check.py: narrowest width, length at the top, length on the floor, depth, volume

@@ -1,9 +1,10 @@
 """Parts box for the MarVin2 clocks: base with two rings of compartments, turning lid, centre
-holder, white centre plate, swappable label plates and a lock slider. Run by rebuild.py.
+holder, white centre plate, swappable label plates, a lock slider and a carrying handle. Run by rebuild.py.
 
 Stacking: the centre holder reaches into the open middle of the box above. Three lugs on it
 grip behind three tabs there, after a turn of 60 degrees. The lock slider sits in the slot of the
-closed position. Pushed up it first blocks the lid, then it goes into the box above.
+closed position. Pushed up it first blocks the lid, then it goes into the box above. The handle goes on
+the top box in the same way as another box.
 
 Axes: z up, z = 0 is the bottom of the base. The parts are modelled where they sit in the box.
 Position k is at k * 15 degrees from the x axis; position 0 is the closed one.
@@ -26,7 +27,7 @@ for n_, e_, u_, c_ in (
     ('r_out1', 'r_in2 + wall', 'mm', 'outer ring starts'),
     ('rim_wall', '1.6 mm', 'mm', 'wall below the labels'),
     ('hub_r', '34 mm', 'mm', 'hub in the middle, the lid turns around it'),
-    ('hub_t', '6 mm', 'mm', 'wall of the hub, holds the bolts'),
+    ('hub_t', '8 mm', 'mm', 'wall of the hub, holds the bolts'),
     ('lid_t', '2.6 mm', 'mm', 'lid'),
     ('lid_play', '0.2 mm', 'mm', 'free height above the lid; must stay well below the thinnest part, 0.5 mm'),
     ('lid_gap', '0.25 mm', 'mm', 'gap between hub and lid, all around'),
@@ -38,7 +39,7 @@ for n_, e_, u_, c_ in (
     ('arm_slot', '1.2 mm', 'mm', 'free space behind a click arm'),
     ('holder_r', '43.5 mm', 'mm', 'centre holder, holds the lid down; the box above stands on it'),
     ('holder_e', '2.2 mm', 'mm', 'thickness of its edge'),
-    ('bolt_t', '2 mm', 'mm', 'plastic below the bolt heads'),
+    ('bolt_t', '2.6 mm', 'mm', 'from the top of a bolt head to the hub; the rest of the 8 mm is thread in the plastic'),
     ('neck_r', '40.2 mm', 'mm', 'part of the holder that reaches into the box above'),
     ('lug_r', '42.2 mm', 'mm', 'lugs on it'),
     ('tab_r', '40.6 mm', 'mm', 'tabs in the bottom of the box above, inside'),
@@ -47,8 +48,10 @@ for n_, e_, u_, c_ in (
     ('plate_r', '38 mm', 'mm', 'white centre plate'),
     ('plate_t', '1.2 mm', 'mm', 'white centre plate'),
     ('rim_h', '1.5 mm', 'mm', 'rim above the white plate'),
-    ('tap_d', '2.6 mm', 'mm', 'hole for M3, the bolt cuts its thread; same as in the clock case'),
-    ('bolt_r', '31 mm', 'mm', 'bolts of the centre holder'),
+    ('tap_d', '3.3 mm', 'mm', 'hole for an M4 thread, cut with a tap'),
+    ('bolt_d', '4.5 mm', 'mm', 'M4 passes through here'),
+    ('head_d', '8.9 mm', 'mm', 'room for the countersunk head, about 8 mm wide'),
+    ('bolt_r', '30.3 mm', 'mm', 'bolts of the centre holder'),
     ('lab_w', '25.6 mm', 'mm', 'label plate, width; more would leave too little plastic between the slots'),
     ('lab_h', '12.4 mm', 'mm', 'label plate, height; the LetraTag tape is 12 mm'),
     ('lab_t', '1.2 mm', 'mm', 'label plate, thickness'),
@@ -72,14 +75,28 @@ for n_, e_, u_, c_ in (
     ('z_rim', 'z_lug + 1.6 mm', 'mm', 'top of the centre holder'),
     ('z_plate', 'z_rim - rim_h - plate_t', 'mm', 'the white plate lies here'),
     ('cave', '5.2 mm', 'mm', 'open middle in the bottom, for the holder of the box below'),
-    ('lock_t', '1.4 mm', 'mm', 'lock slider, thickness'),
+    ('grip_h', '4.9 mm', 'mm', 'the edge of the base is cut under up to this height, for the fingers'),
+    ('grip_a', '52 deg', 'deg', 'slant of that undercut'),
+    ('lock_t', '1.2 mm', 'mm', 'lock slider, thickness'),
+    ('lock_side', '0.3 mm', 'mm', 'gap at each side of the lock slider'),
     ('lock_l', '25 mm', 'mm', 'lock slider, length'),
     ('lock_w', '16 mm', 'mm', 'its tongue'),
     ('rib_w', '14 mm', 'mm', 'rib on its back, blocks the lid'),
     ('rib_d', '1.4 mm', 'mm', 'rib on its back'),
+    ('lock_b', '19 mm', 'mm', 'its lower part is this wide as thick as with the rib'),
+    ('lock_bh', '11 mm', 'mm', 'height of that part; it stops below the lid, so the slider can not come out'),
+    ('lock_arm', '1.2 mm', 'mm', 'its two spring arms; more = stiffer clicks'),
+    ('lock_n', '0.8 mm', 'mm', 'nubs on them; what goes beyond lock_side is the bend, more = stiffer clicks'),
+    ('lock_y', '4.6 mm', 'mm', 'middle of the nubs, from the lower end of the slider'),
+    ('lock_d', '0.7 mm', 'mm', 'depth of the notches in the slot'),
     ('lock_s1', '4.5 mm', 'mm', 'pushed up this far it blocks the lid'),
     ('lock_s2', '13.2 mm', 'mm', 'pushed up this far it also holds the box above'),
     ('x_b', 'x_s + z_s - z_stack', 'mm', 'where the slider enters the box above'),
+    ('hand_r', '47 mm', 'mm', 'disc of the carrying handle'),
+    ('hand_t', '4 mm', 'mm', 'thickness of the disc'),
+    ('z_hand', 'z_stack + cave + hand_t', 'mm', 'top of the disc'),
+    ('hand_w', '24 mm', 'mm', 'arm of the disc, for the lock slider'),
+    ('grip_w', '16 mm', 'mm', 'width of the grip, its thickness on the print bed'),
 ):
     param(n_, e_, u_, c_)
 H = '180 deg / n_pos'                     # half a position
@@ -153,14 +170,15 @@ def build_base():
         return q if m < 12 else '-(%s)' % q
     corner = lambda k: (side_(2 * k + 1), side_(2 * k + 1 - 12))
     outline = ('poly', [corner(k) for k in range(24)])
-    body = one(prism(c, 'z', '0 mm', 'z_s', outline, NEW, name='outline'), 'base')
-    sk, s = sketch(c, 'z', 'z_s', [outline], 'slope for the labels')
-    i = c.features.extrudeFeatures.createInput(sk.profiles.item(0), JOIN)
-    i.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('z_top - z_s')),
-                       adsk.fusion.ExtentDirections.PositiveExtentDirection if s > 0 else adsk.fusion.ExtentDirections.NegativeExtentDirection,
-                       VI.createByString('-45 deg'))
-    i.participantBodies = [body]
-    c.features.extrudeFeatures.add(i).name = 'slope for the labels'
+    body = one(prism(c, 'z', 'grip_h', 'z_s', outline, NEW, name='outline'), 'base')
+    for at, high, up, slant, nm in (('z_s', 'z_top - z_s', 1, '-45 deg', 'slope for the labels'), ('grip_h', 'grip_h', -1, '-grip_a', 'grip for the fingers')):
+        sk, s = sketch(c, 'z', at, [outline], nm)
+        i = c.features.extrudeFeatures.createInput(sk.profiles.item(0), JOIN)
+        i.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString(high)),
+                           adsk.fusion.ExtentDirections.PositiveExtentDirection if s * up > 0 else adsk.fusion.ExtentDirections.NegativeExtentDirection,
+                           VI.createByString(slant))
+        i.participantBodies = [body]
+        c.features.extrudeFeatures.add(i).name = nm
 
     # both rings, as full grooves; the walls come after
     revolve(c, [('r_in1', 'z_top + 1 mm'), ('r_in1', 'floor_t + 1.5 mm'), ('r_in1 + 1.5 mm', 'floor_t'),
@@ -178,7 +196,13 @@ def build_base():
     combine(c, body, around(c, [tab], '3', '3 tabs'), JOIN, 'tabs for the box below')
     tool = one(prism(c, 'z', 'z_top - 1 mm', 'z_hub + 1 mm', circ('hub_r + 1.5 mm - click_d - 0.1 mm', '0 mm', '3 mm'), NEW, name='notch'), 'notch')
     combine(c, body, around(c, [tool], name='24 notches'), CUT, 'notches in the hub')
-    tool = one(prism(c, 'z', 'z_hub - 7 mm', 'z_hub + 1 mm', circ('bolt_r', '0 mm', 'tap_d'), NEW, name='hole for a bolt'), 'hole')
+    # the holes go all the way through, so that a tap can cut the thread in full; a bolt goes about 5.5 mm deep
+    tool = one(prism(c, 'z', 'z_hub - 12 mm', 'z_hub + 1 mm', circ('bolt_r', '0 mm', 'tap_d'), NEW, name='hole for a bolt'), 'hole')
+    chamfer_ = one(revolve(c, [('0 mm', 'z_hub - 0.5 mm'), ('tap_d / 2', 'z_hub - 0.5 mm'), ('tap_d / 2 + 1 mm', 'z_hub + 0.5 mm'), ('0 mm', 'z_hub + 0.5 mm')], NEW, name='wide start'), 'start')
+    shift_ = c.features.moveFeatures.createInput2(coll([chamfer_]))
+    shift_.defineAsTranslateXYZ(VI.createByString('bolt_r'), VI.createByString('0 mm'), VI.createByString('0 mm'), True)
+    c.features.moveFeatures.add(shift_).name = 'wide start to its place'
+    combine(c, tool, [chamfer_], JOIN, 'hole with a wide start')
     turn(c, [tool], H, 'between two notches')
     combine(c, body, around(c, [tool], '3', '3 holes'), CUT, 'holes for the bolts')
 
@@ -201,14 +225,32 @@ def build_base():
     combine(c, a, [e], JOIN, 'slot')
     combine(c, body, around(c, [a], name='24 slots'), CUT, 'slots for the label plates')
 
-    # closed position: groove for the rib of the lock slider, three notches where it clicks, and
-    # the pocket in the bottom for the slider of the box below
-    side_ = 'lab_w / 2 + lab_side'
-    prism(c, 'y', '-(rib_w / 2 + 0.3 mm)', 'rib_w / 2 + 0.3 mm', ('poly', [
+    # closed position: groove for the thick part of the lock slider, notches on both sides where it clicks,
+    # and the pocket in the bottom for the slider of the box below
+    prism(c, 'y', '-(lock_b / 2 + 0.3 mm)', 'lock_b / 2 + 0.3 mm', ('poly', [
         sl('-(rib_d + 0.3 mm)', '0 mm'), sl('0.5 mm', '0 mm'), sl('0.5 mm', top), sl('-(rib_d + 0.3 mm)', top)]), CUT, [body], 'groove of the lock')
-    for k, at in enumerate(('2 mm', '2 mm + lock_s1', '2 mm + lock_s2')):
-        prism(c, 'y', side_ + ' - 0.3 mm', side_ + ' + 0.5 mm', ('poly', [
-            sl('0 mm', at + ' - 1.7 mm'), sl('lab_t + lab_deep', at + ' - 1.7 mm'), sl('lab_t + lab_deep', at + ' + 1.7 mm'), sl('0 mm', at + ' + 1.7 mm')]), CUT, [body], 'click %d of the lock' % (k + 1))
+    # The notches are drawn flat, x down the slope, and then moved there. A nub sits without play on the
+    # slanted sides of a notch. Between the second and the third one there is a free zone with gentle ramps, and
+    # above the third one it stays free, so that the arms are never left bent when the slider is pushed too far.
+    wide = 'lab_w / 2 + lab_side'
+    edge = []
+    for at in ('lock_y', 'lock_y + lock_s1', 'lock_y + lock_s2'):
+        edge += [(at + ' - 0.85 mm', 0), (at + ' - 0.28 mm', 1)]
+        if not at.endswith('lock_s2'):
+            edge += [(at + ' + 0.28 mm', 1), (at + ' + 0.85 mm', 0)]
+        if at.endswith('lock_s1'):
+            edge += [(at + ' + 1.45 mm', 0), (at + ' + 3.65 mm', 1), ('lock_y + lock_s2 - 3.65 mm', 1), ('lock_y + lock_s2 - 1.45 mm', 0)]
+    edge = [('1 mm', -1)] + edge + [('lock_y + lock_s2 + 2.6 mm', 1), ('lock_y + lock_s2 + 2.6 mm', -1)]
+    y_ = {-1: wide + ' - 0.5 mm', 0: wide, 1: wide + ' + lock_d'}
+    cuts = [one(prism(c, 'z', '0 mm', 'lab_t + lab_deep', ('poly', [('-(%s)' % s, '%s(%s)' % (sg, y_[k])) for s, k in edge]), NEW, name=nm), 'notches')
+            for sg, nm in (('', 'notches of the lock, right'), ('-', 'notches of the lock, left'))]
+    tilt_ = c.features.moveFeatures.createInput2(coll(cuts))
+    tilt_.defineAsRotate(c.yConstructionAxis.createForAssemblyContext([o for o in root.occurrences if o.component == c][0]), VI.createByString('45 deg'))
+    c.features.moveFeatures.add(tilt_).name = 'notches onto the slope'
+    shift = c.features.moveFeatures.createInput2(coll(cuts))
+    shift.defineAsTranslateXYZ(VI.createByString('x_s'), VI.createByString('0 mm'), VI.createByString('z_s'), True)
+    c.features.moveFeatures.add(shift).name = 'notches to their place'
+    combine(c, body, cuts, CUT, 'notches of the lock')
     sb = lambda n, s: ('x_b + ((%s) - (%s)) * cos(45 deg)' % (n, s), '((%s) + (%s)) * cos(45 deg)' % (n, s))
     deep = 'lock_l + lock_s2 - slot_l - (z_stack - z_top) / cos(45 deg) + 0.8 mm'
     prism(c, 'y', '-(lock_w / 2 + 0.4 mm)', 'lock_w / 2 + 0.4 mm', ('poly', [
@@ -268,15 +310,15 @@ def build_centre():
         ('neck_r - 0.5 mm', 'z_rim')], NEW, name='stop', angle='4 deg'), 'stop')
     turn(c, [stop], 'lug_a / 2 + 2.4 deg', 'stop to the end of the lug')
     combine(c, body, around(c, [lug, stop], '3', '3 lugs and stops'), JOIN, 'lugs and stops')
-    t = one(prism(c, 'z', 'z_hub - 1 mm', 'z_hub + bolt_t', circ('bolt_r', '0 mm', '3.4 mm'), NEW, name='bolt hole'), 'hole')
-    sk, s = sketch(c, 'z', 'z_hub + bolt_t', [circ('bolt_r', '0 mm', '6.6 mm')], 'bolt head')
+    t = one(prism(c, 'z', 'z_hub - 1 mm', 'z_hub + bolt_t', circ('bolt_r', '0 mm', 'bolt_d'), NEW, name='bolt hole'), 'hole')
+    sk, s = sketch(c, 'z', 'z_hub + bolt_t', [circ('bolt_r', '0 mm', 'head_d')], 'bolt head')
     i = c.features.extrudeFeatures.createInput(sk.profiles.item(0), JOIN)
-    i.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('1.6 mm')),
+    i.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('(head_d - bolt_d) / 2')),
                        adsk.fusion.ExtentDirections.NegativeExtentDirection if s > 0 else adsk.fusion.ExtentDirections.PositiveExtentDirection,
                        VI.createByString('-45 deg'))
     i.participantBodies = [t]
     c.features.extrudeFeatures.add(i).name = 'bolt head'
-    prism(c, 'z', 'z_hub + bolt_t', 'z_plate + 1 mm', circ('bolt_r', '0 mm', '6.6 mm'), JOIN, [t], 'way in for the bolt')
+    prism(c, 'z', 'z_hub + bolt_t', 'z_plate + 1 mm', circ('bolt_r', '0 mm', 'head_d'), JOIN, [t], 'way in for the bolt')
     turn(c, [t], H, 'over the holes of the hub')
     combine(c, body, around(c, [t], '3', '3 bolts'), CUT, 'bolt holes')
     rib = one(prism(c, 'z', 'z_plate', 'z_plate + plate_t', circ('plate_r + 0.9 mm', '0 mm', '2 mm'), NEW, name='rib that holds the plate'), 'rib')
@@ -309,16 +351,69 @@ def build_lock():
     X = lambda e: '150 mm + (%s)' % e
     Y = lambda e: '30 mm + (%s)' % e
     m = 'lab_w / 2'
-    sh = 'lock_l - 9 mm'                    # the wide part stays below the box above
+    sh = 'lock_l - 7.8 mm'                  # the wide part stays below the box above
+    e0, e1 = 'lock_side - lab_side', 'lab_w - lock_side + lab_side'       # its side edges
     body = one(prism(c, 'z', '0 mm', 'lock_t', ('poly', [
-        (X('0 mm'), Y('0 mm')), (X('lab_w'), Y('0 mm')), (X('lab_w'), Y(sh)), (X(m + ' + lock_w / 2'), Y(sh + ' + 1.5 mm')), (X(m + ' + lock_w / 2'), Y('lock_l - 1 mm')),
-        (X(m + ' + lock_w / 2 - 1 mm'), Y('lock_l')), (X(m + ' - lock_w / 2 + 1 mm'), Y('lock_l')), (X(m + ' - lock_w / 2'), Y('lock_l - 1 mm')), (X(m + ' - lock_w / 2'), Y(sh + ' + 1.5 mm')), (X('0 mm'), Y(sh))]), NEW, name='slider'), 'lock slider')
-    prism(c, 'z', '-rib_d', '0.2 mm', rect(X(m + ' - rib_w / 2'), X(m + ' + rib_w / 2'), Y('7 mm'), Y('lock_l')), JOIN, [body], 'rib')
-    y1 = ev(Y('lock_l'))                      # slanted tip of the rib, so that it finds its way
-    chamfer(c, edges_where(body, lambda p, q, e: abs(p.y - y1) < 1e-5 and abs(q.y - y1) < 1e-5 and abs(p.z + ev('rib_d')) < 1e-5 and abs(q.z + ev('rib_d')) < 1e-5), '0.8 mm')
-    prism(c, 'z', '-1 mm', 'lock_t + 1 mm', rect(X('4 mm'), X('lab_w - 5 mm'), Y('1.6 mm'), Y('5.4 mm')), CUT, [body], 'hold for a fingernail')
-    prism(c, 'z', '-1 mm', 'lock_t + 1 mm', rect(X('lab_w - 1.5 mm'), X('lab_w - 0.9 mm'), Y('-1 mm'), Y('9 mm')), CUT, [body], 'slit')
-    prism(c, 'z', '0 mm', 'lock_t', ('poly', [(X('lab_w - 0.4 mm'), Y('0.6 mm')), (X('lab_w'), Y('0.6 mm')), (X('lab_w + spring'), Y('1.6 mm')), (X('lab_w + spring'), Y('2.4 mm')), (X('lab_w'), Y('3.4 mm')), (X('lab_w - 0.4 mm'), Y('3.4 mm'))]), JOIN, [body], 'nub')
+        (X(e0), Y('0 mm')), (X(e1), Y('0 mm')), (X(e1), Y(sh)), (X(m + ' + lock_w / 2'), Y(sh)), (X(m + ' + lock_w / 2'), Y('lock_l - 1 mm')),
+        (X(m + ' + lock_w / 2 - 1 mm'), Y('lock_l')), (X(m + ' - lock_w / 2 + 1 mm'), Y('lock_l')), (X(m + ' - lock_w / 2'), Y('lock_l - 1 mm')), (X(m + ' - lock_w / 2'), Y(sh)), (X(e0), Y(sh))]), NEW, name='slider'), 'lock slider')
+    prism(c, 'z', '-rib_d', '0.2 mm', rect(X(m + ' - rib_w / 2'), X(m + ' + rib_w / 2'), Y('lock_bh - 1 mm'), Y('lock_l')), JOIN, [body], 'rib')
+    prism(c, 'z', '-rib_d', '0.2 mm', rect(X(m + ' - lock_b / 2'), X(m + ' + lock_b / 2'), Y('0 mm'), Y('lock_bh')), JOIN, [body], 'thick lower part')
+    flat = lambda z: (lambda p, q: abs(p.z - z) < 1e-5 and abs(q.z - z) < 1e-5)
+    back, low = flat(-ev('rib_d')), flat(0)
+    for y1 in (ev(Y('lock_l')), ev(Y('0 mm'))):   # slanted ends, so that it finds its way
+        chamfer(c, edges_where(body, lambda p, q, e: back(p, q) and abs(p.y - y1) < 1e-5 and abs(q.y - y1) < 1e-5), '0.8 mm')
+    prism(c, 'z', 'lock_t - 1.5 mm', 'lock_t + 1 mm', rect(X('5 mm'), X('lab_w - 5 mm'), Y('2 mm'), Y('6.5 mm')), CUT, [body], 'hold for a fingernail')
+    # a spring arm at each side: held at the top, free at the lower end, with the nub there. Below it the
+    # slider is full width again, so that it is guided at both ends
+    for sg, at in (('', e0), ('-', e1)):
+        x = lambda e: X('%s %s (%s)' % (at, '-' if sg else '+', e))
+        prism(c, 'z', '-1 mm', 'lock_t + 1 mm', ('poly', [(x('-1 mm'), Y('2 mm')), (x('lock_arm + 0.8 mm'), Y('2 mm')), (x('lock_arm + 0.8 mm'), Y('lock_y + 10 mm')),
+            (x('lock_arm'), Y('lock_y + 10 mm')), (x('lock_arm'), Y('2.8 mm')), (x('-1 mm'), Y('2.8 mm'))]), CUT, [body], 'slit')
+        prism(c, 'z', '0 mm', 'lock_t', ('poly', [(x('0.4 mm'), Y('lock_y - 1.05 mm')), (x('0 mm'), Y('lock_y - 1.05 mm')), (x('-lock_n'), Y('lock_y - 0.4 mm')),
+            (x('-lock_n'), Y('lock_y + 0.4 mm')), (x('0 mm'), Y('lock_y + 1.05 mm')), (x('0.4 mm'), Y('lock_y + 1.05 mm'))]), JOIN, [body], 'nub')
+    if c.bRepBodies.count != 1:
+        raise RuntimeError('the slider fell apart')
+    y0 = ev(Y('0 mm'))
+    chamfer(c, edges_where(body, lambda p, q, e: low(p, q) and abs(p.y - y0) < 1e-5 and abs(q.y - y0) < 1e-5), '0.5 mm')    # slides over the layers of the slope
+    top = flat(ev('lock_t'))
+    chamfer(c, edges_where(body, lambda p, q, e: top(p, q)), '0.2 mm')           # first layer on the bed, it comes out wider
+
+
+# ---------------------------------------------------------------- carrying handle, on top of the box
+def build_handle():
+    c = comp('Handle disc').component
+    up = lambda e: 'z_stack + (%s)' % e
+    rw = 'r_in1 - 1.1 mm'
+    body = one(revolve(c, [(rw, 'z_stack'), ('hand_r', 'z_stack'), ('hand_r', 'z_hand'), ('0 mm', 'z_hand'), ('0 mm', up('cave')), (rw, up('cave'))], NEW, name='disc'), 'disc')
+    tab = one(revolve(c, [(rw, 'z_stack'), ('tab_r', 'z_stack'), ('tab_r', up('0.8 mm')), (rw, up('0.8 mm + %s - tab_r' % rw))], NEW, name='tab', angle='lug_a'), 'tab')
+    combine(c, body, around(c, [tab], '3', '3 tabs'), JOIN, 'tabs as in the bottom of a box')
+    prism(c, 'z', 'z_stack', 'z_hand', rect('hand_r - 2 mm', 'x_b + 7 mm', '-hand_w / 2', 'hand_w / 2'), JOIN, [body], 'arm for the lock')
+    xe = ev('x_b + 7 mm')
+    chamfer(c, edges_where(body, lambda p, q, e: abs(p.x - xe) < 1e-5 and abs(q.x - xe) < 1e-5 and abs(p.z - q.z) > .1), '5 mm')
+    sb = lambda n, s: ('x_b + ((%s) - (%s)) * cos(45 deg)' % (n, s), 'z_stack + ((%s) + (%s)) * cos(45 deg)' % (n, s))
+    deep = 'lock_l + lock_s2 - slot_l - (z_stack - z_top) / cos(45 deg) + 0.8 mm'
+    prism(c, 'y', '-(lock_w / 2 + 0.4 mm)', 'lock_w / 2 + 0.4 mm', ('poly', [
+        sb('-(rib_d + 0.4 mm)', '-4 mm'), sb('lock_t + 0.4 mm', '-4 mm'), sb('lock_t + 0.4 mm', deep), sb('-(rib_d + 0.4 mm)', deep)]), CUT, [body], 'pocket for the lock')
+    tools = []
+    for y in ('28 mm', '38 mm'):              # countersunk M4 x 8 from below into the grip
+        h = one(revolve(c, [('0 mm', up('cave - 1 mm')), ('head_d / 2', up('cave - 1 mm')), ('head_d / 2', up('cave + 1 mm')), ('bolt_d / 2', up('cave + 1 mm + (head_d - bolt_d) / 2')), ('bolt_d / 2', 'z_hand + 1 mm'), ('0 mm', 'z_hand + 1 mm')], NEW, name='bolt'), 'bolt')
+        i = c.features.moveFeatures.createInput2(coll([h]))
+        i.defineAsTranslateXYZ(VI.createByString('0 mm'), VI.createByString(y), VI.createByString('0 mm'), True)
+        c.features.moveFeatures.add(i)
+        tools += around(c, [h], '2')
+    combine(c, body, tools, CUT, 'bolt holes')
+    c.bRepBodies.item(0).name = 'disc'
+
+    c = comp('Handle grip').component
+    zh = lambda e: 'z_hand + (%s)' % e
+    half = [('46 mm', 'z_hand'), ('46 mm', zh('5 mm')), ('58 mm', zh('20 mm')), ('58 mm', zh('40 mm')), ('47 mm', zh('51 mm'))]
+    inner = [('38 mm', zh('38 mm')), ('45 mm', zh('31 mm')), ('45 mm', zh('18 mm')), ('22 mm', zh('6 mm')), ('22 mm', 'z_hand')]
+    neg = lambda q: [('-(%s)' % a, b) for a, b in q]
+    pts = half + neg(half[::-1]) + neg(inner[::-1]) + inner
+    body = one(prism(c, 'x', '-grip_w / 2', 'grip_w / 2', ('poly', pts), NEW, name='grip'), 'grip')
+    gx, gz = ev('grip_w / 2'), ev('z_hand')
+    chamfer(c, edges_where(body, lambda p, q, e: abs(abs(p.x) - gx) < 1e-5 and abs(p.x - q.x) < 1e-5 and max(p.z, q.z) > gz + 1e-4), '3 mm')
+    prism(c, 'z', 'z_hand', 'z_hand + 11 mm', [circ('0 mm', '%s(%s)' % (sg, y), 'tap_d') for sg in ('', '-') for y in ('28 mm', '38 mm')], CUT, [body], 'holes for the bolts')
 
 
 build_base()
@@ -326,3 +421,4 @@ build_lid()
 build_centre()
 build_label()
 build_lock()
+build_handle()
