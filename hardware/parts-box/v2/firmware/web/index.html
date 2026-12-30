@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parts box</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#18202b;--dim:#5c6878;--line:#d5dbe3;--inner:#1f7fc4;--outer:#c8690a;--hit:#148a4b;--bad:#c22f24;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#1b222c;--ink:#edf1f6;--dim:#9aa7b8;--line:#303a47;--inner:#5aaff0;--outer:#ffa032;--hit:#5ad282;--bad:#ff7a6e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:16px}
+h1{font-size:20px;margin:0}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.top{display:grid;grid-template-columns:250px 1fr;gap:16px}
+.open{display:grid;gap:12px;align-content:center}
+.part{border-left:5px solid var(--c);padding:4px 0 4px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.part b{font-size:24px;display:block;line-height:1.2}
+.inner{--c:var(--inner)}.outer{--c:var(--outer)}
+.count{display:flex;align-items:center;gap:6px;flex:none}
+.count input{width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+.part .count input{font-size:22px;font-weight:600}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:6px 10px;min-height:38px}
+button{cursor:pointer}button:hover{border-color:var(--dim)}
+:focus-visible{outline:2px solid var(--inner);outline-offset:1px}
+.step{width:38px;padding:0;font-size:20px;line-height:1}
+input[type=search]{width:100%}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:14px}
+th,td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+td input.t{width:100%;border-color:transparent;background:none;padding-left:4px}
+td input.t:hover,td input.t:focus{border-color:var(--line);background:var(--bg)}
+tr.now{background:color-mix(in srgb,var(--hit) 14%,transparent)}
+.tag{display:inline-block;min-width:4.6em;border-left:4px solid var(--c);padding-left:7px;white-space:nowrap}
+.scroll{overflow-x:auto}
+svg text{font:600 11px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg path{fill:var(--card);stroke:var(--line);cursor:pointer}
+svg path.used{fill:color-mix(in srgb,var(--dim) 22%,var(--card))}
+svg path.hit{fill:var(--hit)}
+svg path.now{stroke:var(--ink);stroke-width:2.5}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--bad);color:#fff;border-radius:8px;padding:10px 16px;max-width:90vw}
+#msg.ok{background:var(--hit)}
+#msg:empty{display:none}
+details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border:0;padding-top:0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+main>*{min-width:0}
+@media(max-width:680px){.top{grid-template-columns:1fr}.count input{width:3.6em}thead{display:none}#list tr{display:grid;grid-template-columns:auto 1fr;border-bottom:1px solid var(--line);padding:6px 0;align-items:center}#list td{border:0;padding:3px 8px 3px 0}#list td:last-child{justify-self:end;padding-right:0}td input.t{font-weight:600}.top svg{max-width:260px;margin:auto}.wide{display:none}.part b{font-size:21px}}
+</style>
+<main>
+<header><h1 id="name">Parts box</h1><span id="where" class="dim">Connecting</span></header>
+<section class="card" id="setup" hidden>
+  <h1>Connect the box to your Wi-Fi</h1>
+  <form id="wifi"><p class="row"><input name="ssid" placeholder="Name of the Wi-Fi" aria-label="Name of the Wi-Fi" required maxlength="32"><input name="key" type="password" placeholder="Password" aria-label="Password" maxlength="63"><button>Connect</button></p></form>
+  <p class="dim">The box starts again. Then connect this device to your Wi-Fi and open the address on the screen of the box.</p>
+</section>
+<section class="card top"><svg id="map" viewBox="-100 -100 200 200" role="img" aria-label="Map of the box"></svg><div class="open" id="open"></div></section>
+<section class="card">
+  <input type="search" id="q" placeholder="Search a part" aria-label="Search a part">
+  <div class="scroll"><table><thead><tr><th>Position<th>Label<th class="wide" style="width:36%">Part<th class="wide">LCSC<th>Count<th></tr></thead><tbody id="list"></tbody></table></div>
+</section>
+<section class="card">
+  <details><summary>Save or load the list</summary>
+    <p class="row"><a href="/compartments.csv"><button type="button">Save as CSV</button></a><button type="button" id="load">Load a CSV</button><input type="file" id="file" accept=".csv,text/csv" hidden></p>
+    <p class="dim">Loading replaces the whole list. Save the old one first.</p></details>
+  <details><summary>Lid sensors</summary>
+    <p>If the box shows wrong positions, let it learn: press start, turn the lid once around, press done.</p>
+    <p class="row"><button type="button" id="learn">Start learning</button><span id="sensors" class="dim"></span></p></details>
+  <details><summary>Name of the box</summary>
+    <form id="rename"><p class="row"><input name="name" aria-label="Name of the box" maxlength="24" required><button>Change</button></p></form>
+    <p class="dim">The page is at http://name.local. Each box needs its own name. The box starts again.</p></details>
+  <details><summary>New firmware</summary>
+    <p>The update page asks for a user and a password. The user is <b>ota</b>, the password then appears on the screen of the box.</p>
+    <p class="row"><a href="/update"><button type="button">Open the update page</button></a></p></details>
+</section>
+</main>
+<div id="msg" role="status"></div>
+<script>
+const $=id=>document.getElementById(id), rings=['inner','outer'];
+let state={position:-1,revision:0,find:0}, parts=[], timer;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const at=(p,r)=>parts.find(x=>+x.Position===p&&x.Ring===r)||{Position:p,Ring:r,Label:'',Part:'',LCSC:'',Count:''};
+function say(text,ok){$('msg').textContent=text;$('msg').className=ok?'ok':'';clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',ok?2500:7000)}
+async function post(path,data){
+  const body=typeof data==='string'?data:new URLSearchParams(data);
+  const headers={'X-Parts-Box':'1'};if(typeof data==='string')headers['Content-Type']='text/csv';
+  let r;try{r=await fetch('/api/'+path,{method:'POST',headers,body})}catch{say('The box does not answer.');return false}
+  if(!r.ok){say(await r.text());return false}
+  return true}
+async function change(p,field,value){
+  if(await post('cell',{position:p.Position,ring:p.Ring,field,value})){p[field]=value;if(!parts.includes(p))parts.push(p);state.revision++;draw()}else{await reload()}}
+function counter(p){
+  const i=el('input',{type:'number',min:0,max:99999,value:p.Count,inputMode:'numeric',ariaLabel:'Count of '+(p.Label||'this compartment')});
+  i.onchange=()=>change(p,'Count',i.value);
+  const step=d=>()=>change(p,'Count',String(Math.max(0,(+p.Count||0)+d)));
+  return el('span',{className:'count'},el('button',{className:'step',textContent:'−',ariaLabel:'One less',onclick:step(-1)}),i,el('button',{className:'step',textContent:'+',ariaLabel:'One more',onclick:step(1)}))}
+const find=p=>post('find',{position:p.Position,ring:p.Ring}).then(ok=>{if(ok){state.find=+p.Position;state.findInner=p.Ring==='inner';say('The screen shows the way to '+p.Label,true);drawMap()}});
+function drawOpen(){
+  const p=state.position,o=$('open');
+  if(o.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  if(p<1){o.replaceChildren(el('div',{},el('b',{textContent:p===0?'The lid is closed':p===-2?'No box is plugged in':'The lid is between two clicks'}),el('div',{className:'dim',textContent:'Choose a part in the list and press Find.'})));return}
+  o.replaceChildren(...rings.map(r=>{const x=at(p,r);
+    return el('div',{className:'part '+r},el('div',{},el('b',{textContent:x.Label||'empty'}),el('span',{className:'dim',textContent:x.Part||r+' ring'})),x.Label?counter(x):'')}))}
+function drawMap(){
+  const f=state.find?at(state.find,state.findInner?'inner':'outer').Label:'';
+  const pt=(r,a)=>[r*Math.sin(a),r*Math.cos(a)].map(v=>v.toFixed(1)).join(' ');   // position 0 at the bottom, counted to the right
+  let s='';
+  for(let p=0;p<24;p++){const a=(p-.5)*Math.PI/12,b=(p+.5)*Math.PI/12;
+    const sector=(r0,r1,cls)=>`<path data-p="${p}" class="${cls}" d="M${pt(r0,a)}L${pt(r1,a)}A${r1} ${r1} 0 0 0 ${pt(r1,b)}L${pt(r0,b)}A${r0} ${r0} 0 0 1 ${pt(r0,a)}Z"/>`;
+    const now=p===state.position?' now':'';
+    if(p)for(const [r,r0,r1] of [['inner',44,60],['outer',60,82]]){const x=at(p,r);s+=sector(r0,r1,(x.Label?'used':'')+(f&&x.Label===f?' hit':'')+now)}
+    else s+=sector(44,82,now);
+    const m=p*Math.PI/12;s+=`<text x="${91*Math.sin(m)}" y="${91*Math.cos(m)}">${p||'×'}</text>`}
+  s+=`<text style="font-size:22px">${state.position>0?state.position:state.position?'?':'closed'}</text>`;
+  $('map').innerHTML=s;
+  $('map').querySelector('.now')&&$('map').querySelectorAll('.now').forEach(e=>e.parentNode.insertBefore(e,$('map').querySelector('text')))}
+$('map').onclick=e=>{const p=e.target.dataset&&e.target.dataset.p;if(p){$('q').value=p==='0'?'':'position '+p;drawList()}};
+function drawList(){
+  if($('list').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const q=$('q').value.trim().toLowerCase(),only=q.match(/^position (\d+)$/),rows=[];
+  for(let p=1;p<24;p++)for(const r of rings){const x=at(p,r);
+    if(only?+only[1]!==p:q&&!(x.Label&&`${x.Label} ${x.Part} ${x.LCSC}`.toLowerCase().includes(q)))continue;
+    const cell=f=>{const i=el('input',{className:'t',value:x[f]||'',maxLength:120,ariaLabel:`${f}, position ${p}, ${r}`});i.onchange=()=>change(x,f,i.value.trim());return i};
+    rows.push(el('tr',{className:p===state.position?'now':''},el('td',{},el('span',{className:'tag '+r,textContent:`${p} ${r}`})),el('td',{},cell('Label')),el('td',{className:'wide'},cell('Part')),el('td',{className:'wide'},cell('LCSC')),
+      el('td',{},counter(x)),el('td',{},x.Label?el('button',{textContent:'Find',onclick:()=>find(x)}):'')))}
+  $('list').replaceChildren(...rows.length?rows:[el('tr',{},el('td',{colSpan:6,className:'dim',textContent:'No part with this name.'}))])}
+function draw(){drawOpen();drawMap();drawList()}
+async function reload(){const r=await fetch('/api/catalog');if(r.ok){parts=await r.json();draw()}}
+async function poll(){
+  try{
+    const r=await fetch('/api/state',{signal:AbortSignal.timeout(4000)});if(!r.ok)throw 0;
+    const n=await r.json(),old=state;state=n;
+    $('name').textContent=document.title=n.name;$('setup').hidden=!n.setup;
+    if(!$('rename').name.value)$('rename').name.value=n.name;
+    $('where').textContent=n.position>0?'Position '+n.position:n.position===-2?'No box plugged in':n.position?'Between two clicks':'Closed';
+    $('learn').textContent=n.learning?'Done':'Start learning';
+    $('sensors').textContent='Light / limit: '+n.sensors.map(s=>s.join(' / ')).join(',  ');
+    if(n.revision!==old.revision)await reload();else if(n.position!==old.position||n.find!==old.find)draw();
+  }catch{$('where').textContent='The box does not answer'}
+  setTimeout(poll,1000)}
+$('q').oninput=drawList;
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  if(confirm('Replace the whole list in the box with '+f.name+'?')&&await post('csv',await f.text())){say('Loaded '+f.name,true);await reload()}};
+$('learn').onclick=async()=>{const start=!state.learning;if(await post('learn',{do:start?'start':'stop'})){state.learning=start;$('learn').textContent=start?'Done':'Start learning';say(start?'Now turn the lid once around':'Learned',true)}};
+$('rename').onsubmit=async e=>{e.preventDefault();const n=e.target.elements.name.value;if(await post('name',{name:n}))say('The box starts again as '+n+'.local',true)};
+$('wifi').onsubmit=async e=>{e.preventDefault();if(await post('wifi',new FormData(e.target)))say('The box starts again and connects',true)};
+poll();
+</script>
+</html>
