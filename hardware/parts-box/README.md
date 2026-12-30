@@ -1,5 +1,7 @@
 # Parts box for the clock parts (first test print fits, full box not printed yet)
 
+This is version 1. Version 2 adds a screen and is in [`v2/`](v2/), the plan for all versions in the [roadmap](ROADMAP.md).
+
 A round, 3D-printed box that holds the parts for 3 clocks while you solder. You turn the lid until its opening is over the compartment you need. In the closed position nothing can fall out. Boxes can be stacked and locked together.
 
 ![Open](renders/open.png)

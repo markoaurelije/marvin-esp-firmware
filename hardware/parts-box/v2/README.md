@@ -13,16 +13,16 @@ It is the [box of version 1](../README.md) with sensors in the middle. A screen 
    - Connect it with the USB cable pulled out: [diagram for a board with 38 pins](renders/screen_wiring.png). For 30 pins: `python3 firmware/tools/screen_wiring.py 30 diagram.svg`.
    - `cd firmware && pio run -e screentest -t upload -t monitor`. It needs only the ESP32 and the screen, shows nine pictures and says on the serial monitor what is wrong with the wires. `h` lists the commands.
    - **If it stays white,** check GND and L_CS first: a bad GND wire and a loose L_CS wire were the reasons here. Then type `w`, it tries all known ways to start the screen.
-2. **Measure the screen board.** Measured on 2026-12-30. **The board is bigger and thicker than the stand was drawn for: change the stand in Fusion and export again before printing it.**
+2. **Measure the screen board: done.** The stand is made for the KeDei board that was measured on 2026-12-30. For another board change these parameters in `fusion/build_box.py`, then build, check and export again:
 
-   | Measure | Used now | Measured | Parameter |
-   |---|---|---|---|
-   | Board, length x width | 85.4 x 55.6 mm | **86.14 x 56.4 mm** | `pcb_l`, `pcb_w` |
-   | Thickness of the bare board | 1.6 mm | 1.62 mm | `pcb_t` |
-   | From the board to the front of the glass | 4.0 mm | **5.7 mm** (7.3 mm with the board) | `lcd_t` |
-   | Middle of the picture, from the middle of the board | in the middle | **about 2.7 mm to the right, 0.4 mm down** | `win_x` = -2.65 (to the left, seen from the front), `win_y` = -0.35 (up) |
+   | Measure | Value | Parameter |
+   |---|---|---|
+   | Board, length x width | 86.14 x 56.4 mm | `pcb_l`, `pcb_w` |
+   | Thickness of the bare board | 1.62 mm | `pcb_t` |
+   | From the board to the front of the glass | 5.7 mm (7.3 mm with the board) | `lcd_t` |
+   | Middle of the picture, from the middle of the board | about 2.7 mm to the right, 0.4 mm down | `win_x` = -2.65 (to the left), `win_y` = -0.35 (up) |
 
-   The last line is seen from the front with the socket strips at the top. Edges around the picture: left 8.9, right 3.6, top 3.6, bottom 2.9 mm, about 0.5 mm exact.
+   The last line is seen from the front with the socket strips at the top. Edges around the picture: left 8.9, right 3.6, top 3.6, bottom 2.9 mm, about 0.5 mm exact. The window is 1.7 mm bigger than the picture at the left and right, and 0.8 mm at the top and bottom.
 
 3. **Sensors.** Print `print/2_holder.3mf` and `test-print/lid_sensing.3mf` (two rings, 1 h 30 min, 41 g, in the filament of the lid). With the printed base of version 1 you need only the ring of the lid. Put in the sensors, turn the lid once around, and compare the position on the screen.
 
@@ -33,7 +33,7 @@ It is the [box of version 1](../README.md) with sensors in the middle. A screen 
 |---|---|---|---|
 | `print/1_lid.3mf` | 1 h 37 min | 66 g | **white or another light, solid colour**: the sensors need the light that comes back. Black and transparent don't work |
 | `print/2_holder.3mf` | 39 min | 18 g | **black** or another dark, solid colour, so that no light gets to the sensors |
-| `print/3_screen_stand.3mf` | 2 h 9 min | 63 g | any |
+| `print/3_screen_stand.3mf` | 2 h 13 min | 67 g | any |
 | `print/4_base_with_channel.3mf` | 7 h 36 min | 227 g | only for a new box, instead of the base of version 1 |
 
 White plate, labels and lock slider: files 3 and 4 of [version 1](../print/).
@@ -41,7 +41,15 @@ White plate, labels and lock slider: files 3 and 4 of [version 1](../print/).
 **With the base of version 1:** stick four rubber or felt feet of about 2 mm below it, so that the ribbon cable has room. With its cable in use it must be the lowest box of a stack.
 
 ## Parts
-| Part | Pieces | |
+**The box**
+
+![Parts of the box](renders/parts_box.png)
+
+**The stand,** seen from behind
+
+![Parts of the stand](renders/parts_stand.png)
+
+| To buy | Pieces | |
 |---|---|---|
 | ESP32 board, up to 55 x 28 mm | 1 | WROVER-E or WROOM |
 | KeDei 3.5 inch screen, version 6.3 | 1 | in stock |
@@ -54,7 +62,10 @@ White plate, labels and lock slider: files 3 and 4 of [version 1](../print/).
 | Ribbon cable, 10 wires, 1.27 mm | about 50 cm | |
 | Plug 2 x 5 for ribbon cable, and socket 2 x 5 with collar, 2.54 mm | 1 each | |
 | Countersunk bolt M4 x 8 | 7 | 3 in the holder as before, 4 in the stand; holes 3.3 mm, tap M4 |
-| Perfboard 40 x 17 mm, thin wire, 8 jumper wires, cable ties 2.5 mm, a strip of foam 1 mm | | |
+| Jumper wire with a pin at one end | 8 | for the screen; the other end is cut off and soldered to the ESP32 |
+| Perfboard 40 x 17 mm | 1 | |
+| Cable tie 2.5 mm | 5 | 1 in the holder, 4 in the stand |
+| Thin wire, a strip of foam 1 mm | | |
 
 ## Wiring
 Pins are set in [`firmware/include/config.h`](firmware/include/config.h). Leave GPIO12, 16 and 17 free.
@@ -72,7 +83,9 @@ Pins are set in [`firmware/include/config.h`](firmware/include/config.h). Leave 
 | T_CS | GPIO27, needed for the picture too, not only for touch |
 | IRQ | not connected; GPIO4 is kept free for touch later |
 
-**Ribbon cable.** In the box are only the sensors, all other parts are on the perfboard in the stand.
+**Ribbon cable.** In the box are only the sensors, all other parts are on the perfboard in the stand. Wire 1 is the red one.
+
+![Sensors, ribbon cable and perfboard](renders/ribbon_wiring.png)
 
 | Wire | In the box | In the stand |
 |---|---|---|
@@ -87,7 +100,7 @@ Pins are set in [`firmware/include/config.h`](firmware/include/config.h). Leave 
 | 9 | pin 3 of sensor 4 | GPIO35, and over 10 kilohm to 3.3 V |
 | 10 | pin 3 of sensor 5 | GPIO32, and over 10 kilohm to 3.3 V |
 
-- **Transistor:** emitter to GND, base over 1 kilohm to GPIO25.
+- **Transistor:** emitter to GND, base over 1 kilohm to GPIO25. Look up the legs of yours: BC337 and 2N2222 have them in a different order.
 - **Pins of the QRE1113GR:** 1 anode, 2 cathode, 3 collector, 4 emitter.
 - **The 10 kilohm go to 3.3 V, never to 5 V,** or the ESP32 is damaged.
 
@@ -98,22 +111,48 @@ Pins are set in [`firmware/include/config.h`](firmware/include/config.h). Leave 
 | Position | 2 | 6 | 7 | 13 | 14 |
 
 ## Put it together
-![Parts of the box](renders/parts.png)
-![Holder from below](renders/holder_from_below.png)
+Solder first and press the plug on the ribbon cable, then try everything on the table: connect the cable and look at the values under "Lid sensors" on the web page. Only then glue and close.
 
-**Box**
-1. Solder thin wires to the sensors. Push each one into its pocket in the bottom of the holder, face down, all the way in: its face is then 0.5 mm deeper than the bottom. Fix it with a drop of glue. Seen from below, the positions run the other way round.
-2. Lay the wires through the grooves to the middle and solder them to the ribbon cable. Hold the cable with a cable tie through the two slots; the tie lies in the groove below the white plate.
-3. Slider, lid and holder go on as in version 1. The holder fits in three directions, only one is right: a line through the two slots for the cable tie must point to positions 4 and 16.
-4. Lead the cable flat below the base to position 22 and out.
+### Box
+**1. Sensors into the holder.** The picture shows the holder from below, so the positions run the other way round.
 
-![Stand from behind](renders/stand.png)
+![Sensors in the holder, seen from below](renders/step_sensors.png)
 
-**Stand**
-1. Cut the M4 threads in the four blocks.
-2. Slide the screen in from behind, along the slanted bottom, socket strips at the top. Its lower edge goes below the slanted bottom.
-3. Fix the ESP32 on the inside of the cover with cable ties, its USB socket to the side with the opening. Fix the perfboard above it, with the socket in the opening of the cover.
-4. Stick foam on the two pillars, connect the jumper wires, close the cover with four bolts.
+- Solder four thin wires to each sensor. Push it into its pocket, face towards you, all the way in: its face is then 0.5 mm deeper than the bottom of the holder. Fix it with a drop of glue beside it, not on its face.
+- Lay the wires through the grooves to the middle and solder them to the ribbon cable as in the [diagram](#wiring). Cover the joints with tape or shrink tube.
+- Hold the cable with a cable tie through the two slots. On the other side the tie lies in a groove, so that the white plate stays flat. Cut its end off below.
+
+**2. Cable through the base.** Put the ribbon cable through the middle of the base and lead it out below position 22, that is two positions to the left of the slider.
+
+![Base from below with the ribbon cable](renders/step_cable.png)
+
+- The new base has a flat channel there. Below a base of version 1 the cable lies on the table: stick on the four feet first.
+
+**3. Close the box,** in the order of the [first picture](#parts), from below to the top:
+1. Slide the lock slider into the slot of the closed position, all the way down. Later the lid keeps it in.
+2. Lay the lid on the base and turn it until it clicks.
+3. Put the holder on. It fits in three directions, only one is right: the two slots for the cable tie must point to positions 4 and 16. Screw it on with the three M4 x 8 bolts, until the heads are flush. The lid must still turn easily.
+4. Press the white plate into the holder and slide the label plates into their slots.
+
+### Stand
+**4. Screen.** Cut M4 threads into the four blocks. Slide the screen in from behind, along the slanted bottom, socket strips at the top, until the glass touches the front.
+
+![Screen slides into the stand from behind](renders/step_screen.png)
+
+**5. ESP32 and perfboard on the cover.** This is the inside of the cover, the side that looks at the screen.
+
+![Inside of the cover](renders/step_cover.png)
+
+- **Solder all wires to the pins of the ESP32,** about 15 cm long. 5V goes to the screen and to the perfboard. Plugs are too long here: between the cover and the plugs of the screen are only 15 mm.
+- Lay the ESP32 with its pins towards the cover and its USB socket to the side with the opening. Fix it with two cable ties, one beside the USB socket and one over the metal box, not at the far end: the wires of the screen need that place.
+- Solder the socket to one side of the perfboard and all other parts to the other side. Put the socket through the opening of the cover from the inside and fix the board with two cable ties.
+- Stick foam on the ends of the two pillars. They press the screen forward.
+
+**6. Close the stand.** Put the eight jumper wires on the socket strips of the screen ([diagram](renders/screen_wiring.png)). Lay the wires beside the ESP32, not between the pillars and the screen. Close the cover with four M4 x 8 bolts and plug in the ribbon cable.
+
+![Cut through the finished stand](renders/step_section.png)
+
+The cover must close without force. If it doesn't, a wire is in the way or a plug is too long: from the back of the screen board to the end of a plug may be 23.5 mm.
 
 ## Firmware
 ```bash
@@ -136,7 +175,7 @@ cd firmware && pio run -t upload
 - All points of version 1 that still apply, once with the new base and once with the base of version 1: the lid turns freely, closed is closed, slider and stacking.
 - All 24 positions read correctly in the model, also with the lid 1.5 degrees off.
 - Sensors, their wires, the ribbon cable and all bolts fit without touching anything they should not, also with a box below.
-- The screen, its jumper wires, an ESP32 board of 55 x 28 x 14 mm and the perfboard fit into the stand, and the screen can be put in. The stand doesn't tip over by itself.
+- The screen, its jumper wires, an ESP32 board of 55 x 28 x 14 mm and the perfboard fit into the stand, and the screen can be put in. The whole picture is in the window. The stand doesn't tip over by itself. The jumper wires were not measured: 22.5 mm are free for the socket strip with a plug on it, and 1 mm more to the ESP32.
 - All print files slice in Bambu Studio without supports, with only its usual note about timelapse.
 - The firmware compiles for both screens. Catalog, lid code and page layout pass their tests, the web page works with the stand-in server.
 

@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1170" width="1700" height="1170" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="1700" height="1170" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+<text x="40" y="62" font-size="42" fill="#222" text-anchor="start" font-weight="700">Sensors, ribbon cable and perfboard</text>
+<rect x="30" y="100" width="650" height="1040" rx="14" fill="#eef3f7" stroke="#b8c6d2" stroke-width="2"/>
+<rect x="900" y="100" width="500" height="1040" rx="14" fill="#f8f1e4" stroke="#d8c49a" stroke-width="2"/>
+<rect x="1440" y="100" width="230" height="1040" rx="14" fill="#1d2733" stroke="none" stroke-width="2"/>
+<text x="355" y="145" font-size="28" fill="#222" text-anchor="middle" font-weight="700">In the box: 5 sensors</text>
+<text x="790" y="145" font-size="28" fill="#222" text-anchor="middle" font-weight="700">Ribbon cable</text>
+<text x="1140" y="145" font-size="28" fill="#222" text-anchor="middle" font-weight="700">Perfboard in the stand</text>
+<text x="1555" y="145" font-size="28" fill="#fff" text-anchor="middle" font-weight="700">ESP32</text>
+<path d="M680 205 L900 205" fill="none" stroke="#d92020" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="185" width="44" height="40" rx="8" fill="#fff" stroke="#d92020" stroke-width="3"/>
+<text x="790" y="214" font-size="24" fill="#222" text-anchor="middle" font-weight="700">1</text>
+<path d="M680 293 L900 293" fill="none" stroke="#e07818" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="273" width="44" height="40" rx="8" fill="#fff" stroke="#e07818" stroke-width="3"/>
+<text x="790" y="302" font-size="24" fill="#222" text-anchor="middle" font-weight="700">2</text>
+<path d="M680 381 L900 381" fill="none" stroke="#e07818" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="361" width="44" height="40" rx="8" fill="#fff" stroke="#e07818" stroke-width="3"/>
+<text x="790" y="390" font-size="24" fill="#222" text-anchor="middle" font-weight="700">3</text>
+<path d="M680 469 L900 469" fill="none" stroke="#e07818" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="449" width="44" height="40" rx="8" fill="#fff" stroke="#e07818" stroke-width="3"/>
+<text x="790" y="478" font-size="24" fill="#222" text-anchor="middle" font-weight="700">4</text>
+<path d="M680 587 L900 587" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="567" width="44" height="40" rx="8" fill="#fff" stroke="#111" stroke-width="3"/>
+<text x="790" y="596" font-size="24" fill="#222" text-anchor="middle" font-weight="700">5</text>
+<path d="M680 675 L900 675" fill="none" stroke="#1a8a3c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="655" width="44" height="40" rx="8" fill="#fff" stroke="#1a8a3c" stroke-width="3"/>
+<text x="790" y="684" font-size="24" fill="#222" text-anchor="middle" font-weight="700">6</text>
+<path d="M680 763 L900 763" fill="none" stroke="#1a8a3c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="743" width="44" height="40" rx="8" fill="#fff" stroke="#1a8a3c" stroke-width="3"/>
+<text x="790" y="772" font-size="24" fill="#222" text-anchor="middle" font-weight="700">7</text>
+<path d="M680 851 L900 851" fill="none" stroke="#1a8a3c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="831" width="44" height="40" rx="8" fill="#fff" stroke="#1a8a3c" stroke-width="3"/>
+<text x="790" y="860" font-size="24" fill="#222" text-anchor="middle" font-weight="700">8</text>
+<path d="M680 939 L900 939" fill="none" stroke="#1a8a3c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="919" width="44" height="40" rx="8" fill="#fff" stroke="#1a8a3c" stroke-width="3"/>
+<text x="790" y="948" font-size="24" fill="#222" text-anchor="middle" font-weight="700">9</text>
+<path d="M680 1027 L900 1027" fill="none" stroke="#1a8a3c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="768" y="1007" width="44" height="40" rx="8" fill="#fff" stroke="#1a8a3c" stroke-width="3"/>
+<text x="790" y="1036" font-size="24" fill="#222" text-anchor="middle" font-weight="700">10</text>
+<path d="M680 205 L90 205 L90 469" fill="none" stroke="#d92020" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="293" r="7" fill="#d92020"/>
+<circle cx="90" cy="381" r="7" fill="#d92020"/>
+<path d="M90 293 L170 293" fill="none" stroke="#d92020" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="170" y="263" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="235" y="290" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 1</text>
+<text x="235" y="313" font-size="17" fill="#555" text-anchor="middle" font-weight="400">LED</text>
+<text x="163" y="284" font-size="20" fill="#222" text-anchor="end" font-weight="700">1</text>
+<text x="307" y="284" font-size="20" fill="#222" text-anchor="start" font-weight="700">2</text>
+<path d="M300 293 L430 293" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="430" y="263" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="495" y="290" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 2</text>
+<text x="495" y="313" font-size="17" fill="#555" text-anchor="middle" font-weight="400">LED</text>
+<text x="423" y="284" font-size="20" fill="#222" text-anchor="end" font-weight="700">1</text>
+<text x="567" y="284" font-size="20" fill="#222" text-anchor="start" font-weight="700">2</text>
+<path d="M560 293 L680 293" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90 381 L170 381" fill="none" stroke="#d92020" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="170" y="351" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="235" y="378" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 3</text>
+<text x="235" y="401" font-size="17" fill="#555" text-anchor="middle" font-weight="400">LED</text>
+<text x="163" y="372" font-size="20" fill="#222" text-anchor="end" font-weight="700">1</text>
+<text x="307" y="372" font-size="20" fill="#222" text-anchor="start" font-weight="700">2</text>
+<path d="M300 381 L430 381" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="430" y="351" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="495" y="378" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 4</text>
+<text x="495" y="401" font-size="17" fill="#555" text-anchor="middle" font-weight="400">LED</text>
+<text x="423" y="372" font-size="20" fill="#222" text-anchor="end" font-weight="700">1</text>
+<text x="567" y="372" font-size="20" fill="#222" text-anchor="start" font-weight="700">2</text>
+<path d="M560 381 L680 381" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90 469 L170 469" fill="none" stroke="#d92020" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="170" y="439" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="235" y="466" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 5</text>
+<text x="235" y="489" font-size="17" fill="#555" text-anchor="middle" font-weight="400">LED</text>
+<text x="163" y="460" font-size="20" fill="#222" text-anchor="end" font-weight="700">1</text>
+<text x="307" y="460" font-size="20" fill="#222" text-anchor="start" font-weight="700">2</text>
+<path d="M300 469 L680 469" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M680 587 L90 587 L90 1027" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90 675 L300 675" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="300" y="645" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="365" y="672" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 1</text>
+<text x="365" y="695" font-size="17" fill="#555" text-anchor="middle" font-weight="400">light sensor</text>
+<text x="293" y="666" font-size="20" fill="#222" text-anchor="end" font-weight="700">4</text>
+<text x="437" y="666" font-size="20" fill="#222" text-anchor="start" font-weight="700">3</text>
+<path d="M430 675 L680 675" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="675" r="7" fill="#111"/>
+<path d="M90 763 L300 763" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="300" y="733" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="365" y="760" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 2</text>
+<text x="365" y="783" font-size="17" fill="#555" text-anchor="middle" font-weight="400">light sensor</text>
+<text x="293" y="754" font-size="20" fill="#222" text-anchor="end" font-weight="700">4</text>
+<text x="437" y="754" font-size="20" fill="#222" text-anchor="start" font-weight="700">3</text>
+<path d="M430 763 L680 763" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="763" r="7" fill="#111"/>
+<path d="M90 851 L300 851" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="300" y="821" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="365" y="848" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 3</text>
+<text x="365" y="871" font-size="17" fill="#555" text-anchor="middle" font-weight="400">light sensor</text>
+<text x="293" y="842" font-size="20" fill="#222" text-anchor="end" font-weight="700">4</text>
+<text x="437" y="842" font-size="20" fill="#222" text-anchor="start" font-weight="700">3</text>
+<path d="M430 851 L680 851" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="851" r="7" fill="#111"/>
+<path d="M90 939 L300 939" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="300" y="909" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="365" y="936" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 4</text>
+<text x="365" y="959" font-size="17" fill="#555" text-anchor="middle" font-weight="400">light sensor</text>
+<text x="293" y="930" font-size="20" fill="#222" text-anchor="end" font-weight="700">4</text>
+<text x="437" y="930" font-size="20" fill="#222" text-anchor="start" font-weight="700">3</text>
+<path d="M430 939 L680 939" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="939" r="7" fill="#111"/>
+<path d="M90 1027 L300 1027" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="300" y="997" width="130" height="60" rx="8" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="365" y="1024" font-size="21" fill="#222" text-anchor="middle" font-weight="700">Sensor 5</text>
+<text x="365" y="1047" font-size="17" fill="#555" text-anchor="middle" font-weight="400">light sensor</text>
+<text x="293" y="1018" font-size="20" fill="#222" text-anchor="end" font-weight="700">4</text>
+<text x="437" y="1018" font-size="20" fill="#222" text-anchor="start" font-weight="700">3</text>
+<path d="M430 1027 L680 1027" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M900 205 L1465 205" fill="none" stroke="#d92020" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1465" cy="205" r="11" fill="#d92020" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="215" font-size="28" fill="#fff" text-anchor="start" font-weight="700">5V</text>
+<path d="M900 293 L940 293" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="940" y="274" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="995" y="301" font-size="22" fill="#222" text-anchor="middle" font-weight="700">150 ohm</text>
+<path d="M1050 293 L1105 293" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M900 381 L940 381" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="940" y="362" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="995" y="389" font-size="22" fill="#222" text-anchor="middle" font-weight="700">150 ohm</text>
+<path d="M1050 381 L1105 381" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M900 469 L940 469" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="940" y="450" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="995" y="477" font-size="22" fill="#222" text-anchor="middle" font-weight="700">220 ohm</text>
+<path d="M1050 469 L1105 469" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1105 293 L1105 469" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1105" cy="381" r="7" fill="#e07818"/>
+<circle cx="1105" cy="293" r="7" fill="#e07818"/>
+<path d="M1105 293 L1156 293 L1156 357 L1190 377" fill="none" stroke="#e07818" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1190 401 L1156 421 L1156 587" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1190 359 L1190 419" fill="none" stroke="#111" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1178" cy="389" r="46" fill="none" stroke="#445" stroke-width="3"/><path d="M1158 420 l17 -1 l-9 -15 z" fill="#111"/>
+<path d="M1190 389 L1262 389" fill="none" stroke="#333" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1262" y="370" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="1317" y="397" font-size="22" fill="#222" text-anchor="middle" font-weight="700">1 kohm</text>
+<path d="M1372 389 L1465 389" fill="none" stroke="#333" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1465" cy="389" r="11" fill="#777" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="399" font-size="28" fill="#fff" text-anchor="start" font-weight="700">25</text>
+<text x="1236" y="317" font-size="22" fill="#222" text-anchor="start" font-weight="700">NPN transistor</text>
+<text x="1236" y="343" font-size="19" fill="#555" text-anchor="start" font-weight="400">BC337, 2N2222</text>
+<text x="1144" y="339" font-size="19" fill="#555" text-anchor="end" font-weight="700">C</text>
+<text x="1144" y="451" font-size="19" fill="#555" text-anchor="end" font-weight="700">E</text>
+<text x="1231" y="377" font-size="19" fill="#555" text-anchor="start" font-weight="700">B</text>
+<path d="M900 587 L1465 587" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1156" cy="587" r="7" fill="#111"/>
+<circle cx="1465" cy="587" r="11" fill="#111" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="597" font-size="28" fill="#fff" text-anchor="start" font-weight="700">GND</text>
+<circle cx="1465" cy="1103" r="11" fill="#8a3fc0" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="1113" font-size="28" fill="#fff" text-anchor="start" font-weight="700">3V3</text>
+<path d="M1345 715 L1345 1103 L1465 1103" fill="none" stroke="#8a3fc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M900 675 L1465 675" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1465" cy="675" r="11" fill="#1a8a3c" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="685" font-size="28" fill="#fff" text-anchor="start" font-weight="700">36 (VP)</text>
+<circle cx="980" cy="675" r="7" fill="#1a8a3c"/>
+<path d="M980 675 L980 715 L1080 715" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1080" y="696" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="1135" y="723" font-size="22" fill="#222" text-anchor="middle" font-weight="700">10 kohm</text>
+<path d="M1190 715 L1345 715" fill="none" stroke="#8a3fc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1345" cy="715" r="7" fill="#8a3fc0"/>
+<rect x="1339" y="755" width="12" height="16" rx="0" fill="#f8f1e4" stroke="none" stroke-width="2"/>
+<path d="M900 763 L1465 763" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1465" cy="763" r="11" fill="#1a8a3c" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="773" font-size="28" fill="#fff" text-anchor="start" font-weight="700">39 (VN)</text>
+<circle cx="980" cy="763" r="7" fill="#1a8a3c"/>
+<path d="M980 763 L980 803 L1080 803" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1080" y="784" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="1135" y="811" font-size="22" fill="#222" text-anchor="middle" font-weight="700">10 kohm</text>
+<path d="M1190 803 L1345 803" fill="none" stroke="#8a3fc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1345" cy="803" r="7" fill="#8a3fc0"/>
+<rect x="1339" y="843" width="12" height="16" rx="0" fill="#f8f1e4" stroke="none" stroke-width="2"/>
+<path d="M900 851 L1465 851" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1465" cy="851" r="11" fill="#1a8a3c" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="861" font-size="28" fill="#fff" text-anchor="start" font-weight="700">34</text>
+<circle cx="980" cy="851" r="7" fill="#1a8a3c"/>
+<path d="M980 851 L980 891 L1080 891" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1080" y="872" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="1135" y="899" font-size="22" fill="#222" text-anchor="middle" font-weight="700">10 kohm</text>
+<path d="M1190 891 L1345 891" fill="none" stroke="#8a3fc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1345" cy="891" r="7" fill="#8a3fc0"/>
+<rect x="1339" y="931" width="12" height="16" rx="0" fill="#f8f1e4" stroke="none" stroke-width="2"/>
+<path d="M900 939 L1465 939" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1465" cy="939" r="11" fill="#1a8a3c" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="949" font-size="28" fill="#fff" text-anchor="start" font-weight="700">35</text>
+<circle cx="980" cy="939" r="7" fill="#1a8a3c"/>
+<path d="M980 939 L980 979 L1080 979" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1080" y="960" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="1135" y="987" font-size="22" fill="#222" text-anchor="middle" font-weight="700">10 kohm</text>
+<path d="M1190 979 L1345 979" fill="none" stroke="#8a3fc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1345" cy="979" r="7" fill="#8a3fc0"/>
+<rect x="1339" y="1019" width="12" height="16" rx="0" fill="#f8f1e4" stroke="none" stroke-width="2"/>
+<path d="M900 1027 L1465 1027" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1465" cy="1027" r="11" fill="#1a8a3c" stroke="#fff" stroke-width="3"/>
+<text x="1492" y="1037" font-size="28" fill="#fff" text-anchor="start" font-weight="700">32</text>
+<circle cx="980" cy="1027" r="7" fill="#1a8a3c"/>
+<path d="M980 1027 L980 1067 L1080 1067" fill="none" stroke="#1a8a3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1080" y="1048" width="110" height="38" rx="4" fill="#fff" stroke="#445" stroke-width="2"/>
+<text x="1135" y="1075" font-size="22" fill="#222" text-anchor="middle" font-weight="700">10 kohm</text>
+<path d="M1190 1067 L1345 1067" fill="none" stroke="#8a3fc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1345" cy="1067" r="7" fill="#8a3fc0"/>
+</svg>
