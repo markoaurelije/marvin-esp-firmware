@@ -33,7 +33,7 @@ Five infrared sensors in the centre holder stay still and look down at a ring of
 
    The last line is seen from the front with the socket strips at the top. Edges around the picture: left 8.9, right 3.6, top 3.6, bottom 2.9 mm, about 0.5 mm exact. The window is 1.7 mm bigger than the picture at the left and right, and 0.8 mm at the top and bottom.
 
-3. **Sensors.** Print `print/2_holder.3mf` and `test-print/lid_sensing.3mf` (two rings, 1 h 30 min, 41 g, in the filament of the lid). With the printed base of version 1 you need only the ring of the lid. Put in the sensors, turn the lid once around, and compare the position on the screen.
+3. **Sensors.** Print `print/2_holder.3mf` and `test-print/lid_sensing.3mf` (two rings, 1 h 30 min, 41 g, in the filament of the lid). With the printed base of version 1 you need only the ring of the lid; the arrow on the holder must then point to its lock slider. Put in the sensors, turn the lid once around, and compare the position on the screen.
 
 ## Print
 0.20 mm Standard, PLA, no supports, one filament per file.
@@ -157,8 +157,10 @@ Solder first and press the plug on the ribbon cable, then try everything on the 
 **3. Close the box,** in the order of the [first picture](#parts), from below to the top:
 1. Slide the lock slider into the slot of the closed position, all the way down. Later the lid keeps it in.
 2. Lay the lid on the base and turn it until it clicks.
-3. Put the holder on. It fits in three directions, only one is right: the two slots for the cable tie must point to positions 4 and 16. Screw it on with the three M4 x 8 bolts, until the heads are flush. The lid must still turn easily.
+3. Put the holder on so that its arrow points to the lock slider. This is important: in another direction the sensors read a wrong position. The new base has a pin that only lets it in the right way. On a base of version 1 it fits in three directions, so look at the arrow. Screw it on with the three M4 x 8 bolts, until the heads are flush. The lid must still turn easily.
 4. Press the white plate into the holder and slide the label plates into their slots.
+
+![The arrow on the holder points to the lock slider, the pin on the base goes into the holder](renders/step_holder.png)
 
 ### Stand
 **4. Screen.** Cut M4 threads into the four blocks. Slide the screen in from behind, along the slanted bottom, socket strips at the top, until the glass touches the front.
@@ -202,6 +204,7 @@ cd firmware && pio run -t upload
 ## Checked on the computer
 - All points of version 1 that still apply, once with the new base and once with the base of version 1: the lid turns freely, closed is closed, slider and stacking.
 - All 24 positions read correctly in the model, also with the lid 1.5 degrees off.
+- The holder fits on the new base only in the right direction, and on a base of version 1 in three.
 - Sensors, their wires, the ribbon cable and all bolts fit without touching anything they should not, also with a box below.
 - The screen, its jumper wires, an ESP32 board of 55 x 28 x 14 mm and the perfboard fit into the stand, and the screen can be put in. The whole picture is in the window. The stand doesn't tip over by itself. The jumper wires were not measured: 22.5 mm are free for the socket strip with a plug on it, and 1 mm more to the ESP32.
 - All print files slice in Bambu Studio without supports, with only its usual note about timelapse.

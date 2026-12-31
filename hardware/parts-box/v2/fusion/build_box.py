@@ -35,6 +35,11 @@ for n_, e_, u_, c_ in (
     ('rib_cw', '13.6 mm', 'mm', 'channel for the ribbon cable'),
     ('rib_ch', '1.6 mm', 'mm', 'channel for the ribbon cable'),
     ('tie_w', '4.5 mm', 'mm', 'cable tie that holds the ribbon cable'),
+    # pin on the hub, so that the holder only fits in the one right direction; in the two wrong ones it hits plastic
+    ('key_a', '-60 deg', 'deg', 'where the pin is; 120 and 240 deg further there must be no opening in the holder'),
+    ('key_d', '4 mm', 'mm', 'pin'),
+    ('key_h', '1.2 mm', 'mm', 'pin'),
+    ('key_gap', '0.4 mm', 'mm', 'gap around and above the pin'),
     # screen board, KeDei 3.5 inch, version 6.3, measured on 2026-12-30; for another board measure yours
     ('pcb_l', '86.14 mm', 'mm', 'screen board, length - measured'),
     ('pcb_w', '56.4 mm', 'mm', 'screen board, width - measured'),
@@ -74,6 +79,15 @@ def at_field(c, body, k, name):
         turn(c, [body], '%d deg' % (15 * k), name)
 
 
+def revolve_at(r, pts, c, name):
+    """A round part around an upright axis at the radius r: made in the middle, then moved out."""
+    f = revolve(c, pts, NEW, name=name)
+    i = c.features.moveFeatures.createInput2(coll([f.bodies.item(0)]))
+    i.defineAsTranslateXYZ(VI.createByString(r), VI.createByString('0 mm'), VI.createByString('0 mm'), True)
+    c.features.moveFeatures.add(i).name = name + ' outwards'
+    return f
+
+
 # ---------------------------------------------------------------- base: channel for the ribbon at position 22
 def more_base():
     c = comp_of('Base')
@@ -86,6 +100,9 @@ def more_base():
     turn(c, [up, t], '-30 deg', 'ribbon to position 22')
     combine(c, body, [up], JOIN, 'floor above the ribbon')
     combine(c, body, [t], CUT, 'channel for the ribbon')
+    pin = one(revolve_at('bolt_r', [('0 mm', 'z_hub - 0.5 mm'), ('key_d / 2', 'z_hub - 0.5 mm'), ('key_d / 2', 'z_hub + key_h - 0.4 mm'), ('key_d / 2 - 0.4 mm', 'z_hub + key_h'), ('0 mm', 'z_hub + key_h')], c, 'pin'), 'pin')
+    turn(c, [pin], 'key_a', 'pin to its place')
+    combine(c, body, [pin], JOIN, 'pin for the holder')
     single(c, 'base')
 
 
@@ -119,7 +136,10 @@ def more_holder():
     s = [one(prism(c, 'z', 'z_hub - 1 mm', 'z_plate', rect('-tie_w / 2', 'tie_w / 2', a, b), NEW, name='slot for the cable tie'), 'tool') for a, b in (('-9.5 mm', '-7.3 mm'), ('7.3 mm', '9.5 mm'))]
     combine(c, t, s, JOIN, 'way of the cable tie')
     turn(c, [t], '-30 deg', 'towards position 22')
-    combine(c, body, cuts + [t], CUT, 'openings')
+    k = one(prism(c, 'z', 'z_hub - 1 mm', 'z_hub + key_h + key_gap', circ('bolt_r', '0 mm', 'key_d + 2 * key_gap'), NEW, name='recess for the pin'), 'tool')
+    turn(c, [k], 'key_a', 'recess to its place')
+    a = one(prism(c, 'z', 'z_plate - 0.6 mm', 'z_plate + 0.1 mm', ('poly', [('24 mm', '0 mm'), ('18 mm', '4 mm'), ('18 mm', '1.2 mm'), ('11 mm', '1.2 mm'), ('11 mm', '-1.2 mm'), ('18 mm', '-1.2 mm'), ('18 mm', '-4 mm')]), NEW, name='arrow to the lock slider'), 'tool')
+    combine(c, body, cuts + [t, k, a], CUT, 'openings')
     single(c, 'holder')
 
 
