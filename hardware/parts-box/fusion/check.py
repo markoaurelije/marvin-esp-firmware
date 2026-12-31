@@ -55,7 +55,7 @@ print('   Centre holder / Centre plate %.3f (6 ribs, meant to grip)' % vol(new('
 print('2. Lid turning a full click, overlap with base and holder; the nubs bend away')
 worst = 0
 no_nub = new('Lid')
-T.booleanOperation(no_nub, cyl(hub + .2, 0, 40), BO.DifferenceBooleanType)
+T.booleanOperation(no_nub, cyl(hub + mm('lid_gap') - .05, 0, 40), BO.DifferenceBooleanType)
 lifted = move(T.copy(no_nub), 0, 0, mm('lid_play') - .001)
 for k in range(0, 31):
     a = k * P / 30

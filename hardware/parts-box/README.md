@@ -110,7 +110,8 @@ If something does not fit, change the parameter in Fusion and export again:
 | Problem | Parameter |
 |---|---|
 | Clicks of the lid too stiff or too weak | `arm_t` or `click_d`, smaller = softer |
-| Lid too tight, or too loose upside down | `lid_play` |
+| Lid has too much play sideways, or rubs on the hub | `lid_gap`, smaller = less play; 0.15 mm since the first test print, 0.25 mm before |
+| Lid has too much play up and down, or is pressed down too much | `lid_play` |
 | Label plates too tight | `lab_side` larger |
 | Slider too tight | `lock_side` larger, and `lock_n` larger by the same amount |
 | Slider clicks too stiff or too weak | `lock_n`, smaller = softer |

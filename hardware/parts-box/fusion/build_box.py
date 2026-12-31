@@ -30,7 +30,7 @@ for n_, e_, u_, c_ in (
     ('hub_t', '8 mm', 'mm', 'wall of the hub, holds the bolts'),
     ('lid_t', '2.6 mm', 'mm', 'lid'),
     ('lid_play', '0.2 mm', 'mm', 'free height above the lid; must stay well below the thinnest part, 0.5 mm'),
-    ('lid_gap', '0.25 mm', 'mm', 'gap between hub and lid, all around'),
+    ('lid_gap', '0.15 mm', 'mm', 'gap between hub and lid, all around; smaller = less play sideways'),
     ('open_r1', '44 mm', 'mm', 'opening of the lid, inner end'),
     ('open_r2', '96 mm', 'mm', 'opening of the lid, outer end'),
     ('click_d', '0.6 mm', 'mm', 'how far a click arm bends; more = stiffer clicks'),
