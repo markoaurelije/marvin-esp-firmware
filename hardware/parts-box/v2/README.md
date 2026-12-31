@@ -113,13 +113,30 @@ Pins are set in [`firmware/include/config.h`](firmware/include/config.h). Leave 
 ## Put it together
 Solder first and press the plug on the ribbon cable, then try everything on the table: connect the cable and look at the values under "Lid sensors" on the web page. Only then glue and close.
 
+**Where the sensor wires go:** in the middle of the holder they are soldered to the ribbon cable. It goes down through the base, leaves the box below position 22 and is plugged into the back of the stand. There the perfboard connects it to the ESP32.
+
+![The way of the cable, box and stand cut open](renders/step_way.png)
+
 ### Box
 **1. Sensors into the holder.** The picture shows the holder from below, so the positions run the other way round.
 
 ![Sensors in the holder, seen from below](renders/step_sensors.png)
 
 - Solder four thin wires to each sensor. Push it into its pocket, face towards you, all the way in: its face is then 0.5 mm deeper than the bottom of the holder. Fix it with a drop of glue beside it, not on its face.
-- Lay the wires through the grooves to the middle and solder them to the ribbon cable as in the [diagram](#wiring). Cover the joints with tape or shrink tube.
+- Turn each sensor so that the side with the cut corner points to the middle. Then the wires lie as in the pictures.
+- Lay the wires through the grooves to the middle and solder their other ends to the ribbon cable:
+
+  ![Which pin goes to which wire of the ribbon cable](renders/sensor_wiring.png)
+
+  | Sensor | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
+  |---|---|---|---|---|
+  | 1 | wire 1 (red) | pin 1 of sensor 2 | wire 6 | wire 5 |
+  | 2 | pin 2 of sensor 1 | wire 2 | wire 7 | wire 5 |
+  | 3 | wire 1 (red) | pin 1 of sensor 4 | wire 8 | wire 5 |
+  | 4 | pin 2 of sensor 3 | wire 3 | wire 9 | wire 5 |
+  | 5 | wire 1 (red) | wire 4 | wire 10 | wire 5 |
+
+- Three sensor wires meet on wire 1 and five on wire 5. Cover every joint with tape or shrink tube, so that they don't touch each other.
 - Hold the cable with a cable tie through the two slots. On the other side the tie lies in a groove, so that the white plate stays flat. Cut its end off below.
 
 **2. Cable through the base.** Put the ribbon cable through the middle of the base and lead it out below position 22, that is two positions to the left of the slider.
@@ -143,7 +160,9 @@ Solder first and press the plug on the ribbon cable, then try everything on the 
 
 ![Inside of the cover](renders/step_cover.png)
 
-- **Solder all wires to the pins of the ESP32,** about 15 cm long. 5V goes to the screen and to the perfboard. Plugs are too long here: between the cover and the plugs of the screen are only 15 mm.
+- **Here the ribbon cable ends:** its plug goes into the socket on the perfboard. Press the plug on so that the red wire is at its small triangle, that is pin 1. Before you solder the perfboard, plug it in and measure which pin of the socket belongs to which wire.
+- **From the perfboard to the ESP32 go nine wires:** 5V, GND, 3V3, GPIO25 for the transistor and GPIO36, 39, 34, 35 and 32 for sensors 1 to 5. The resistors and the transistor are in between, as in the [diagram](#wiring).
+- **Solder all wires to the pins of the ESP32,** about 15 cm long. 5V and GND go to the screen and to the perfboard. Plugs are too long here: between the cover and the plugs of the screen are only 15 mm.
 - Lay the ESP32 with its pins towards the cover and its USB socket to the side with the opening. Fix it with two cable ties, one beside the USB socket and one over the metal box, not at the far end: the wires of the screen need that place.
 - Solder the socket to one side of the perfboard and all other parts to the other side. Put the socket through the opening of the cover from the inside and fix the board with two cable ties.
 - Stick foam on the ends of the two pillars. They press the screen forward.
