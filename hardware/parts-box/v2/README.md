@@ -8,6 +8,15 @@ It is the [box of version 1](../README.md) with sensors in the middle. A screen 
 
 **You keep from version 1:** base, white plate, labels, lock slider, and the same 46 compartments with the same contents. **New:** lid, centre holder and the stand.
 
+## How it knows the position
+Five infrared sensors in the centre holder stay still and look down at a ring of windows in the lid. Every click brings other windows below them, and each of the 24 positions gives a different code. So the box knows the position right after power-on, without turning the lid first.
+
+![How the sensors find the position of the lid](renders/position_sensing.png)
+
+- **Light in the room** doesn't count: each sensor is read with its infrared light off and on, and only the difference is used.
+- **Between two clicks** nothing changes on the screen: a new position needs four equal readings, about 80 ms.
+- **The limit between plastic and window** is learned for each sensor when you turn the lid once around, see [Firmware](#firmware).
+
 ## Test in this order
 1. **Screen on the ESP32, on the table: works.** Tested on 2026-12-30 with the KeDei board marked 6.3, 2016/11/1 and an ESP32 board with 38 pins. A full picture takes 0.5 seconds. To test another screen:
    - Connect it with the USB cable pulled out: [diagram for a board with 38 pins](renders/screen_wiring.png). For 30 pins: `python3 firmware/tools/screen_wiring.py 30 diagram.svg`.
